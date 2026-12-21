@@ -1,2 +1,17 @@
 # Bol
-Bol — a talking board built from a child's own world
+
+A talking board built from a child's own world. Parents photograph their child's real things, Bol turns them into tap-to-speak picture cards, and every card speaks in the parent's own voice.
+
+A communication tool for families. Built with AWS Amplify Gen 2.
+
+> Full README (live link, architecture, deploy guide) lands in Step 8.
+
+## Quick start
+
+```bash
+npm install
+npx ampx sandbox --once   # generates amplify_outputs.json (needs AWS credentials)
+npm run dev
+```
+
+License: [MIT](LICENSE)
