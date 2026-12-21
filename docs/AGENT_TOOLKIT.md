@@ -30,6 +30,57 @@ Every step of Bol was built with the AWS Agent Toolkit **`aws-amplify`** skill (
 - npm 11 doesn't install `tsx`, which `ampx` needs, so it's listed as an explicit devDependency.
 
 **Verified**
+
 - `ampx sandbox --once` deployed (auth stack + post-confirmation Lambda).
 - Sign-up → admin confirm → user is in group `parents` (test user created and deleted via AWS CLI).
 - `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` all pass.
+
+## Step 2: Data model, storage and isolation
+
+**Skill references used:** `references/data-backend.md` (models, owner auth, secondary indexes, enums), `references/storage-backend.md` (`allow.entity('identity')` paths), `references/data-web.md` (`generateClient<Schema>()`, `{ data, errors }` handling), `references/storage-web.md`, `references/geo-pubsub-cdk.md` (custom CDK resources and L1 overrides in `backend.ts`), `references/deployment.md` (Hosting setup).
+
+**Prompts/tools:** "Add the data model (Child, Board, Card, UsageDay, Report, Share), owner-only auth, per-parent S3 storage, core-word seeding, and a script that proves one parent can't see another's data."
+
+**What changed**
+
+- `amplify/data/resource.ts`: six models with `allow.owner()` at schema level, enums for language, category and audio source, and `childId` secondary indexes (`cardsByChild`, `usageByChild` sorted by date, and so on).
+- `amplify/storage/resource.ts`: `media/{entity_id}/*` → `allow.entity('identity').to(['read','write','delete'])`.
+- `amplify/backend.ts`: `AiQuota` DynamoDB table (pay-per-request, TTL) in the data stack; identity pool role mapping removed (see below).
+- `src/lib/grid.ts` + tests: 8 core words in 6 languages, seeding, free-cell placement, resize guard.
+- `src/lib/api.ts`: typed client helpers. `createChild` creates the child, its board and core cards; `loadBoard` self-heals missing core cards.
+- Parent home: add-child form, core-word preview, loading/error/empty states.
+- Amplify Hosting connected with the AWS CLI (`create-app`, service role with `AmplifyBackendDeployFullAccess`, SPA rewrite, `create-branch main` with auto-build).
+
+**Where the skill differs from the original prompt**
+
+- The prompt listed `AiQuota` as a data model. A model would expose the counter to the client's own owner rules, so a parent could reset their quota. It's a plain CDK table instead; only Lambdas will get access.
+- The skill's storage example grants `allow.entity('identity')` and stops there. That grant sits on the identity pool's authenticated role, which **group members never get** (see Learned).
+
+**Learned**
+
+- **Cognito group roles override the authenticated role.** Amplify gives each auth group its own IAM role and maps the identity pool by token, so every user in `parents` received the group role and lost the `media/{identityId}/*` S3 grant. The isolation script caught it: user A got `AccessDenied` on their own file. Clearing `cfnUserGroup.roleArn` synthesized correctly but CloudFormation didn't clear the deployed value. The fix that works is removing the token role mapping on `cfnIdentityPoolRoleAttachment`, so every signed-in user gets the authenticated role. Groups stay as app labels.
+- The `npx -y -p node@22` workaround from Step 1 stopped working (the nested `npx esbuild` tried to fetch node again). Putting the cached Node 22 binary first on `PATH` and setting `npm_config_user_agent` works; without the user agent `ampx` fails with `NoPackageManagerError`.
+- `generateClient` returns `{ data: null, errors }` rather than throwing. The isolation script initially crashed on `.data!`; it now throws the GraphQL errors so failures are readable.
+- The `hackathon` account is shared. A cleanup script running on the same credentials deleted the sandbox's six AppSync data-source roles mid-session ("Unable to assume role" on every write). CloudFormation still listed them as created, so the fix was `ampx sandbox delete` and a fresh deploy.
+
+**Verified**
+
+- `scripts/verify-isolation.ts` against the sandbox: two throwaway users, then cleaned up.
+
+  ```
+  PASS  A can read own child
+  PASS  A can read own S3 file
+  PASS  B's list() does not include A's child
+  PASS  B cannot get A's child
+  PASS  B's cardsByChild(A's child) is empty
+  PASS  B cannot update A's child
+  PASS  B cannot delete A's card
+  PASS  B cannot read A's S3 file
+  PASS  B cannot list A's S3 folder
+  PASS  B cannot overwrite A's S3 file
+  PASS  A's data is unchanged
+  All 11 isolation checks passed
+  ```
+
+- Hosting: first build succeeded; `/`, `/demo` and `/app/board` return 200 at https://main.d1p260uo23rdz7.amplifyapp.com.
+- `npm run lint`, `npm run typecheck`, `npm test` (6 grid tests), `npm run build` all pass.

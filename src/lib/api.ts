@@ -1,0 +1,64 @@
+import { generateClient } from 'aws-amplify/data';
+import type { Schema } from '../../amplify/data/resource';
+import { seedCoreCards, type Language } from './grid';
+
+const client = generateClient<Schema>();
+
+export type Child = Schema['Child']['type'];
+export type Board = Schema['Board']['type'];
+export type Card = Schema['Card']['type'];
+
+export const FRIENDLY_ERROR =
+  "We couldn't reach Bol just now. Please check your connection and try again.";
+
+/** Unwraps Amplify's { data, errors } and turns any failure into one friendly message. */
+async function call<T>(p: Promise<{ data: T; errors?: unknown[] }>): Promise<NonNullable<T>> {
+  const res = await p.catch((e: unknown) => ({ data: null, errors: [e] }));
+  if (res.errors?.length || res.data == null) {
+    console.error('Bol API error', res.errors);
+    throw new Error(FRIENDLY_ERROR);
+  }
+  return res.data as NonNullable<T>;
+}
+
+export const listChildren = () => call(client.models.Child.list());
+
+export async function createChild(input: {
+  name: string;
+  age?: number;
+  primaryLanguage: Language;
+  secondLanguage?: Language;
+}) {
+  const child = await call(client.models.Child.create(input));
+  const board = await createBoard(child);
+  await ensureCoreCards(child, board, []);
+  return child;
+}
+
+export async function loadBoard(child: Child) {
+  const boards = await call(client.models.Board.boardsByChild({ childId: child.id }));
+  const board = boards[0] ?? (await createBoard(child));
+  // One page is enough: a board holds at most 5×6 cards plus the 8 core words.
+  const cards = await call(client.models.Card.cardsByChild({ childId: child.id }, { limit: 500 }));
+  return { board, cards: [...cards, ...(await ensureCoreCards(child, board, cards))] };
+}
+
+const createBoard = (child: Child) =>
+  call(
+    client.models.Board.create({
+      childId: child.id,
+      name: `${child.name}'s board`,
+      columns: 4,
+      rows: 5,
+    }),
+  );
+
+/** Creates any missing core cards, so an interrupted seed heals itself on the next load. */
+function ensureCoreCards(child: Child, board: Board, cards: Card[]) {
+  const have = new Set(cards.filter((c) => c.isCore).map((c) => c.imageKey));
+  return Promise.all(
+    seedCoreCards(child.primaryLanguage)
+      .filter((c) => !have.has(c.imageKey))
+      .map((c) => call(client.models.Card.create({ ...c, childId: child.id, boardId: board.id }))),
+  );
+}
