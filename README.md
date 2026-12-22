@@ -27,16 +27,33 @@ Priya lives in Bengaluru. Her son Arjun is 6, autistic and nonverbal. At home th
 
 Arjun's speech therapist suggests a picture board (AAC). Avaz and Jellow are good apps with large symbol vocabularies, but Arjun's steel tumbler, his grandmother and his own idli plate have to be added as photo cards one at a time: take a photo, crop it, type the word, record it, choose a spot, then do the next one. After a long day nobody gets past the third card, so the board never looks like Arjun's world.
 
+## Personal expression
+
+Bol (बोल) means "speak". The aim is that a person who can't talk says what **they** mean, in **their** words, about **their** world, not pick from a stock symbol set.
+
+- **Their things.** Cards are photos of Arjun's own tumbler, his grandmother and his idli plate, not clip-art.
+- **Their language.** Every card carries the home-language word (Kannada, Hindi, Tamil, Telugu, Marathi) beside English, and the family can fix any word the AI suggests.
+- **A familiar voice.** Each card speaks in a recording by the parent, so "water" sounds the way it does at home.
+- **Their own sentences.** Tap up to 6 cards ("मुझे चाहिए" + "पानी" + "और") and press Speak. Core words like _I want_, _more_, _stop_, _yes_, _no_, _all done_ and _go_ let a child ask, refuse and comment, not only name things.
+- **Feelings and needs.** A fixed row of quick needs (pain, toilet, water, medicine, turn me, hot, cold, call someone) and a HELP button mean an elderly or paralysed person can say what is wrong right away.
+- **Heard across the house.** HELP rings every Echo once the Bol Alexa skill is linked. With a Voice Monkey token added, the Echo also says each finished sentence, so the person is heard even when nobody is in the room.
+- **Their board stays theirs.** Cards never move, the cards they usually want right now glow, and a caregiver lock (hold 3 seconds) stops the board being closed or changed by accident.
+- **Their progress.** The weekly report counts new words and the longest sentence, so the family sees expression grow, not just taps.
+
 ## What Bol does
 
 Where Avaz and Jellow add photo cards one at a time, Bol starts from the child's real things:
 
 - **Snap a scene.** One photo of the breakfast table becomes several cards at once, usually 4 to 6 (at most 8). Amazon Rekognition finds the things in the photo, and Amazon Nova Lite names each one in the home language and in English. Priya ticks the cards she wants, fixes a word if needed, and the cards are on the board.
 - **Amma's voice.** Each card plays a recording of up to 3 seconds that Priya makes by pressing and holding the record button. Bol doesn't clone voices. Until a card has a recording, a computer voice (Amazon Polly) fills in.
+- **Sentence strip.** Tapped cards line up in a strip of up to 6 words. **Speak** says the whole sentence, with buttons to undo the last word or clear the strip.
+- **Core words ready from day one.** Every new board starts with core words (_I want_, _more_, _stop_, _help_, _all done_, _yes_, _no_, _go_) in the home language. Cards are colour-coded by kind: people, actions, things, describing, social and places.
+- **Edit the board by hand.** In parent mode, add a single card from any photo, record or re-record a voice for any card, hide cards without deleting them, and choose a 3×4, 4×5 or 5×6 grid.
+- **Caregiver lock.** The child's board fills the screen. Leaving it needs a 3-second press, so a stray tap can't close or change it.
 - **Cards never move.** Arjun learns where "water" is with his hand, not by reading. Bol never reorders, sorts or reflows the board, and resizing the grid refuses to push a card off. Instead, the cards Arjun usually wants at this hour of the day **glow**.
 - **A weekly report you can measure.** Taps (against last week), different words, new words, sentences and the longest one, top words and time of day, plus a short plain-language note. Priya can print it, save it as a PDF, or share the board and its report read-only with a therapist for 90 days.
 - **For anyone who can't tap well.** Per board, in Settings → Access: one-switch scanning (any key, a Bluetooth switch or a tap anywhere picks the lit row, then the lit card), dwell select (rest a head mouse or eye-gaze pointer on a card), big high-contrast tiles, a fixed row of quick needs (pain, toilet, water, help…), and a red **HELP** button that sounds an alarm. It suits an elderly parent or someone after a stroke as well as a child.
-- **One-click Alexa.** *Connect Alexa* links the Bol Alexa skill so HELP rings a doorbell chime on every Echo in the house. Add a Voice Monkey token and the Echo also says each finished sentence aloud. Setup: [docs/ALEXA.md](docs/ALEXA.md).
+- **One-click Alexa.** _Connect Alexa_ links the Bol Alexa skill so HELP rings a doorbell chime on every Echo in the house. Add a Voice Monkey token and the Echo also says each finished sentence aloud. Setup: [docs/ALEXA.md](docs/ALEXA.md).
 - **Works offline.** The board, photos and recordings live on the phone, and every tap speaks from memory. Taps sync when the phone is back online.
 - **Try it with no account.** [`/demo`](https://main.d1p260uo23rdz7.amplifyapp.com/demo) is a full Hindi board, a ready-made scene and a sample report. It makes no backend or AI calls.
 
