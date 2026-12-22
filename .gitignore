@@ -25,6 +25,9 @@ test-results
 *.sln
 *.sw?
 
+.env*
+!.env.example
+
 # amplify
 .amplify
 amplify_outputs*

@@ -122,24 +122,25 @@ export default function Demo() {
         <Loading label="Opening Arjun's board…" />
       )}
 
-      <footer className="mt-6 space-y-1 border-t border-slate-200 pt-3 text-sm text-slate-700 print:hidden">
-        <p>
-          The voices here are computer voices (Amazon Polly), made once and saved. On your own board
-          they are your voice.
-        </p>
-        <p>
-          Pictures: Twemoji by Twitter and contributors (CC-BY 4.0). Breakfast photo: Unsplash, via
-          Wikimedia Commons (CC0).
-        </p>
-        {context && (
+      {/* Only once the board is in, so it isn't pushed down when the board arrives (layout shift). */}
+      {context && (
+        <footer className="mt-6 space-y-1 border-t border-slate-200 pt-3 text-sm text-slate-700 print:hidden">
+          <p>
+            The voices here are computer voices (Amazon Polly), made once and saved. On your own
+            board they are your voice.
+          </p>
+          <p>
+            Pictures: Twemoji by Twitter and contributors (CC-BY 4.0). Breakfast photo: Unsplash,
+            via Wikimedia Commons (CC0).
+          </p>
           <button type="button" onClick={context.reset} className="underline">
             Reset the demo
-          </button>
-        )}{' '}
-        <Link to="/" className="underline">
-          Back to start
-        </Link>
-      </footer>
+          </button>{' '}
+          <Link to="/" className="underline">
+            Back to start
+          </Link>
+        </footer>
+      )}
     </div>
   );
 }

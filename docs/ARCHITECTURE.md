@@ -1,6 +1,24 @@
 # Architecture
 
-Amplify Gen 2 app: React + Vite frontend in `src/`, TypeScript backend in `amplify/`.
+Amplify Gen 2 app: React + Vite frontend in `src/`, TypeScript backend in `amplify/`. The README has the [diagram and the AWS services table](../README.md#how-it-works); this page explains the main flows, the decisions behind them, and then each build step in order.
+
+## The three main flows
+
+**Scene → board.** The phone shrinks the photo to a JPEG and uploads it to `media/{identityId}/scenes/`. It then calls the `makeCards` mutation. The Lambda checks the child is the caller's, the photo is the caller's, and spends one unit of the daily quota. Rekognition finds labelled boxes, the Lambda filters and merges them and crops each one, and Nova Lite names all the crops in one call. The parent reviews the suggestions, and the browser crops the saved cards from the same photo. The Lambda never returns image data. (Step 4)
+
+**Offline board and sync.** The board, its photos and its recordings are copied into IndexedDB, and recordings are decoded into memory when the board opens, so a tap speaks with no network. Taps and sentences queue on the phone and merge into that day's `UsageDay` row every 60 seconds, on reconnect and on reopen. They leave the queue only after the row is saved. Child mode sits outside the sign-in screen, so an expired token offline never shows a login page. (Step 3)
+
+**Weekly report.** On Sunday at 20:00 IST (or when the parent taps Generate now, 3 a day), `weeklyReport` reads the week's `UsageDay` and `Card` rows. It computes the numbers with `src/lib/stats.ts`, the same file the browser uses, asks Nova Lite for a short note, checks the note against the prompt's own rules, and saves one `Report` row. The numbers never depend on the AI. If no note passes the check, the report is saved without one. (Step 6)
+
+## Design decisions
+
+- **Cards never move.** A child who can't read finds "water" by where it is. Nothing reorders, sorts or reflows the grid: not a tap, not glow, not a resize (a size that would push a card off is disabled), not a new card (it takes the next free cell). Frequent cards glow in place instead. `BoardGrid.test.tsx` and `grid.test.ts` guard this.
+- **Rekognition for boxes, Nova for words.** Rekognition gives pixel boxes for everyday objects for $0.001 a photo, but its labels are generic English ("Cutlery"). Nova Lite sees each crop and names it in the family's language ("चम्मच"), which no Rekognition label can do. The split also keeps the expensive call small: one Nova request per scene, with only the crops.
+- **The browser never calls an AI service.** Every Rekognition, Bedrock and Polly call is in a Lambda behind an authenticated mutation. The Lambda checks ownership from the database (not the request) and spends a daily quota with one conditional DynamoDB write. `AiQuota` is a plain table that no client can read or reset. A failed call is refunded.
+- **The demo makes no AI or backend calls.** `/demo` is static files generated once by `scripts/build-demo-assets.ts`, and `e2e/demo.spec.ts` fails if it requests anything outside its own origin. A judge, or a curious parent, can't run up a bill or see anyone's data.
+- **Owner-only data.** Every model has owner authorisation, and every file sits under the uploader's own `media/{identityId}/` prefix. A therapist never reads the parent's tables. `sharedAccess` re-checks the share, the verified email and the expiry on every request, and returns a read-only bundle with 15-minute photo links.
+- **The parent's voice, not a clone.** Recordings are the parent's own 3-second clips. Polly is a stopgap for cards with no recording. A recording always replaces a Polly one, and the therapist view never carries the recordings.
+- **Plain numbers first, AI note second.** Everything a parent or therapist might act on (taps, words, sentences) is computed in code and unit-tested. The model only writes three sentences (under 70 words, no clinical terms) about those numbers, and a note that fails the checks is dropped rather than shown.
 
 ## Step 1
 
@@ -92,3 +110,11 @@ The therapist never reads the parent's tables. `shared(shareId?)` is one authent
 **Privacy page** (`/privacy`, public) says in plain words what is kept, where (us-east-1), who can see it, what goes to the AI services (a photo to Rekognition and Nova when the parent snaps a scene; a word to Polly; tap counts, top words, first name and age for the weekly note) and how to delete it.
 
 **Errors and speed.** An `ErrorBoundary` around the app shows "Something went wrong. Your board is safe on this device." with a Reload button. Every signed-in page is its own chunk, and Amplify is configured by the first signed-in module that needs it (`api.ts`, `media.ts`, `AppLayout`), so the landing page and the demo never download it. Card voices decode with an `OfflineAudioContext`; the real `AudioContext` (which can block a slow phone for a second) opens on the first tap.
+
+## Step 8
+
+**CI.** `.github/workflows/ci.yml` runs `npm ci`, lint, typecheck and the unit tests on every push and pull request, on the Node version in `.nvmrc`. It never talks to AWS: it writes a one-line stand-in `amplify_outputs.json`, because the real one is generated per deployment and never committed. Every Lambda reads its settings from `process.env` rather than the generated `$amplify/env/*` modules, so the backend type-checks on a clean clone.
+
+**Hosting.** Amplify Hosting serves `dist` behind CloudFront and rebuilds the `main` backend and site on every push (`amplify.yml`). A custom rewrite rule (in the README) sends every path without a file extension to `index.html`, so deep links like `/demo` work.
+
+**End-to-end tests** run against the local preview build by default, or against any deployed copy with `PW_BASE_URL`.

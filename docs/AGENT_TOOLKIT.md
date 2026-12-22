@@ -279,3 +279,35 @@ Every step of Bol was built with the AWS Agent Toolkit **`aws-amplify`** skill (
 - A 10-minute exploratory run with two throwaway accounts on a 360 × 740 touch phone and an iPhone 13 profile (28 checks): add a child and a photo card, change grid, glow and profile, a bad email is refused, share; the therapist sees the photo board and "No weekly report yet" and can't edit; revoke cuts access immediately; Delete everything leaves 0 rows, 0 files, no Cognito user and an empty device copy; no sideways scroll on any page and no console errors. axe (WCAG 2.1 AA) finds nothing on Settings, Shared, the shared board and Privacy.
 - Lighthouse mobile on the production build: `/` performance 93 to 99, accessibility 100, best practices 100; `/demo` performance 81 to 85 locally (from 52), accessibility 100, best practices 100. The live-URL numbers are in the README.
 - `npm run lint`, `typecheck`, `npm test` (62 tests), `npm run build` and `e2e/demo.spec.ts` pass.
+
+## Step 8: Judge-ready repo
+
+**Skill references used:** `SKILL.md` (generated `amplify_outputs.json` stays out of git), `references/deployment.md` (Hosting with the CLI: `create-app`, a service role with `AmplifyBackendDeployFullAccess`, `create-branch`, `start-job`; sandbox and `pipeline-deploy`).
+
+**Prompts/tools:** "Make the repo judge-ready: README a stranger can deploy from, architecture, cost, CI, contributing, and proof." AWS Price List API for every price in `docs/COST.md`; CloudWatch Logs for real token counts; Lighthouse and Playwright against the live URL.
+
+**What changed**
+
+- `README.md` rewritten: the problem, what Bol does, screenshots from the live demo (`docs/proof/`), a Mermaid diagram and AWS services table, a full "Run it yourself" (Bedrock check, CDK bootstrap, sandbox, Hosting by console or CLI, the rewrite rule, settings, verify scripts, teardown), quality numbers, cost, privacy and the AI-services opt-out.
+- `docs/ARCHITECTURE.md`: the three main flows and the design decisions on top of the per-step notes. `docs/COST.md`: us-east-1 prices, cost per action, monthly scenarios and the worst case under the quotas.
+- `.github/workflows/ci.yml`, `.env.example` (there are no secrets; it lists the optional script and test variables), `CONTRIBUTING.md` (setup, checks, the child-safety rules), `.env*` in `.gitignore`.
+- `amplify/auth/post-confirmation/handler.ts` reads `process.env.GROUP_NAME` instead of importing `$amplify/env/post-confirmation`. Same value, same behaviour.
+- `/demo`: the footer waits for the board, so the page no longer jumps when the board arrives (layout shift 0.129 → 0).
+- `playwright.config.ts`: `PW_BASE_URL` points the e2e test at a deployed copy and skips the local server.
+
+**Where I deviated from the spec, and why**
+
+- **The README shows Hosting setup by console and by CLI**, because Step 2 used the CLI and a stranger is more likely to use the console. Both end with the same rewrite rule.
+- **No comparison table with Avaz and Jellow.** The README says only what the spec says about them (photo cards are added one at a time) and lists what Bol does differently; I couldn't verify a feature-by-feature table against their current versions.
+- **The AI-services opt-out commands were not run here.** They need an AWS Organizations management account, which the build account isn't. They follow the AWS documentation, which the README links.
+
+**Learned**
+
+- **The generated `$amplify/env/<function>` module only exists after a sandbox or pipeline deploy.** One handler imported it, so `tsc -p amplify` passed on my machine and failed on a clean clone, which is exactly what CI is. A rehearsal in a fresh clone found it before the first CI run; `process.env` (as every other handler already did) fixed it.
+- **Amplify Hosting has no single-page-app fallback by default.** The live app worked only because a rewrite rule had been added by hand in Step 2. Nothing in the repo records it, so it is now a required step in the README.
+- **Bedrock serverless models are enabled by default since October 2025.** `aws bedrock get-foundation-model-availability` is a quick, shell-neutral check, so the README uses it instead of a console walkthrough.
+- **Lighthouse's own document timing on this network is about 5.8 s** (curl measures 0.3 s warm, 1.3 s cold), which inflates Speed Index on every run here. First and largest paint, blocking time and layout shift are the numbers to trust.
+
+**Verified**
+
+- A fresh clone with the CI stand-in passes lint, typecheck and all unit tests; the live demo screenshots in `docs/proof/` come from the deployed site.
