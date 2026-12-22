@@ -1,6 +1,7 @@
 import { generateClient } from 'aws-amplify/data';
 import type { Schema } from '../../amplify/data/resource';
 import { seedCoreCards, type Language } from './grid';
+import type { UsageTotals } from './usage';
 
 const client = generateClient<Schema>();
 
@@ -22,6 +23,29 @@ async function call<T>(p: Promise<{ data: T; errors?: unknown[] }>): Promise<Non
 }
 
 export const listChildren = () => call(client.models.Child.list());
+export const getChild = (id: string) => call(client.models.Child.get({ id }));
+
+export const createCard = (input: Schema['Card']['createType']) =>
+  call(client.models.Card.create(input));
+export const updateCard = (input: Schema['Card']['updateType']) =>
+  call(client.models.Card.update(input));
+
+export async function getUsageDay(childId: string, date: string) {
+  return (await call(client.models.UsageDay.usageByChild({ childId, date: { eq: date } })))[0];
+}
+
+export function saveUsageDay(
+  id: string | undefined,
+  childId: string,
+  date: string,
+  totals: UsageTotals,
+) {
+  // a.json() fields must be sent as a JSON string.
+  const input = { childId, date, ...totals, taps: JSON.stringify(totals.taps) };
+  return call(
+    id ? client.models.UsageDay.update({ id, ...input }) : client.models.UsageDay.create(input),
+  );
+}
 
 export async function createChild(input: {
   name: string;

@@ -84,3 +84,38 @@ Every step of Bol was built with the AWS Agent Toolkit **`aws-amplify`** skill (
 
 - Hosting: first build succeeded; `/`, `/demo` and `/app/board` return 200 at https://main.d1p260uo23rdz7.amplifyapp.com.
 - `npm run lint`, `npm run typecheck`, `npm test` (6 grid tests), `npm run build` all pass.
+
+## Step 3: Board, parent voice, offline
+
+**Skill references used:** `references/storage-web.md` (`uploadData`/`downloadData` with function paths, `{identityId}` substitution, `remove`), `references/data-web.md` (`a.json()` fields are written as a JSON string; reads may return a string or an object, so `parseTaps` accepts both), `references/auth-web.md` (token behaviour offline).
+
+**Prompts/tools:** "Build the child board with core row and sentence strip, manual photo cards, press-and-hold parent voice recording, IndexedDB-first rendering, an offline PWA and usage sync."
+
+**What changed**
+
+- `src/lib/`: `sentence.ts` (strip reducer, max 6), `usage.ts` (pure merge of queued events into a day), `db.ts` (Dexie), `media.ts` (crop/compress/upload/cache), `voice.ts` (Web Audio + speech fallback), `sync.ts` (snapshot and usage flush), `api.ts` helpers (`getChild`, `createCard`, `updateCard`, `getUsageDay`, `saveUsageDay`).
+- `src/features/board/`: `Board` (child mode), `BoardGrid` (shared with the demo in Step 5), `LockButton` (3 s hold with progress ring, pointer and keyboard), `EditBoard`, `VoiceRecorder`.
+- `vite-plugin-pwa` manifest and generated icons; offline badge; sign-out clears the device copy.
+
+**Where the skill/prompt differs from what I built**
+
+- The prompt puts `/app/board` under the signed-in layout. Child mode sits outside it so it still opens offline after the sign-in session expires (see Learned).
+- The prompt says "image and audio blobs in Dexie" and "speak within 150 ms". Audio is also decoded into Web Audio buffers at load; `HTMLAudioElement` would decode on the first tap and miss the target.
+
+**Learned**
+
+- Offline with an expired access token, Amplify's token refresh throws instead of returning the stored session. Any screen behind `<Authenticator>` shows the sign-in form. Child mode reads Dexie first and treats sync as best effort.
+- iOS suspends an `AudioContext` until a user gesture; `speak()` calls `resume()` inside the tap.
+- Safari can't encode WebP and silently returns PNG from `canvas.toBlob`; `cropToCard` detects that and falls back to JPEG.
+- `main.tsx` imports are hoisted, so `generateClient()` in `api.ts` ran before `Amplify.configure()` and logged a warning. Configuration now lives in `src/lib/amplify.ts`, imported first.
+- A 4-column board on a 360 px phone gives tiles of about 85 px, under the 96 px target. At 412 px they are 98 px, and 3-column boards clear 96 px on every phone. Parents can pick 3 columns in Settings (Step 7).
+
+**Verified (sandbox backend, built app served by `vite preview`, Edge at 412×915, fake microphone)**
+
+- Signed in, created a child, added a photo card ("water" / ನೀರು) in the next free cell, recorded and saved a parent voice.
+- Board tiles measure 98×98 px; the service worker controls the page.
+- Offline reload (`setOffline(true)`): board renders from IndexedDB and the "Offline — everything still works" badge shows.
+- Tapping the recorded card starts audio 5.6 ms after the click; a core card without a recording falls back to the browser voice.
+- Three events queued offline; after reconnecting the queue emptied within 2.5 s and `UsageDay` for the day held the merged taps and `sentences: 3` (read back from DynamoDB).
+- A first run's `UsageDay` row from the previous day was missing when I checked the next morning. No code path in the app deletes one and the cause is not established; the account is shared with a cleanup script (see Step 2). The sync was re-verified the next day with a row that persisted.
+- `npm run lint`, `npm run typecheck`, `npm test` (13 tests: grid, sentence strip, usage merge), `npm run build` all pass; no console warnings on `/` or `/app`.

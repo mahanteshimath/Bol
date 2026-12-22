@@ -3,11 +3,12 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import Landing from '../features/landing/Landing';
 import Demo from '../features/demo/Demo';
 import ParentHome from '../features/parent/ParentHome';
-import Board from '../features/board/Board';
 import Report from '../features/report/Report';
 import Settings from '../features/settings/Settings';
 
 const AppLayout = lazy(() => import('./AppLayout'));
+const Board = lazy(() => import('../features/board/Board'));
+const EditBoard = lazy(() => import('../features/board/EditBoard'));
 
 export default function App() {
   return (
@@ -16,9 +17,11 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/demo" element={<Demo />} />
+          {/* Child mode sits outside sign-in so it opens offline from the device copy. */}
+          <Route path="/app/board" element={<Board />} />
           <Route path="/app" element={<AppLayout />}>
             <Route index element={<ParentHome />} />
-            <Route path="board" element={<Board />} />
+            <Route path="edit" element={<EditBoard />} />
             <Route path="report" element={<Report />} />
             <Route path="settings" element={<Settings />} />
           </Route>
