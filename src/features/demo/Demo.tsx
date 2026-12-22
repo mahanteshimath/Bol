@@ -88,7 +88,7 @@ export default function Demo() {
   return (
     <div className="mx-auto max-w-3xl p-2">
       <p role="note" className="rounded-xl bg-amber-100 p-3 text-amber-900 print:hidden">
-        This is a demo with sample data. Sign in to build your child&apos;s own board.
+        This is a demo with sample data. Sign in to build a board for the person you care for.
       </p>
       <nav aria-label="Demo sections" className="my-2 flex flex-wrap gap-2 print:hidden">
         {TABS.map(([to, label]) => (

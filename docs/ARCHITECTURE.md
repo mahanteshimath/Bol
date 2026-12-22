@@ -1,6 +1,10 @@
 # Architecture
 
-Amplify Gen 2 app: React + Vite frontend in `src/`, TypeScript backend in `amplify/`. The README has the [diagram and the AWS services table](../README.md#how-it-works); this page explains the main flows, the decisions behind them, and then each build step in order.
+Amplify Gen 2 app: React + Vite frontend in `src/`, TypeScript backend in `amplify/`. The README has the [AWS services table](../README.md#how-it-works); this page explains the main flows, the decisions behind them, and then each build step in order.
+
+![Bol AWS architecture](architecture/bol-architecture.drawio.png)
+
+The editable source is [bol-architecture.drawio](architecture/bol-architecture.drawio). Open it in draw.io and re-export the PNG and SVG with `-e` so they keep the diagram data.
 
 ## The three main flows
 

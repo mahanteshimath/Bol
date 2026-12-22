@@ -99,9 +99,93 @@ export const CORE_WORDS: readonly CoreWord[] = [
   },
 ];
 
+/**
+ * Quick needs for adults (after a stroke, paralysis, in old age). Not stored as cards: they show
+ * above the board when switched on, and are spoken by the phone's voice.
+ */
+export const NEEDS_WORDS: readonly CoreWord[] = [
+  {
+    id: 'pain',
+    label: 'pain',
+    icon: '🤕',
+    category: 'describing',
+    local: { kn: 'ನೋವು', hi: 'दर्द', en: 'pain', ta: 'வலி', te: 'నొప్పి', mr: 'दुखतंय' },
+  },
+  {
+    id: 'toilet',
+    label: 'toilet',
+    icon: '🚽',
+    category: 'places',
+    local: { kn: 'ಟಾಯ್ಲೆಟ್', hi: 'टॉयलेट', en: 'toilet', ta: 'டாய்லெட்', te: 'టాయిలెట్', mr: 'टॉयलेट' },
+  },
+  {
+    id: 'water',
+    label: 'water',
+    icon: '💧',
+    category: 'things',
+    local: { kn: 'ನೀರು', hi: 'पानी', en: 'water', ta: 'தண்ணீர்', te: 'నీళ్ళు', mr: 'पाणी' },
+  },
+  {
+    id: 'medicine',
+    label: 'medicine',
+    icon: '💊',
+    category: 'things',
+    local: { kn: 'ಔಷಧಿ', hi: 'दवा', en: 'medicine', ta: 'மருந்து', te: 'మందు', mr: 'औषध' },
+  },
+  {
+    id: 'turn-me',
+    label: 'turn me',
+    icon: '🔄',
+    category: 'actions',
+    local: {
+      kn: 'ತಿರುಗಿಸಿ',
+      hi: 'करवट दिलाओ',
+      en: 'turn me',
+      ta: 'திருப்பி விடு',
+      te: 'తిప్పండి',
+      mr: 'कूस बदला',
+    },
+  },
+  {
+    id: 'hot',
+    label: 'too hot',
+    icon: '🥵',
+    category: 'describing',
+    local: { kn: 'ಸೆಖೆ', hi: 'गर्मी', en: 'too hot', ta: 'வெக்கை', te: 'వేడి', mr: 'गरम' },
+  },
+  {
+    id: 'cold',
+    label: 'too cold',
+    icon: '🥶',
+    category: 'describing',
+    local: { kn: 'ಚಳಿ', hi: 'ठंड', en: 'too cold', ta: 'குளிரு', te: 'చలి', mr: 'थंडी' },
+  },
+  {
+    id: 'call',
+    label: 'call someone',
+    icon: '📣',
+    category: 'social',
+    local: { kn: 'ಕರೆಯಿರಿ', hi: 'बुलाओ', en: 'call someone', ta: 'கூப்பிடு', te: 'పిలవండి', mr: 'बोलवा' },
+  },
+];
+
+/** Quick-need tiles in the board's home language. Ids start with "need:" so usage can tell them apart. */
+export const needCards = (language: Language) =>
+  NEEDS_WORDS.map((w, i) => ({
+    id: `need:${w.id}`,
+    label: w.label,
+    labelLocal: w.local[language],
+    language,
+    category: w.category,
+    imageKey: BUILTIN_PREFIX + w.id,
+    gridRow: 0,
+    gridCol: i,
+    isCore: true,
+  }));
+
 export const BUILTIN_PREFIX = 'builtin:';
 export const coreIcon = (imageKey: string) =>
-  CORE_WORDS.find((w) => BUILTIN_PREFIX + w.id === imageKey)?.icon;
+  [...CORE_WORDS, ...NEEDS_WORDS].find((w) => BUILTIN_PREFIX + w.id === imageKey)?.icon;
 
 export type Cell = { gridRow: number; gridCol: number };
 type Placed = Cell & { isCore: boolean };

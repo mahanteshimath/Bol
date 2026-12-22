@@ -9,7 +9,7 @@ export function ChildFields({ child }: { child?: Child }) {
   return (
     <>
       <label className="block font-medium">
-        Child&apos;s first name
+        Their first name
         <input
           name="name"
           required

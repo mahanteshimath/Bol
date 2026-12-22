@@ -1,0 +1,39 @@
+{
+  "manifest": {
+    "publishingInformation": {
+      "locales": {
+        "en-IN": {
+          "name": "Bol Help",
+          "summary": "Rings your Echo when someone presses HELP on their Bol board.",
+          "description": "Link your Bol account and the HELP button on a Bol picture board rings a doorbell chime on every Echo in the house.",
+          "examplePhrases": [],
+          "keywords": ["AAC", "help", "caregiver", "doorbell"]
+        },
+        "en-US": {
+          "name": "Bol Help",
+          "summary": "Rings your Echo when someone presses HELP on their Bol board.",
+          "description": "Link your Bol account and the HELP button on a Bol picture board rings a doorbell chime on every Echo in the house.",
+          "examplePhrases": [],
+          "keywords": ["AAC", "help", "caregiver", "doorbell"]
+        }
+      },
+      "isAvailableWorldwide": true,
+      "category": "SMART_HOME"
+    },
+    "apis": {
+      "smartHome": {
+        "endpoint": { "uri": "arn:aws:lambda:REGION:ACCOUNT:function:REPLACE_WITH_custom.alexaFunction" },
+        "protocolVersion": "3"
+      }
+    },
+    "permissions": [{ "name": "alexa::async_event:write" }],
+    "privacyAndCompliance": {
+      "allowsPurchases": false,
+      "usesPersonalInfo": false,
+      "isChildDirected": false,
+      "isExportCompliant": true,
+      "containsAds": false
+    }
+  },
+  "manifestVersion": "1.0"
+}

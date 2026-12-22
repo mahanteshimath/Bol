@@ -1,15 +1,20 @@
-import { useReducer } from 'react';
+import { useReducer, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { OfflineBadge } from '../../components/OfflineBadge';
 import { ErrorState, Loading } from '../../components/States';
 import { useBoard, useBoardMedia, useUsageSync } from '../../hooks/useBoard';
+import { useAccess } from '../../hooks/useAccess';
 import { useGlow } from '../../hooks/useGlow';
+import { sayOnAlexa } from '../../lib/alexa';
+import { alexaHelp } from '../../lib/api';
 import { LAST_CHILD } from '../../lib/db';
+import { needCards, type Language } from '../../lib/grid';
+import { callForHelp } from '../../lib/help';
 import { sentenceReducer } from '../../lib/sentence';
 import { queueUsage } from '../../lib/sync';
 import { localStamp } from '../../lib/usage';
 import { voice } from '../../lib/voice';
-import { BoardGrid, SentenceStrip, type TileCard } from './BoardGrid';
+import { BoardGrid, HelpButton, SentenceStrip, type TileCard } from './BoardGrid';
 import { LockButton } from './LockButton';
 
 /**
@@ -24,18 +29,22 @@ export default function Board() {
   const images = useBoardMedia(snapshot?.cards);
   const glowIds = useGlow(snapshot);
   const [sentence, dispatch] = useReducer(sentenceReducer<TileCard>, []);
+  const root = useRef<HTMLElement>(null);
+  useAccess(root, snapshot?.child ?? {});
   useUsageSync();
 
   const toParent = (
     <Link to="/app" className="mt-4 inline-block text-lg font-semibold underline">
-      Go to parent home
+      Go to caregiver home
     </Link>
   );
   if (!childId)
     return (
       <main className="p-6 text-center">
         <h1 className="text-xl font-semibold">No board yet</h1>
-        <p className="mt-2 text-slate-600">Add your child in parent home to set up a board.</p>
+        <p className="mt-2 text-slate-600">
+          Add the person you care for in caregiver home to set up a board.
+        </p>
         {toParent}
       </main>
     );
@@ -53,11 +62,14 @@ export default function Board() {
   function tap(card: TileCard) {
     void voice.speak(card); // First, so nothing delays the sound.
     dispatch({ type: 'add', item: card });
-    void queueUsage({ type: 'tap', childId: child.id, ...localStamp(), cardId: card.id });
+    // Quick needs aren't board cards, so they stay out of the usage counts.
+    if (!card.id.startsWith('need:'))
+      void queueUsage({ type: 'tap', childId: child.id, ...localStamp(), cardId: card.id });
   }
 
   function speakSentence() {
     void voice.speakAll(sentence);
+    sayOnAlexa(sentence);
     if (sentence.length >= 2)
       void queueUsage({
         type: 'sentence',
@@ -68,9 +80,9 @@ export default function Board() {
   }
 
   return (
-    <main className="mx-auto min-h-dvh max-w-3xl p-1 select-none">
+    <main ref={root} className="mx-auto min-h-dvh max-w-3xl p-1 select-none">
       <h1 className="sr-only">{child.name}&apos;s board</h1>
-      <div className="flex items-center gap-2 px-1">
+      <div data-noscan className="flex items-center gap-2 px-1">
         <OfflineBadge />
         <span className="ml-auto" />
         <LockButton onUnlock={() => navigate('/app')} />
@@ -89,10 +101,13 @@ export default function Board() {
         images={images}
         onTap={tap}
         glowIds={glowIds}
+        big={!!child.bigTiles}
+        needs={child.needsRow ? needCards(child.primaryLanguage as Language) : undefined}
       />
+      {child.helpButton && <HelpButton onHelp={() => callForHelp(child.name, alexaHelp)} />}
       {!cards.some((c) => !c.isCore) && (
         <p className="mt-3 text-center text-slate-600">
-          Picture cards you add in parent home will appear here.
+          Picture cards you add in caregiver home will appear here.
         </p>
       )}
     </main>

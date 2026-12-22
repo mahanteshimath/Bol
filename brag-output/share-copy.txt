@@ -1,0 +1,11 @@
+Meet Bol (बोल, "speak"): a talking board built from your own world. For a child, a grandparent, anyone.
+
+Snap the breakfast table → Rekognition + Nova Lite turn it into Hindi/English cards in the next free spaces. Nothing else moves. Record words in Amma's voice, get a Sunday report for the therapist, works offline, in 6 Indian languages.
+
+New for elderly and paralysed users: big tiles, a quick-needs row, one-switch scanning, hands-free dwell for head-mouse or eye-gaze, and a HELP button that rings every Alexa Echo in the house with one click to connect.
+
+Runs on AWS for ~$2/month for 10 families.
+
+Try the demo (no account): https://main.d1p260uo23rdz7.amplifyapp.com/demo
+
+#AAC #Accessibility #AWS #Bedrock #Alexa #BuildOnAWS

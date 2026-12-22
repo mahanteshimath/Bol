@@ -35,6 +35,8 @@ Where Avaz and Jellow add photo cards one at a time, Bol starts from the child's
 - **Amma's voice.** Each card plays a recording of up to 3 seconds that Priya makes by pressing and holding the record button. Bol doesn't clone voices. Until a card has a recording, a computer voice (Amazon Polly) fills in.
 - **Cards never move.** Arjun learns where "water" is with his hand, not by reading. Bol never reorders, sorts or reflows the board, and resizing the grid refuses to push a card off. Instead, the cards Arjun usually wants at this hour of the day **glow**.
 - **A weekly report you can measure.** Taps (against last week), different words, new words, sentences and the longest one, top words and time of day, plus a short plain-language note. Priya can print it, save it as a PDF, or share the board and its report read-only with a therapist for 90 days.
+- **For anyone who can't tap well.** Per board, in Settings → Access: one-switch scanning (any key, a Bluetooth switch or a tap anywhere picks the lit row, then the lit card), dwell select (rest a head mouse or eye-gaze pointer on a card), big high-contrast tiles, a fixed row of quick needs (pain, toilet, water, help…), and a red **HELP** button that sounds an alarm. It suits an elderly parent or someone after a stroke as well as a child.
+- **One-click Alexa.** *Connect Alexa* links the Bol Alexa skill so HELP rings a doorbell chime on every Echo in the house. Add a Voice Monkey token and the Echo also says each finished sentence aloud. Setup: [docs/ALEXA.md](docs/ALEXA.md).
 - **Works offline.** The board, photos and recordings live on the phone, and every tap speaks from memory. Taps sync when the phone is back online.
 - **Try it with no account.** [`/demo`](https://main.d1p260uo23rdz7.amplifyapp.com/demo) is a full Hindi board, a ready-made scene and a sample report. It makes no backend or AI calls.
 
@@ -42,34 +44,9 @@ Card words can be in Kannada, Hindi, English, Tamil, Telugu or Marathi. Bol inst
 
 ## How it works
 
-```mermaid
-flowchart LR
-  subgraph phone["Parent's phone: installable PWA"]
-    ui["React app"]
-    idb[("IndexedDB: board, photos, voices, unsynced taps")]
-    ui <--> idb
-  end
-  host["Amplify Hosting (CloudFront)"] --> ui
-  ui -- "sign in" --> cognito["Cognito user + identity pools"]
-  cognito --> pc["Lambda: post-confirmation (adds user to parents)"]
-  ui -- "GraphQL" --> appsync["AppSync"]
-  ui -- "photos and recordings" --> s3[("S3: private media/identityId/")]
-  appsync --> ddb[("DynamoDB: Child, Board, Card, UsageDay, Report, Share")]
-  appsync --> mc["Lambda: makeCards"]
-  appsync --> sf["Lambda: speakFallback"]
-  appsync --> wr["Lambda: weeklyReport"]
-  appsync --> sa["Lambda: sharedAccess"]
-  eb["EventBridge: Sunday 20:00 IST"] --> wr
-  mc --> rek["Rekognition DetectLabels"]
-  mc --> nova["Bedrock: Nova Lite"]
-  wr --> nova
-  sf --> polly["Polly neural voice Kajal"]
-  mc --> quota[("DynamoDB: AiQuota, Lambda-only")]
-  sf --> quota
-  wr --> quota
-  mc -. "reads scene photo" .-> s3
-  sa -. "15-minute photo links" .-> s3
-```
+![Bol AWS architecture: React PWA, Amplify Hosting, Cognito, AppSync, DynamoDB, S3, four Lambdas, Rekognition, Bedrock Nova Lite, Polly, EventBridge](docs/architecture/bol-architecture.drawio.png)
+
+The source is [docs/architecture/bol-architecture.drawio](docs/architecture/bol-architecture.drawio). The PNG and [SVG](docs/architecture/bol-architecture.drawio.svg) also contain the diagram, so you can open either one in [draw.io](https://app.diagrams.net) and edit it.
 
 | AWS service               | What Bol uses it for                                                                                 | Why                                                                                                   |
 | ------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |

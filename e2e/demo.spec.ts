@@ -26,7 +26,9 @@ test('the demo works logged out and makes no backend or AI calls', async ({ page
   await page.goto('/');
   await page.getByRole('link', { name: 'Try the demo' }).click();
   await expect(
-    page.getByText("This is a demo with sample data. Sign in to build your child's own board."),
+    page.getByText(
+      'This is a demo with sample data. Sign in to build a board for the person you care for.',
+    ),
   ).toBeVisible();
   await page.waitForLoadState('networkidle'); // Every voice is decoded before the first tap.
 
@@ -54,4 +56,22 @@ test('the demo works logged out and makes no backend or AI calls', async ({ page
   await expect(page.getByText('This week Arjun communicated 214 times')).toBeVisible();
 
   expect(outside).toEqual([]);
+});
+
+/** Someone who can't tap: one switch (any key) walks the board, and quick needs and HELP are there. */
+test('switch scanning picks a quick need with two presses', async ({ page }) => {
+  await page.goto('/demo?scan=3000&needs=1&help=1&big=1');
+  const needs = page.getByRole('group', { name: 'Quick needs' });
+  await expect(needs.getByRole('button')).toHaveCount(8);
+  await expect(page.getByRole('button', { name: /HELP/ })).toBeVisible();
+  // The first row is lit; the first press enters it, the second picks its first card.
+  await expect(needs.getByRole('button').first()).toHaveClass(/scan-on/);
+  await page.keyboard.press('Space');
+  await page.keyboard.press('Space');
+  await expect(page.getByRole('list', { name: 'Sentence' }).getByRole('listitem')).toHaveCount(1);
+  // After a pick, scanning starts again at the top row, which now has Speak in it.
+  await expect(page.getByRole('button', { name: 'Speak', exact: true })).toHaveClass(/scan-on/);
+  // A tap anywhere is the switch too, so it never picks the card under the finger by itself.
+  await page.getByRole('button', { name: /water/ }).last().click();
+  await expect(page.getByRole('list', { name: 'Sentence' }).getByRole('listitem')).toHaveCount(1);
 });

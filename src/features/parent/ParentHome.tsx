@@ -37,10 +37,10 @@ export default function ParentHome() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <h1 className="text-2xl font-bold text-slate-900">Your child&apos;s boards</h1>
+      <h1 className="text-2xl font-bold text-slate-900">Your boards</h1>
       {children.length === 0 ? (
         <section className="rounded-2xl bg-white p-6 shadow-sm">
-          <h2 className="mb-1 text-xl font-semibold">Add your child to get started</h2>
+          <h2 className="mb-1 text-xl font-semibold">Add the person you care for to get started</h2>
           <p className="mb-4 text-slate-600">
             We&apos;ll set up a board with 8 everyday core words in your home language.
           </p>

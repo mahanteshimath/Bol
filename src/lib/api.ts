@@ -218,6 +218,12 @@ export const updateCard = (input: Schema['Card']['updateType']) =>
   call(client.models.Card.update(input));
 export const getCard = (id: string) => call(client.models.Card.get({ id }));
 
+/** Rings the caregiver's Echo devices through the Bol Alexa skill (NOT_LINKED, TOO_SOON, FAILED). */
+export async function alexaHelp() {
+  const data = await call(client.mutations.alexaHelp());
+  return { error: data.error ?? undefined };
+}
+
 /**
  * A computer voice (Polly) for one card. `audio` is the MP3; `error` is set for known refusals
  * (QUOTA_EXCEEDED, …). Throws the friendly message when the network fails.

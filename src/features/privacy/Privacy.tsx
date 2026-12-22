@@ -4,7 +4,7 @@ const sections: [string, string[]][] = [
   [
     'What Bol keeps',
     [
-      "Your child's first name, age and languages.",
+      'Their first name, age and languages.',
       'The cards on the board: the words, the photos you take and the voice recordings you make.',
       'How many times each card was tapped each day and at what time of day (morning, afternoon or evening). Bol never listens to the room.',
       'The weekly reports, and the email addresses you share a board with.',
@@ -20,7 +20,7 @@ const sections: [string, string[]][] = [
   [
     'Who can see it',
     [
-      'Only you. Nobody else who uses Bol can see your child, and Bol has no advertising and sells nothing.',
+      'Only you. Nobody else who uses Bol can see the people you care for, and Bol has no advertising and sells nothing.',
       'If you share a board with a therapist, they can look at that board and its latest weekly report for 90 days. They cannot change anything, and you can stop sharing at any time in Settings.',
     ],
   ],
@@ -28,7 +28,7 @@ const sections: [string, string[]][] = [
     'When a computer helps',
     [
       'Snap a scene sends the photo to Amazon Rekognition to find things in it, and crops of it to Amazon Bedrock (Nova Lite) to name them in your language.',
-      "The weekly note sends the week's tap counts, the most-tapped words, and your child's first name and age to Amazon Bedrock. Bedrock does not keep prompts or use them to train models.",
+      "The weekly note sends the week's tap counts, the most-tapped words, and their first name and age to Amazon Bedrock. Bedrock does not keep prompts or use them to train models.",
       'If a card has no recording, its word may be sent to Amazon Polly for a computer voice.',
       'Amazon Rekognition and Amazon Polly can keep what they process to improve AWS services unless the account owner turns on an AWS "AI services opt-out policy". The README explains how.',
       'Each of these has a small daily limit. The demo never calls any of them.',
@@ -37,7 +37,7 @@ const sections: [string, string[]][] = [
   [
     'Deleting',
     [
-      'Settings → Delete everything removes every child, board, card, photo, recording, report and share you made, the copy on your phone, and your sign-in. It cannot be undone.',
+      'Settings → Delete everything removes every person, board, card, photo, recording, report and share you made, the copy on your phone, and your sign-in. It cannot be undone.',
       'A daily counter used for the limits above holds no names, words or pictures and deletes itself within 3 days.',
     ],
   ],

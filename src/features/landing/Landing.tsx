@@ -11,7 +11,8 @@ export default function Landing() {
       )}
       <h1 className="text-5xl font-bold text-slate-900">Bol</h1>
       <p className="text-xl text-slate-700">
-        A talking board built from your child&apos;s own world: their things, in your voice.
+        A talking board built from the world of the person you care for, child or adult: their
+        things, in your voice.
       </p>
       <Link
         to="/demo"

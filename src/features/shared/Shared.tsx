@@ -30,8 +30,8 @@ function SharedList() {
     <div className="mx-auto max-w-3xl space-y-4">
       <h1 className="text-2xl font-bold">Shared with you</h1>
       <p className="text-slate-700">
-        Boards that parents have shared with the email address you signed in with. You can look and
-        listen, not change anything.
+        Boards that caregivers have shared with the email address you signed in with. You can look
+        and listen, not change anything.
       </p>
       {error ? (
         <ErrorState
@@ -45,7 +45,7 @@ function SharedList() {
         <Loading label="Looking for shared boards…" />
       ) : items.length === 0 ? (
         <p className="rounded-2xl bg-white p-6 text-lg shadow-sm">
-          Nothing has been shared with you yet. Ask the parent to share from their Settings page,
+          Nothing has been shared with you yet. Ask the caregiver to share from their Settings page,
           using the email address you sign in with.
         </p>
       ) : (
@@ -101,7 +101,7 @@ function SharedChildView({ shareId }: { shareId: string }) {
       <div className="mx-auto max-w-3xl space-y-3">
         {back}
         <h1 className="text-2xl font-bold">This board isn&apos;t shared with you</h1>
-        <p className="text-lg">The parent may have stopped sharing, or the 90 days are over.</p>
+        <p className="text-lg">The caregiver may have stopped sharing, or the 90 days are over.</p>
       </div>
     );
 

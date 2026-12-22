@@ -121,8 +121,8 @@ export function ReportView({ data, noteIsExample }: { data: ReportData; noteIsEx
         </p>
         {noteIsExample && (
           <p className="mt-2 text-sm text-slate-700">
-            An example of the Sunday note. In your own board it is written for you by AI from your
-            child&apos;s week.
+            An example of the Sunday note. In your own board it is written for you by AI from their
+            week.
           </p>
         )}
       </section>

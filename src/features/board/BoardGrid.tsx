@@ -34,12 +34,14 @@ function Tile({
   onTap,
   selected,
   glow,
+  big,
 }: {
   card: TileCard;
   images: Record<string, string>;
   onTap: (card: TileCard) => void;
   selected?: boolean;
   glow?: boolean;
+  big?: boolean;
 }) {
   return (
     <button
@@ -47,7 +49,7 @@ function Tile({
       onClick={() => onTap(card)}
       aria-pressed={selected}
       aria-label={card.labelLocal ? `${card.labelLocal}, ${card.label}` : card.label}
-      className={`flex aspect-square min-w-0 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-xl border-4 bg-white p-1 text-center focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-slate-900 ${
+      className={`flex aspect-square min-w-0 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-xl bg-white p-1 text-center ${big ? 'border-8' : 'border-4'}  focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-slate-900 ${
         card.hidden ? 'opacity-40' : ''
       } ${selected ? 'ring-4 ring-slate-900' : ''} ${
         // A soft halo only: no animation, and the card keeps its cell.
@@ -60,7 +62,8 @@ function Tile({
       </span>
       <span
         className={`line-clamp-2 w-full leading-tight font-bold break-words ${
-          (card.labelLocal || card.label).length > 9 ? 'text-sm' : 'text-base'
+          (big ? 'text-black ' : '') +
+          ((card.labelLocal || card.label).length > 9 ? 'text-sm' : big ? 'text-xl' : 'text-base')
         }`}
       >
         {card.labelLocal || card.label}
@@ -85,6 +88,8 @@ export function BoardGrid({
   selectedId,
   showHidden = false,
   glowIds,
+  big = false,
+  needs,
 }: {
   cards: readonly TileCard[];
   columns: number;
@@ -94,6 +99,10 @@ export function BoardGrid({
   selectedId?: string;
   showHidden?: boolean;
   glowIds?: ReadonlySet<string>;
+  /** Larger words and thicker high-contrast edges: for low vision or shaky hands. */
+  big?: boolean;
+  /** Quick needs (pain, toilet, water…) shown above everything else. */
+  needs?: readonly TileCard[];
 }) {
   const core = cards.filter((c) => c.isCore).sort((a, b) => a.gridCol - b.gridCol);
   const at = new Map(
@@ -113,11 +122,21 @@ export function BoardGrid({
       onTap={onTap}
       selected={c.id === selectedId}
       glow={glowIds?.has(c.id)}
+      big={big}
     />
   );
   return (
     <div className="space-y-2">
-      <div aria-label="Core words" role="group" className="grid grid-cols-4 gap-1 sm:grid-cols-8">
+      {!!needs?.length && (
+        <div aria-label="Quick needs" role="group" className="grid grid-cols-4 gap-1">
+          {needs.map(tile)}
+        </div>
+      )}
+      <div
+        aria-label="Core words"
+        role="group"
+        className={`grid grid-cols-4 gap-1 ${big ? '' : 'sm:grid-cols-8'}`}
+      >
         {core.map(tile)}
       </div>
       <div
@@ -139,6 +158,19 @@ export function BoardGrid({
         )}
       </div>
     </div>
+  );
+}
+
+/** Big red HELP: sounds an alarm on this device and calls the caregiver wherever Bol can reach. */
+export function HelpButton({ onHelp }: { onHelp: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onHelp}
+      className="mt-2 flex min-h-24 w-full items-center justify-center gap-3 rounded-2xl bg-red-700 text-4xl font-black tracking-wide text-white focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+    >
+      <span aria-hidden>🔔</span> HELP
+    </button>
   );
 }
 

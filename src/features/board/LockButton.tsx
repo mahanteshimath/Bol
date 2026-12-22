@@ -37,7 +37,7 @@ export function LockButton({ onUnlock }: { onUnlock: () => void }) {
   return (
     <button
       type="button"
-      aria-label="Parent exit: hold for 3 seconds"
+      aria-label="Caregiver exit: hold for 3 seconds"
       title="Hold for 3 seconds"
       className="relative h-12 w-12 touch-none rounded-full text-slate-500 select-none focus-visible:outline-4 focus-visible:outline-slate-900"
       onPointerDown={start}

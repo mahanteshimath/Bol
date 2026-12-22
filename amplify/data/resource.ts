@@ -1,4 +1,5 @@
 import { a, defineData, type ClientSchema } from '@aws-amplify/backend';
+import { alexa } from '../functions/alexa/resource';
 import { makeCards } from '../functions/makeCards/resource';
 import { sharedAccess } from '../functions/sharedAccess/resource';
 import { speakFallback } from '../functions/speakFallback/resource';
@@ -67,6 +68,16 @@ const schema = a
       .authorization((allow) => [allow.authenticated()])
       .handler(a.handler.function(weeklyReport)),
 
+    // HELP on the board rings every Echo the caregiver chose (Alexa Smart Home doorbell event).
+    AlexaResult: a.customType({
+      error: a.string(), // NOT_LINKED | TOO_SOON | FAILED
+    }),
+    alexaHelp: a
+      .mutation()
+      .returns(a.ref('AlexaResult').required())
+      .authorization((allow) => [allow.authenticated()])
+      .handler(a.handler.function(alexa)),
+
     // What a therapist may see. Without shareId: the children shared with the caller's verified email.
     // With it: one shared child, read-only (profile, board, photo links, latest report). JSON text,
     // or { error: 'NOT_FOUND' }. The Share rows themselves stay readable only by the parent.
@@ -84,6 +95,12 @@ const schema = a
       secondLanguage: a.ref('Language'),
       avatarKey: a.string(),
       glow: a.boolean().default(true), // softly glow the cards used most at this time of day
+      // Access, for people who can't tap precisely (paralysis, tremor, older adults). 0/unset = off.
+      scanMs: a.integer(), // switch scanning: one step every scanMs; any key or tap selects
+      dwellMs: a.integer(), // a mouse, head or eye pointer held still on a card this long selects it
+      bigTiles: a.boolean().default(false), // larger words, thicker high-contrast edges
+      needsRow: a.boolean().default(false), // pain, toilet, water, medicine… above the board
+      helpButton: a.boolean().default(false), // big HELP: loud alarm here, and on Alexa if connected
     }),
 
     Board: a

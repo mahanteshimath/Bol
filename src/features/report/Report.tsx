@@ -117,7 +117,7 @@ export default function Report() {
       <div className="mx-auto max-w-3xl space-y-3">
         <h1 className="text-2xl font-bold">Weekly report</h1>
         <p className="text-lg">
-          Add your child on the{' '}
+          Add the person you care for on the{' '}
           <Link to="/app" className="underline">
             home page
           </Link>{' '}

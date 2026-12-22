@@ -1,9 +1,11 @@
 import { defineBackend } from '@aws-amplify/backend';
 import { RemovalPolicy } from 'aws-cdk-lib';
+import { OAuthScope } from 'aws-cdk-lib/aws-cognito';
 import { AttributeType, BillingMode, Table } from 'aws-cdk-lib/aws-dynamodb';
-import { PolicyStatement } from 'aws-cdk-lib/aws-iam';
+import { PolicyStatement, ServicePrincipal } from 'aws-cdk-lib/aws-iam';
 import { auth } from './auth/resource';
 import { data } from './data/resource';
+import { alexa } from './functions/alexa/resource';
 import { NOVA_MODEL_ID } from './functions/makeCards/config';
 import { makeCards } from './functions/makeCards/resource';
 import { sharedAccess } from './functions/sharedAccess/resource';
@@ -19,6 +21,7 @@ const backend = defineBackend({
   speakFallback,
   weeklyReport,
   sharedAccess,
+  alexa,
 });
 
 // A Cognito group's IAM role replaces the authenticated role for its members, which would drop the
@@ -123,3 +126,41 @@ report.addToRolePolicy(
     resources: [`arn:aws:bedrock:${backend.data.stack.region}::foundation-model/${NOVA_MODEL_ID}`],
   }),
 );
+
+// alexa: the Bol Alexa skill. AlexaLink (Cognito sub -> Alexa refresh token, last HELP press) has no
+// GraphQL API; only this function reads it. docs/ALEXA.md walks through creating the skill.
+const alexaFn = backend.alexa.resources.lambda;
+const alexaLink = new Table(backend.data.stack, 'AlexaLink', {
+  partitionKey: { name: 'sub', type: AttributeType.STRING },
+  billingMode: BillingMode.PAY_PER_REQUEST,
+  removalPolicy: RemovalPolicy.DESTROY,
+});
+alexaLink.grantReadWriteData(alexaFn);
+backend.alexa.addEnvironment('ALEXA_LINK_TABLE', alexaLink.tableName);
+
+const skillId = process.env.ALEXA_SKILL_ID;
+const vendorId = process.env.ALEXA_VENDOR_ID;
+if (skillId && vendorId) {
+  alexaFn.addPermission('AlexaSmartHome', {
+    principal: new ServicePrincipal('alexa-connectedhome.amazon.com'),
+    eventSourceToken: skillId,
+  });
+  // Account linking: Alexa signs the person in with their Bol account through Cognito's hosted UI.
+  // COGNITO_ADMIN lets the skill's token call GetUser, which is how the Lambda learns who it is.
+  userPool.addDomain('AlexaDomain', {
+    cognitoDomain: { domainPrefix: process.env.ALEXA_AUTH_DOMAIN ?? `bol-${skillId.slice(-12)}` },
+  });
+  const alexaClient = userPool.addClient('Alexa', {
+    generateSecret: true,
+    oAuth: {
+      flows: { authorizationCodeGrant: true },
+      scopes: [OAuthScope.OPENID, OAuthScope.EMAIL, OAuthScope.COGNITO_ADMIN],
+      callbackUrls: ['pitangui.amazon.com', 'layla.amazon.com', 'alexa.amazon.co.jp'].map(
+        (host) => `https://${host}/api/skill/link/${vendorId}`,
+      ),
+    },
+  });
+  backend.addOutput({
+    custom: { alexaClientId: alexaClient.userPoolClientId, alexaFunction: alexaFn.functionArn },
+  });
+}

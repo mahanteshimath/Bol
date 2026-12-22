@@ -6,6 +6,36 @@
   background: #f8fafc;
 }
 
+/* Switch scanning: the row or card the next press will pick. */
+.scan-on {
+  outline: 6px solid #f59e0b !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 12px rgba(245, 158, 11, 0.35);
+}
+
+/* Dwell: a bar fills along the card's bottom while the pointer rests on it. */
+.dwell {
+  position: relative;
+  outline: 4px dashed #0f172a;
+}
+.dwell::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 8px;
+  background: #0f172a;
+  animation: dwell var(--dwell) linear forwards;
+}
+@keyframes dwell {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

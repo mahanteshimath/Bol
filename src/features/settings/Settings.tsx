@@ -17,6 +17,7 @@ import {
 } from '../../lib/api';
 import { clearDevice, db } from '../../lib/db';
 import { canResize, GRID_SIZES } from '../../lib/grid';
+import { Access, Alexa } from './Access';
 import { Sharing } from './Sharing';
 
 const box = 'space-y-6 rounded-2xl bg-white p-6 shadow-sm';
@@ -49,7 +50,7 @@ export default function Settings() {
         <Loading label="Loading…" />
       ) : children.length === 0 ? (
         <p className="text-lg">
-          Add your child on the{' '}
+          Add the person you care for on the{' '}
           <Link to="/app" className="underline">
             home page
           </Link>{' '}
@@ -63,11 +64,18 @@ export default function Settings() {
             </h2>
             <Profile child={c} onSaved={replace} />
             <Glow child={c} onSaved={replace} />
+            <Access child={c} onSaved={replace} />
             <GridSize child={c} />
             <Sharing child={c} />
           </section>
         ))
       )}
+      <section aria-labelledby="alexa" className={box}>
+        <h2 id="alexa" className="text-xl font-semibold">
+          Alexa
+        </h2>
+        <Alexa />
+      </section>
       <section aria-labelledby="privacy" className={box}>
         <h2 id="privacy" className="text-xl font-semibold">
           Privacy
@@ -273,8 +281,8 @@ function DeleteEverything() {
         Delete everything
       </h2>
       <p className="text-slate-700">
-        This removes every child, board, card, photo, recording, report and share you made, the copy
-        on this phone, and your Bol sign-in. It cannot be undone.
+        This removes every person, board, card, photo, recording, report and share you made, the
+        copy on this phone, and your Bol sign-in. It cannot be undone.
       </p>
       <label className="block font-medium">
         Type DELETE to confirm

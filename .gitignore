@@ -32,3 +32,9 @@ test-results
 .amplify
 amplify_outputs*
 amplifyconfiguration*
+
+# /brag working files (raw captures, render project, caches); brag.mp4 + copy are committed
+brag-output/capture/
+brag-output/composition/
+brag-output/__pycache__/
+brag-output/check.json
