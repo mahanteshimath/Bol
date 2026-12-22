@@ -56,7 +56,12 @@ In the skill's **Build** tab:
   - Client ID: `custom.alexaClientId`; Client secret: from the Cognito console (User pool → App clients → Alexa)
   - Auth scheme: *HTTP Basic*; scopes: `openid`, `email`, `aws.cognito.signin.user.admin`
 
-[alexa/skill-package/skill.json](../alexa/skill-package/skill.json) is the matching manifest if you prefer `ask deploy`. Replace the ARN placeholder first.
+[alexa/skill-package/skill.json](../alexa/skill-package/skill.json) is the matching manifest, with the `main` branch Lambda ARN filled in. With the ASK CLI (`ask configure`), you can do steps 1–3 without the console. Keep these quirks in mind:
+
+- Create the skill without `apis.smartHome.endpoint`. Alexa rejects an endpoint until the Lambda has an `alexa-connectedhome.amazon.com` trigger for that exact skill ID, and a failed create leaves no usable skill.
+- Add a temporary trigger with `aws lambda add-permission --statement-id bootstrap-alexa-smarthome --principal alexa-connectedhome.amazon.com --event-source-token <skillId> --action lambda:InvokeFunction`, then `ask smapi update-skill-manifest` with only the `manifest` object (no `manifestVersion`).
+- `ask smapi get-skill-credentials -s <skillId>` returns the Send Alexa Events client ID and secret as `skillMessagingCredentials`. Amplify Hosting reads branch secrets from SSM `/amplify/<appId>/<branch>/ALEXA_CLIENT_ID` (SecureString).
+- After the deploy adds its own permission, remove the bootstrap one with `aws lambda remove-permission --statement-id bootstrap-alexa-smarthome`.
 
 ### 4. Turn on one-click connect in the app
 
@@ -65,6 +70,8 @@ Set the skill's enablement link (Distribution → *Skill link*, or `https://alex
 ```
 VITE_ALEXA_SKILL_URL=https://alexa.amazon.com/spa/index.html#skills/dp/B0XXXXXXX
 ```
+
+Until the skill is certified there is no Skills Store page. The development skill only appears for the developer account, under the **Dev** tab of *Your Skills*. Point the variable there for now (`https://alexa.amazon.com/spa/index.html#skills/your-skills/?ref-suffix=ysa_gw`), or add testers under Distribution → *Beta Test*.
 
 Settings → Alexa now shows **Connect Alexa**. The caregiver taps it, signs in with their Bol account, and Alexa discovers **Bol Help**. **Test HELP chime** rings it. In the Alexa app, turn on doorbell announcements for Bol Help so every Echo chimes.
 

@@ -22,7 +22,7 @@
     },
     "apis": {
       "smartHome": {
-        "endpoint": { "uri": "arn:aws:lambda:REGION:ACCOUNT:function:REPLACE_WITH_custom.alexaFunction" },
+        "endpoint": { "uri": "arn:aws:lambda:us-east-1:686112930486:function:amplify-d1p260uo23rdz7-main-br-alexalambdaAEB6A68D-dEQQNcUrBHUI" },
         "protocolVersion": "3"
       }
     },
