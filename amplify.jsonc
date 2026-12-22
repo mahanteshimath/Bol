@@ -12,6 +12,16 @@
   },
   // Deep links (/app/board, /demo, /shared/<id>) load the React app; files with a "." are served as built.
   "spa_fallback": "/index.html",
+  // The adapter's static catch-all route outranks spa_fallback, so client routes are also rewritten explicitly.
+  "routes": {
+    "/privacy": { "to": "/index.html" },
+    "/demo": { "to": "/index.html" },
+    "/demo/snap": { "to": "/index.html" },
+    "/demo/report": { "to": "/index.html" },
+    "/app": { "to": "/index.html" },
+    "/app/*": { "to": "/index.html" },
+    "/alexa/link": { "to": "/index.html" }
+  },
   "backend": {
     "auth": {
       "appName": "Bol",

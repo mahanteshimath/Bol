@@ -1,0 +1,1 @@
+create index cards_board_idx on public.cards ("boardId"); create index shares_child_idx on public.shares ("childId"); create index oauth_codes_owner_idx on public.oauth_codes (owner);

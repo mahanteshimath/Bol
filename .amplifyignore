@@ -1,0 +1,4 @@
+# Not needed to build or run the app; keeps the source upload small.
+brag-output/
+docs/
+.secrets/
