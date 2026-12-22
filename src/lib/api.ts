@@ -65,6 +65,21 @@ export const createCard = (input: Schema['Card']['createType']) =>
   call(client.models.Card.create(input));
 export const updateCard = (input: Schema['Card']['updateType']) =>
   call(client.models.Card.update(input));
+export const getCard = (id: string) => call(client.models.Card.get({ id }));
+
+/**
+ * A computer voice (Polly) for one card. `audio` is the MP3; `error` is set for known refusals
+ * (QUOTA_EXCEEDED, …). Throws the friendly message when the network fails.
+ */
+export async function speakFallback(cardId: string) {
+  const data = await call(client.mutations.speakFallback({ cardId }));
+  const bytes = data.audio ? Uint8Array.from(atob(data.audio), (c) => c.charCodeAt(0)) : undefined;
+  return {
+    error: data.error ?? undefined,
+    audio: bytes && new Blob([bytes], { type: 'audio/mpeg' }),
+    needsRecording: !!data.needsRecording,
+  };
+}
 
 export async function getUsageDay(childId: string, date: string) {
   return (await call(client.models.UsageDay.usageByChild({ childId, date: { eq: date } })))[0];

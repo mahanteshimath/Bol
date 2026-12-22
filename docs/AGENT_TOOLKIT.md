@@ -167,3 +167,39 @@ Every step of Bol was built with the AWS Agent Toolkit **`aws-amplify`** skill (
 
 - Browser run at 412×915 (Edge, fake microphone): chose a photo, suggestions appeared 6.5 s and 7.5 s later; edited a word, unticked a row, drew a box and named it, added 3 cards, then recorded and saved a voice for each through the guided queue. The new cards took the next free cells and the existing ones stayed where they were.
 - `npm run lint`, `npm run typecheck`, `npm test` (24 tests: the earlier 13 plus 11 for the function: real and synthetic Rekognition output, Nova replies including the real bare array, prompt-matches-doc, crop), `npm run build` all pass.
+
+## Step 5: Computer voice and the demo
+
+**Skill references used:** `references/functions-and-api.md` (second custom mutation on a Lambda, environment variables, resource group), `references/data-backend.md` (`a.customType` result), `references/storage-web.md` (`uploadData` path function). The Polly voice list and the Twemoji and Noto licences were checked against the live services, not from memory.
+
+**Prompts/tools:** "Add speakFallback: Polly voice for cards without a recording, run automatically, ask for a Kannada recording. Build /demo as static files, a scripted scene walkthrough, a sample report, and prove it makes no backend calls."
+
+**What changed**
+
+- `amplify/functions/speakFallback/` (`pick.ts` + tests, `handler.ts`), `amplify/functions/shared/quota.ts` (the atomic daily counter, now shared with makeCards), schema mutation `speakFallback`, backend grants (Card read, AiQuota write, `polly:SynthesizeSpeech`).
+- `src/lib/fallback.ts`, wired into `useBoard`; `VoiceRecorder` shows the "record your voice" prompt and plays computer voices.
+- `/demo` is now three pages (`src/features/demo/`): the board, a scripted Snap a scene, and a sample weekly report (`src/features/report/ReportView.tsx`). Static data and files in `public/demo/` (50 files, 422 KB), built by `scripts/build-demo-assets.ts`.
+- `e2e/demo.spec.ts` and `playwright.config.ts`: a stranger's first minute, and no request leaves the site's own origin.
+- Tile pictures are now `object-contain`: the cropped strips cut off the water drop and the milk glass in the demo, and for a communication board seeing the whole picture matters more than filling the tile.
+
+**Where I deviated from the spec, and why**
+
+- **The Lambda returns the MP3; the browser saves it.** The spec says the function saves to `media/{entity_id}/audio/{cardId}-polly.mp3`. A Lambda can't know the caller's identity-pool ID (the `{entity_id}` in the storage rule) without trusting the client, and giving it write access to every parent's folder isn't needed. The file still lands at exactly that path.
+- **The demo is in Hindi, not Kannada.** Polly has no Kannada voice, and the demo's voices have to be computer voices. Kajal speaks Hindi well, so Arjun's demo board uses Hindi words with English underneath, and the footer says plainly that the voices are computer voices and that on a real board they are the parent's.
+- **Pictures are Twemoji, not photos.** The demo needs 24 friendly pictures and no one's photos. Twemoji is CC-BY 4.0 (attribution is in the page footer). Noto Emoji's licence page was ambiguous (fonts under OFL, "most" images under Apache), so I didn't use it.
+- **No chart library.** The report uses plain CSS columns with the numbers printed on them; Step 6 reuses the same component. Recharts would have added about 100 KB for two bar charts.
+- **The sample coach note is hand-written** to the rules in the coach-note prompt (3 sentences, under 70 words). The page says it is an example, not that AI wrote it.
+
+**Learned**
+
+- Kajal reading Kannada script returns a 476-byte file (silence), so "no Polly voice for Kannada" is confirmed, not assumed. Her primary language is en-IN and Hindi is an additional language, so `describe-voices --language-code hi-IN` returns nothing even though `LanguageCode: 'hi-IN'` works.
+- Node's built-in `fetch` rejected the Twemoji download behind this machine's corporate proxy (`UNABLE_TO_GET_ISSUER_CERT_LOCALLY`); `NODE_OPTIONS=--use-system-ca` fixes it. The AWS SDK was unaffected.
+- A tap that lands before the voices have decoded falls back to the phone's voice, the same on the real board and the demo. `e2e/demo.spec.ts` waits for network idle before tapping so it measures the real path.
+- Two of my own e2e probes returned the `window` object instead of a number (`page.evaluate(() => window as …)`), which looked like an audio failure. Instrumenting `decodeAudioData` showed all 15 recordings decoding and playing from memory.
+
+**Verified**
+
+- `scripts/verify-speak.ts` against the sandbox (8 checks): a Hindi card gives an MP3 spoken in Hindi; a Kannada card gives the English word and `needsRecording`; the MP3 saves to `media/{identityId}/audio/{cardId}-polly.mp3` and reads back; an unknown card and another parent's card are `NOT_FOUND`; the 300th call of the day works and the 301st is `QUOTA_EXCEEDED` without raising the count.
+- In the real app on the sandbox, signed in as a test parent whose Arjun board had 8 cards with no recording and 7 with the parent's own voice: opening the board made 8 `speakFallback` calls, and the 8 core cards now have `audioSource = polly` and `audioKey = media/{identityId}/audio/{cardId}-polly.mp3`. The 7 recorded cards were untouched. Tapping a card played the Polly MP3 from memory (0 browser-voice fallbacks).
+- `e2e/demo.spec.ts` at 412×915 in Edge: open the site, Try the demo, banner shown, 3-card sentence spoken (6 sounds played from decoded audio), scene walkthrough adds 4 cards, report shows 214, and every request stays on the site's own origin. I checked the detector can fail: a deliberate request to an AppSync URL is recorded.
+- `npm run lint`, `typecheck`, `npm test` (31 tests), `npm run build` pass. Hosting job 4 (Step 4) succeeded, so the Step 4 Lambda is live on the main stack.

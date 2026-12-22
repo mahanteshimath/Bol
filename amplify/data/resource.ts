@@ -1,5 +1,6 @@
 import { a, defineData, type ClientSchema } from '@aws-amplify/backend';
 import { makeCards } from '../functions/makeCards/resource';
+import { speakFallback } from '../functions/speakFallback/resource';
 
 const schema = a
   .schema({
@@ -37,6 +38,20 @@ const schema = a
       .returns(a.ref('MakeCardsResult').required())
       .authorization((allow) => [allow.authenticated()])
       .handler(a.handler.function(makeCards)),
+
+    // A computer voice (Polly) for a card without a recording: MP3 as base64, saved by the app.
+    SpeakResult: a.customType({
+      error: a.string(), // QUOTA_EXCEEDED | NOT_FOUND | BAD_REQUEST | FAILED
+      audio: a.string(),
+      spoken: a.string(), // 'hi' | 'en': the language Polly actually spoke
+      needsRecording: a.boolean(),
+    }),
+    speakFallback: a
+      .mutation()
+      .arguments({ cardId: a.id().required() })
+      .returns(a.ref('SpeakResult').required())
+      .authorization((allow) => [allow.authenticated()])
+      .handler(a.handler.function(speakFallback)),
 
     Child: a.model({
       name: a.string().required(),

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { FRIENDLY_ERROR, type Card } from '../lib/api';
 import { LAST_CHILD, type BoardSnapshot } from '../lib/db';
+import { fillMissingVoices } from '../lib/fallback';
 import { cachedMedia, isMediaKey } from '../lib/media';
 import { flushUsage, localBoard, syncBoard } from '../lib/sync';
 import { voice } from '../lib/voice';
@@ -17,11 +18,18 @@ export function useBoard(childId: string | null) {
     let live = true;
     localBoard(childId).then(async (local) => {
       if (live && local) setSnapshot(local);
+      let shown = !!local;
       try {
         const fresh = await syncBoard(childId);
+        shown = true;
         if (live) setSnapshot(fresh);
+        // Cards without a recording get a computer voice; reload once to pick the new audio up.
+        if (await fillMissingVoices(fresh.cards)) {
+          const withVoices = await syncBoard(childId);
+          if (live) setSnapshot(withVoices);
+        }
       } catch {
-        if (live && !local) setError(FRIENDLY_ERROR);
+        if (live && !shown) setError(FRIENDLY_ERROR);
       }
     });
     return () => {

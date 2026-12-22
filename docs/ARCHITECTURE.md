@@ -41,3 +41,17 @@ Snap a scene turns one photo into suggested cards. The browser never talks to Re
 The parent reviews the suggestions on `/app/snap` (tick, rename, recolour, draw a missing box), then the cards take the next free cells and `/app/edit?queue=…` steps through recording a voice for each. If the scan can't run (quota, network, timeout), the same screen lets the parent draw a box and type the word by hand.
 
 The Bedrock model ID lives in one constant, `NOVA_MODEL_ID` in `amplify/functions/makeCards/config.ts`. The function sits in the `data` resource group so it shares a stack with the tables it reads.
+
+## Step 5
+
+**Computer voice for cards with no recording.** `speakFallback(cardId)` is an authenticated mutation backed by `amplify/functions/speakFallback`.
+
+1. The Lambda reads the caller's own Card row (so the text comes from the database, never from the request, and the function is not a free text-to-speech service) and spends one unit of a separate Polly quota (300 a day per parent, same atomic helper as Snap a scene: `amplify/functions/shared/quota.ts`).
+2. `pickSpeech` chooses what Polly says. Polly's Indian neural voice Kajal speaks English and Hindi. Hindi cards with a Hindi word are spoken in Hindi; every other card (Kannada, Tamil, Telugu, Marathi, which have no Polly voice) is spoken in English and flagged `needsRecording`.
+3. The MP3 comes back as base64 (about 5 KB). The browser saves it with the parent's own access at `media/{identityId}/audio/{cardId}-polly.mp3` and sets `audioSource = 'polly'`, so the function needs no S3 write access.
+4. `useBoard` runs this (`src/lib/fallback.ts`) whenever a board loads online, for every card whose `audioSource` is `none`, one at a time. It re-reads each card first so a voice the parent just recorded is never replaced, and it pauses for 10 minutes after any failure. A parent's recording always replaces a Polly one (and deletes the Polly file).
+5. For a card spoken in a language other than its own, the edit screen says "Record your voice for the Kannada word".
+
+**The demo** (`/demo`) is static. `scripts/build-demo-assets.ts` writes everything under `public/demo/` once: a WebP picture per card (Twemoji), one Polly MP3 per word, the breakfast-table photo, the four scene cards (box and words are what Rekognition and Nova returned for that photo) and a sample week. The page fetches `demo-board.json` and the files next to it, reuses `BoardGrid` and `SentenceStrip`, and keeps taps in React state only. `e2e/demo.spec.ts` fails if the demo makes any request outside its own origin.
+
+`ReportView` draws a week (numbers, two charts, the coach note) with plain CSS bars. The demo feeds it sample data now; the real report page uses it in Step 6.

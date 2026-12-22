@@ -1,0 +1,418 @@
+{
+  "child": {
+    "name": "Arjun",
+    "language": "hi"
+  },
+  "grid": {
+    "columns": 4,
+    "rows": 5
+  },
+  "cards": [
+    {
+      "id": "core-i-want",
+      "label": "I want",
+      "labelLocal": "मुझे चाहिए",
+      "category": "actions",
+      "imageKey": "builtin:i-want",
+      "gridRow": 0,
+      "gridCol": 0,
+      "isCore": true,
+      "audio": "audio/core-i-want.mp3"
+    },
+    {
+      "id": "core-more",
+      "label": "more",
+      "labelLocal": "और",
+      "category": "describing",
+      "imageKey": "builtin:more",
+      "gridRow": 0,
+      "gridCol": 1,
+      "isCore": true,
+      "audio": "audio/core-more.mp3"
+    },
+    {
+      "id": "core-stop",
+      "label": "stop",
+      "labelLocal": "रुको",
+      "category": "actions",
+      "imageKey": "builtin:stop",
+      "gridRow": 0,
+      "gridCol": 2,
+      "isCore": true,
+      "audio": "audio/core-stop.mp3"
+    },
+    {
+      "id": "core-help",
+      "label": "help",
+      "labelLocal": "मदद",
+      "category": "actions",
+      "imageKey": "builtin:help",
+      "gridRow": 0,
+      "gridCol": 3,
+      "isCore": true,
+      "audio": "audio/core-help.mp3"
+    },
+    {
+      "id": "core-all-done",
+      "label": "all done",
+      "labelLocal": "हो गया",
+      "category": "social",
+      "imageKey": "builtin:all-done",
+      "gridRow": 0,
+      "gridCol": 4,
+      "isCore": true,
+      "audio": "audio/core-all-done.mp3"
+    },
+    {
+      "id": "core-yes",
+      "label": "yes",
+      "labelLocal": "हाँ",
+      "category": "social",
+      "imageKey": "builtin:yes",
+      "gridRow": 0,
+      "gridCol": 5,
+      "isCore": true,
+      "audio": "audio/core-yes.mp3"
+    },
+    {
+      "id": "core-no",
+      "label": "no",
+      "labelLocal": "नहीं",
+      "category": "social",
+      "imageKey": "builtin:no",
+      "gridRow": 0,
+      "gridCol": 6,
+      "isCore": true,
+      "audio": "audio/core-no.mp3"
+    },
+    {
+      "id": "core-go",
+      "label": "go",
+      "labelLocal": "चलो",
+      "category": "actions",
+      "imageKey": "builtin:go",
+      "gridRow": 0,
+      "gridCol": 7,
+      "isCore": true,
+      "audio": "audio/core-go.mp3"
+    },
+    {
+      "id": "water",
+      "label": "water",
+      "labelLocal": "पानी",
+      "category": "things",
+      "imageKey": "images/water.webp",
+      "gridRow": 0,
+      "gridCol": 0,
+      "isCore": false,
+      "audio": "audio/water.mp3"
+    },
+    {
+      "id": "milk",
+      "label": "milk",
+      "labelLocal": "दूध",
+      "category": "things",
+      "imageKey": "images/milk.webp",
+      "gridRow": 0,
+      "gridCol": 1,
+      "isCore": false,
+      "audio": "audio/milk.mp3"
+    },
+    {
+      "id": "banana",
+      "label": "banana",
+      "labelLocal": "केला",
+      "category": "things",
+      "imageKey": "images/banana.webp",
+      "gridRow": 0,
+      "gridCol": 2,
+      "isCore": false,
+      "audio": "audio/banana.mp3"
+    },
+    {
+      "id": "rice",
+      "label": "rice",
+      "labelLocal": "चावल",
+      "category": "things",
+      "imageKey": "images/rice.webp",
+      "gridRow": 0,
+      "gridCol": 3,
+      "isCore": false,
+      "audio": "audio/rice.mp3"
+    },
+    {
+      "id": "biscuit",
+      "label": "biscuit",
+      "labelLocal": "बिस्कुट",
+      "category": "things",
+      "imageKey": "images/biscuit.webp",
+      "gridRow": 1,
+      "gridCol": 0,
+      "isCore": false,
+      "audio": "audio/biscuit.mp3"
+    },
+    {
+      "id": "bed",
+      "label": "bed",
+      "labelLocal": "बिस्तर",
+      "category": "things",
+      "imageKey": "images/bed.webp",
+      "gridRow": 1,
+      "gridCol": 1,
+      "isCore": false,
+      "audio": "audio/bed.mp3"
+    },
+    {
+      "id": "tv",
+      "label": "TV",
+      "labelLocal": "टीवी",
+      "category": "things",
+      "imageKey": "images/tv.webp",
+      "gridRow": 1,
+      "gridCol": 2,
+      "isCore": false,
+      "audio": "audio/tv.mp3"
+    },
+    {
+      "id": "ball",
+      "label": "ball",
+      "labelLocal": "गेंद",
+      "category": "things",
+      "imageKey": "images/ball.webp",
+      "gridRow": 1,
+      "gridCol": 3,
+      "isCore": false,
+      "audio": "audio/ball.mp3"
+    },
+    {
+      "id": "bath",
+      "label": "bath",
+      "labelLocal": "नहाना",
+      "category": "things",
+      "imageKey": "images/bath.webp",
+      "gridRow": 2,
+      "gridCol": 0,
+      "isCore": false,
+      "audio": "audio/bath.mp3"
+    },
+    {
+      "id": "mama",
+      "label": "mama",
+      "labelLocal": "मम्मी",
+      "category": "people",
+      "imageKey": "images/mama.webp",
+      "gridRow": 2,
+      "gridCol": 1,
+      "isCore": false,
+      "audio": "audio/mama.mp3"
+    },
+    {
+      "id": "papa",
+      "label": "papa",
+      "labelLocal": "पापा",
+      "category": "people",
+      "imageKey": "images/papa.webp",
+      "gridRow": 2,
+      "gridCol": 2,
+      "isCore": false,
+      "audio": "audio/papa.mp3"
+    },
+    {
+      "id": "grandma",
+      "label": "grandma",
+      "labelLocal": "दादी",
+      "category": "people",
+      "imageKey": "images/grandma.webp",
+      "gridRow": 2,
+      "gridCol": 3,
+      "isCore": false,
+      "audio": "audio/grandma.mp3"
+    },
+    {
+      "id": "school",
+      "label": "school",
+      "labelLocal": "स्कूल",
+      "category": "places",
+      "imageKey": "images/school.webp",
+      "gridRow": 3,
+      "gridCol": 0,
+      "isCore": false,
+      "audio": "audio/school.mp3"
+    },
+    {
+      "id": "park",
+      "label": "park",
+      "labelLocal": "पार्क",
+      "category": "places",
+      "imageKey": "images/park.webp",
+      "gridRow": 3,
+      "gridCol": 1,
+      "isCore": false,
+      "audio": "audio/park.mp3"
+    },
+    {
+      "id": "happy",
+      "label": "happy",
+      "labelLocal": "खुश",
+      "category": "describing",
+      "imageKey": "images/happy.webp",
+      "gridRow": 3,
+      "gridCol": 2,
+      "isCore": false,
+      "audio": "audio/happy.mp3"
+    },
+    {
+      "id": "sad",
+      "label": "sad",
+      "labelLocal": "उदास",
+      "category": "describing",
+      "imageKey": "images/sad.webp",
+      "gridRow": 3,
+      "gridCol": 3,
+      "isCore": false,
+      "audio": "audio/sad.mp3"
+    }
+  ],
+  "scene": {
+    "photo": "scene/breakfast.webp",
+    "cards": [
+      {
+        "id": "pancake",
+        "label": "pancake",
+        "labelLocal": "पैनकेक",
+        "category": "things",
+        "box": {
+          "left": 0.14,
+          "top": 0.46,
+          "width": 0.47,
+          "height": 0.54
+        },
+        "imageKey": "images/pancake.webp",
+        "audio": "audio/pancake.mp3"
+      },
+      {
+        "id": "pitcher",
+        "label": "pitcher",
+        "labelLocal": "जग",
+        "category": "things",
+        "box": {
+          "left": 0.24,
+          "top": 0,
+          "width": 0.34,
+          "height": 0.41
+        },
+        "imageKey": "images/pitcher.webp",
+        "audio": "audio/pitcher.mp3"
+      },
+      {
+        "id": "hot-chocolate",
+        "label": "hot chocolate",
+        "labelLocal": "हॉट चॉकलेट",
+        "category": "things",
+        "box": {
+          "left": 0.58,
+          "top": 0.48,
+          "width": 0.22,
+          "height": 0.31
+        },
+        "imageKey": "images/hot-chocolate.webp",
+        "audio": "audio/hot-chocolate.mp3"
+      },
+      {
+        "id": "fork",
+        "label": "fork",
+        "labelLocal": "काँटा",
+        "category": "things",
+        "box": {
+          "left": 0,
+          "top": 0,
+          "width": 0.23,
+          "height": 0.19
+        },
+        "imageKey": "images/fork.webp",
+        "audio": "audio/fork.mp3"
+      }
+    ]
+  },
+  "report": {
+    "childName": "Arjun",
+    "total": 214,
+    "previousTotal": 176,
+    "newWords": 11,
+    "uniqueWords": 18,
+    "sentences": 17,
+    "longestSentence": 3,
+    "daily": [
+      {
+        "day": "Mon",
+        "count": 28
+      },
+      {
+        "day": "Tue",
+        "count": 35
+      },
+      {
+        "day": "Wed",
+        "count": 31
+      },
+      {
+        "day": "Thu",
+        "count": 22
+      },
+      {
+        "day": "Fri",
+        "count": 38
+      },
+      {
+        "day": "Sat",
+        "count": 33
+      },
+      {
+        "day": "Sun",
+        "count": 27
+      }
+    ],
+    "timeOfDay": [
+      {
+        "part": "Morning",
+        "count": 96
+      },
+      {
+        "part": "Afternoon",
+        "count": 71
+      },
+      {
+        "part": "Evening",
+        "count": 47
+      }
+    ],
+    "topWords": [
+      {
+        "label": "I want",
+        "labelLocal": "मुझे चाहिए",
+        "count": 41
+      },
+      {
+        "label": "water",
+        "labelLocal": "पानी",
+        "count": 29
+      },
+      {
+        "label": "more",
+        "labelLocal": "और",
+        "count": 24
+      },
+      {
+        "label": "banana",
+        "labelLocal": "केला",
+        "count": 18
+      },
+      {
+        "label": "TV",
+        "labelLocal": "टीवी",
+        "count": 15
+      }
+    ],
+    "coachNote": "Arjun communicated 214 times this week, up from 176 last week, and used 11 new words. Most of his taps came in the morning, with “I want” and “water” leading the way, so breakfast looks like his best time to ask for things. Next week, try photographing something he asks for at the table and model a two-word sentence like “more banana” while you eat together."
+  }
+}

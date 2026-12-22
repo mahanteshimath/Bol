@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { updateCard, type Card } from '../../lib/api';
+import { needsParentVoice } from '../../lib/fallback';
+import { LANGUAGES, type Language } from '../../lib/grid';
 import { isMediaKey, removeMedia, uploadMedia } from '../../lib/media';
 import { voice } from '../../lib/voice';
 
@@ -121,13 +123,13 @@ export function VoiceRecorder({
               ? 'Hold to record again'
               : 'Hold to record'}
         </button>
-        {card.audioSource === 'parent' && !take && (
+        {card.audioSource !== 'none' && !take && (
           <button
             type="button"
             className={`${button} ring-2 ring-slate-300`}
             onClick={() => void voice.speak(card)}
           >
-            Play saved voice
+            {card.audioSource === 'parent' ? 'Play saved voice' : 'Play computer voice'}
           </button>
         )}
       </div>
@@ -149,6 +151,13 @@ export function VoiceRecorder({
             {saving ? 'Saving…' : 'Save voice'}
           </button>
         </div>
+      )}
+      {card.audioSource === 'polly' && (
+        <p role="status" className="rounded-xl bg-amber-50 p-3 text-amber-900">
+          {needsParentVoice(card)
+            ? `Record your voice for the ${LANGUAGES[card.language as Language]} word. Until then Bol says the English word in a computer voice.`
+            : 'A computer voice says this word for now. Record your own voice to replace it.'}
+        </p>
       )}
       <p className="text-sm text-slate-600">
         Say the word the way you say it at home. Up to 3 seconds.

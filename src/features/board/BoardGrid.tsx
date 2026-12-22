@@ -24,7 +24,7 @@ export function CardImage({ card, images }: { card: TileCard; images: Record<str
       </span>
     );
   if (url)
-    return <img src={url} alt="" className="h-full min-h-0 w-full rounded-lg object-cover" />;
+    return <img src={url} alt="" className="h-full min-h-0 w-full rounded-lg object-contain" />;
   return <span aria-hidden className="h-full w-full rounded-lg bg-slate-100" />;
 }
 

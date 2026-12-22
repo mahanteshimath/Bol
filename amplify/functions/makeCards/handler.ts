@@ -1,13 +1,9 @@
 import { BedrockRuntimeClient, ConverseCommand } from '@aws-sdk/client-bedrock-runtime';
-import {
-  ConditionalCheckFailedException,
-  DynamoDBClient,
-  GetItemCommand,
-  UpdateItemCommand,
-} from '@aws-sdk/client-dynamodb';
+import { DynamoDBClient, GetItemCommand } from '@aws-sdk/client-dynamodb';
 import { DetectLabelsCommand, RekognitionClient } from '@aws-sdk/client-rekognition';
 import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import type { AppSyncResolverEvent } from 'aws-lambda';
+import { adjustQuota } from '../shared/quota';
 import { MAX_PER_DAY, NOVA_MODEL_ID } from './config';
 import { cropJpeg, decodeJpeg } from './crop';
 import {
@@ -31,24 +27,6 @@ const bedrock = new BedrockRuntimeClient({});
 const MAX_IMAGE_BYTES = 6 * 1024 * 1024;
 const SCENE_KEY = /^media\/[^/]+\/scenes\/[\w.-]+$/;
 const fail = (error: string): Result => ({ error, cards: [] });
-
-/** Atomic: the condition and the increment happen in one write, so parallel taps can't overshoot. */
-async function adjustQuota(key: string, by: 1 | -1) {
-  await ddb.send(
-    new UpdateItemCommand({
-      TableName: process.env.AI_QUOTA_TABLE,
-      Key: { id: { S: key } },
-      UpdateExpression: 'ADD #c :by SET #t = :ttl',
-      ConditionExpression: by === 1 ? 'attribute_not_exists(#c) OR #c < :max' : undefined,
-      ExpressionAttributeNames: { '#c': 'count', '#t': 'ttl' },
-      ExpressionAttributeValues: {
-        ':by': { N: String(by) },
-        ':ttl': { N: String(Math.floor(Date.now() / 1000) + 3 * 86400) },
-        ...(by === 1 ? { ':max': { N: String(MAX_PER_DAY) } } : {}),
-      },
-    }),
-  );
-}
 
 async function nameCrops(candidates: Candidate[], crops: Uint8Array[], language: string) {
   const languageName = LANGUAGE_NAMES[language] ?? language;
@@ -114,12 +92,7 @@ export const handler = async (event: AppSyncResolverEvent<Args>): Promise<Result
   const photo = await object.Body.transformToByteArray();
 
   const quotaKey = `${owner}#${new Date().toISOString().slice(0, 10)}`;
-  try {
-    await adjustQuota(quotaKey, 1);
-  } catch (e) {
-    if (e instanceof ConditionalCheckFailedException) return fail('QUOTA_EXCEEDED');
-    throw e;
-  }
+  if (!(await adjustQuota(quotaKey, 1, MAX_PER_DAY))) return fail('QUOTA_EXCEEDED');
 
   try {
     const timing = { rekognition: 0, nova: 0 };
@@ -156,7 +129,7 @@ export const handler = async (event: AppSyncResolverEvent<Args>): Promise<Result
     return { cards };
   } catch (e) {
     console.error('makeCards failed', e);
-    await adjustQuota(quotaKey, -1).catch(() => undefined); // A failed scan doesn't cost the parent one.
+    await adjustQuota(quotaKey, -1, MAX_PER_DAY).catch(() => undefined); // A failed scan doesn't cost the parent one.
     return fail('FAILED');
   }
 };

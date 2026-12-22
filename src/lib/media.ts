@@ -55,7 +55,8 @@ async function squareCrop(img: ImageBitmap, box?: Box): Promise<Blob> {
   throw new Error("That photo couldn't be made small enough. Please try another one.");
 }
 
-const ext = (blob: Blob) => blob.type.split(/[/;]/)[1] || 'bin';
+const ext = (blob: Blob) =>
+  blob.type === 'audio/mpeg' ? 'mp3' : blob.type.split(/[/;]/)[1] || 'bin';
 
 /**
  * Scales a photo down to at most 2048 px (Rekognition takes JPEG or PNG, and phone photos are huge)

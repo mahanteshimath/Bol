@@ -1,16 +1,140 @@
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, Outlet } from 'react-router-dom';
+import { ErrorState, Loading } from '../../components/States';
+import { freeCells } from '../../lib/grid';
+import { voice } from '../../lib/voice';
+import { loadDemo, type DemoCard, type DemoContext, type DemoData } from './data';
 
+const TABS = [
+  ['/demo', 'Board'],
+  ['/demo/snap', 'Snap a scene'],
+  ['/demo/report', 'Weekly report'],
+] as const;
+
+const pill =
+  'inline-flex min-h-12 items-center rounded-xl px-4 text-lg font-semibold focus-visible:outline-4 focus-visible:outline-slate-900';
+
+/**
+ * The no-login demo. Everything it shows is a static file under /demo, so it never calls AWS;
+ * what you tap is kept in memory only.
+ */
 export default function Demo() {
+  const [data, setData] = useState<DemoData>();
+  const [cards, setCards] = useState<DemoCard[]>([]);
+  const [usage, setUsage] = useState({ taps: 0, sentences: 0 });
+  const [error, setError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let live = true;
+    loadDemo()
+      .then(async (d) => {
+        if (!live) return;
+        setData(d);
+        setCards(d.cards);
+        // Decode every voice before the first tap, as the real board does.
+        await Promise.all(
+          Object.entries(d.audio).map(async ([id, path]) => {
+            const res = await fetch(path).catch(() => undefined);
+            if (res?.ok) await voice.load(id, await res.blob());
+          }),
+        );
+      })
+      .catch(() => live && setError(true));
+    return () => {
+      live = false;
+    };
+  }, [attempt]);
+
+  const context: DemoContext | undefined = data && {
+    ...data,
+    cards,
+    usage,
+    count: (what) =>
+      setUsage((u) =>
+        what === 'tap' ? { ...u, taps: u.taps + 1 } : { ...u, sentences: u.sentences + 1 },
+      ),
+    addScene: (picked) => {
+      const have = new Set(cards.map((c) => c.id));
+      const cells = freeCells(cards, data.grid.columns, data.grid.rows);
+      const added = picked
+        .filter((p) => !have.has(p.id))
+        .slice(0, cells.length)
+        .map((p, i) => ({
+          id: p.id,
+          label: p.label,
+          labelLocal: p.labelLocal,
+          language: data.language,
+          category: p.category,
+          imageKey: p.imageKey,
+          ...cells[i],
+          isCore: false,
+          audio: p.audio,
+        }));
+      setCards([...cards, ...added]);
+      return added.length;
+    },
+    reset: () => {
+      setCards(data.cards);
+      setUsage({ taps: 0, sentences: 0 });
+    },
+  };
+
   return (
-    <main className="mx-auto max-w-xl p-6">
-      <p className="rounded-xl bg-amber-100 p-4 text-amber-900">
+    <div className="mx-auto max-w-3xl p-2">
+      <p role="note" className="rounded-xl bg-amber-100 p-3 text-amber-900 print:hidden">
         This is a demo with sample data. Sign in to build your child&apos;s own board.
       </p>
-      <h1 className="mt-6 text-3xl font-bold">Arjun&apos;s board</h1>
-      <p className="mt-2 text-slate-700">The demo board arrives in Step 5.</p>
-      <Link to="/" className="mt-6 inline-block underline">
-        Back
-      </Link>
-    </main>
+      <nav aria-label="Demo sections" className="my-2 flex flex-wrap gap-2 print:hidden">
+        {TABS.map(([to, label]) => (
+          <NavLink
+            key={to}
+            to={to}
+            end
+            className={({ isActive }) =>
+              `${pill} ${isActive ? 'bg-slate-900 text-white' : 'bg-white ring-2 ring-slate-300'}`
+            }
+          >
+            {label}
+          </NavLink>
+        ))}
+        <Link to="/app" className={`${pill} ml-auto bg-green-700 text-white`}>
+          Sign in
+        </Link>
+      </nav>
+
+      {context ? (
+        <Outlet context={context} />
+      ) : error ? (
+        <ErrorState
+          message="The demo couldn't load. Please check your connection and try again."
+          onRetry={() => {
+            setError(false);
+            setAttempt((n) => n + 1);
+          }}
+        />
+      ) : (
+        <Loading label="Opening Arjun's board…" />
+      )}
+
+      <footer className="mt-6 space-y-1 border-t border-slate-200 pt-3 text-sm text-slate-700 print:hidden">
+        <p>
+          The voices here are computer voices (Amazon Polly), made once and saved. On your own board
+          they are your voice.
+        </p>
+        <p>
+          Pictures: Twemoji by Twitter and contributors (CC-BY 4.0). Breakfast photo: Unsplash, via
+          Wikimedia Commons (CC0).
+        </p>
+        {context && (
+          <button type="button" onClick={context.reset} className="underline">
+            Reset the demo
+          </button>
+        )}{' '}
+        <Link to="/" className="underline">
+          Back to start
+        </Link>
+      </footer>
+    </div>
   );
 }

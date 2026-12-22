@@ -6,9 +6,10 @@ import { auth } from './auth/resource';
 import { data } from './data/resource';
 import { NOVA_MODEL_ID } from './functions/makeCards/config';
 import { makeCards } from './functions/makeCards/resource';
+import { speakFallback } from './functions/speakFallback/resource';
 import { storage } from './storage/resource';
 
-const backend = defineBackend({ auth, data, storage, makeCards });
+const backend = defineBackend({ auth, data, storage, makeCards, speakFallback });
 
 // A Cognito group's IAM role replaces the authenticated role for its members, which would drop the
 // media/{entity_id}/* grant for every parent. Groups only label parents/therapists in the app, so every
@@ -41,4 +42,14 @@ fn.addToRolePolicy(
     actions: ['bedrock:InvokeModel'],
     resources: [`arn:aws:bedrock:${backend.data.stack.region}::foundation-model/${NOVA_MODEL_ID}`],
   }),
+);
+
+// speakFallback: reads the caller's Card, spends Polly quota, synthesizes one short phrase.
+const speak = backend.speakFallback.resources.lambda;
+backend.data.resources.tables['Card'].grantReadData(speak);
+aiQuota.grantWriteData(speak);
+backend.speakFallback.addEnvironment('CARD_TABLE', backend.data.resources.tables['Card'].tableName);
+backend.speakFallback.addEnvironment('AI_QUOTA_TABLE', aiQuota.tableName);
+speak.addToRolePolicy(
+  new PolicyStatement({ actions: ['polly:SynthesizeSpeech'], resources: ['*'] }),
 );
