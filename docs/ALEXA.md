@@ -25,7 +25,7 @@ The skill is a Smart Home skill with a single endpoint, the **Bol Help** doorbel
 
 ### 1. Create the skill
 
-1. In the [Alexa developer console](https://developer.amazon.com/alexa/console/ask), choose **Create Skill** → *Smart Home*, named "Bol Help".
+1. In the [Alexa developer console](https://developer.amazon.com/alexa/console/ask), choose **Create Skill** → *Smart Home*, named "Bol Help". Not *Custom*: if the console asks for an invocation name, it's the wrong type, and the Skill ID won't accept Smart Home directives.
 2. Note the **Skill ID** (`amzn1.ask.skill.…`) and your **Vendor ID** (Settings → My IDs, or the account-linking redirect URLs).
 3. Under **Permissions**, turn on **Send Alexa Events**. Copy the **Alexa Client Id** and **Alexa Client Secret** it shows. These are the LWA credentials the Lambda uses to send the doorbell event.
 

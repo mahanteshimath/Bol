@@ -32,7 +32,10 @@ const ddb = new DynamoDBClient({});
 const cognito = new CognitoIdentityProviderClient({});
 const TABLE = process.env.ALEXA_LINK_TABLE;
 const LWA = 'https://api.amazon.com/auth/o2/token';
-const EVENTS = 'https://api.amazonalexa.com/v3/events';
+// The event must go to the gateway of the person's Alexa region (India uses EU); the others reject it.
+const EVENTS = ['api.amazonalexa.com', 'api.eu.amazonalexa.com', 'api.fe.amazonalexa.com'].map(
+  (host) => `https://${host}/v3/events`,
+);
 
 /** LWA token call (code -> refresh token on linking, refresh token -> access token on HELP). */
 async function lwa(params: Record<string, string>) {
@@ -132,13 +135,18 @@ async function help(event: AppSyncResolverEvent<Record<string, never>>): Promise
       grant_type: 'refresh_token',
       refresh_token: Item.refreshToken.S,
     });
-    const res = await fetch(EVENTS, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', authorization: `Bearer ${access_token}` },
-      body: JSON.stringify(doorbellPress(access_token, randomUUID(), new Date(now))),
-    });
-    if (!res.ok) throw new Error(`events ${res.status} ${await res.text()}`);
-    return {};
+    const body = JSON.stringify(doorbellPress(access_token, randomUUID(), new Date(now)));
+    const errors: string[] = [];
+    for (const url of EVENTS) {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${access_token}` },
+        body,
+      });
+      if (res.ok) return {};
+      errors.push(`${url} ${res.status} ${await res.text()}`);
+    }
+    throw new Error(`events ${errors.join('; ')}`);
   } catch (e) {
     console.error('doorbell press failed', e);
     return { error: 'FAILED' };
