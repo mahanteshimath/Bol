@@ -1,6 +1,7 @@
 import { a, defineData, type ClientSchema } from '@aws-amplify/backend';
 import { makeCards } from '../functions/makeCards/resource';
 import { speakFallback } from '../functions/speakFallback/resource';
+import { weeklyReport } from '../functions/weeklyReport/resource';
 
 const schema = a
   .schema({
@@ -53,12 +54,25 @@ const schema = a
       .authorization((allow) => [allow.authenticated()])
       .handler(a.handler.function(speakFallback)),
 
+    // "Generate report now": the same function as the Sunday schedule. endDate is the parent's own today.
+    ReportResult: a.customType({
+      error: a.string(), // QUOTA_EXCEEDED | NOT_FOUND | BAD_REQUEST | FAILED
+      reportId: a.id(),
+    }),
+    generateReport: a
+      .mutation()
+      .arguments({ childId: a.id().required(), endDate: a.string().required() })
+      .returns(a.ref('ReportResult').required())
+      .authorization((allow) => [allow.authenticated()])
+      .handler(a.handler.function(weeklyReport)),
+
     Child: a.model({
       name: a.string().required(),
       age: a.integer(),
       primaryLanguage: a.ref('Language').required(),
       secondLanguage: a.ref('Language'),
       avatarKey: a.string(),
+      glow: a.boolean().default(true), // softly glow the cards used most at this time of day
     }),
 
     Board: a

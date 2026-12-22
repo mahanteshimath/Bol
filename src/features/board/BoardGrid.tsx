@@ -33,11 +33,13 @@ function Tile({
   images,
   onTap,
   selected,
+  glow,
 }: {
   card: TileCard;
   images: Record<string, string>;
   onTap: (card: TileCard) => void;
   selected?: boolean;
+  glow?: boolean;
 }) {
   return (
     <button
@@ -47,7 +49,10 @@ function Tile({
       aria-label={card.labelLocal ? `${card.labelLocal}, ${card.label}` : card.label}
       className={`flex aspect-square min-w-0 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-xl border-4 bg-white p-1 text-center focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-slate-900 ${
         card.hidden ? 'opacity-40' : ''
-      } ${selected ? 'ring-4 ring-slate-900' : ''}`}
+      } ${selected ? 'ring-4 ring-slate-900' : ''} ${
+        // A soft halo only: no animation, and the card keeps its cell.
+        glow ? 'shadow-[0_0_14px_5px_rgba(251,191,36,0.85)]' : ''
+      }`}
       style={{ borderColor: CATEGORY_COLORS[card.category as Category] }}
     >
       <span className="flex min-h-0 w-full flex-1 items-center justify-center">
@@ -79,6 +84,7 @@ export function BoardGrid({
   onTap,
   selectedId,
   showHidden = false,
+  glowIds,
 }: {
   cards: readonly TileCard[];
   columns: number;
@@ -87,6 +93,7 @@ export function BoardGrid({
   onTap: (card: TileCard) => void;
   selectedId?: string;
   showHidden?: boolean;
+  glowIds?: ReadonlySet<string>;
 }) {
   const core = cards.filter((c) => c.isCore).sort((a, b) => a.gridCol - b.gridCol);
   const at = new Map(
@@ -99,7 +106,14 @@ export function BoardGrid({
   );
 
   const tile = (c: TileCard) => (
-    <Tile key={c.id} card={c} images={images} onTap={onTap} selected={c.id === selectedId} />
+    <Tile
+      key={c.id}
+      card={c}
+      images={images}
+      onTap={onTap}
+      selected={c.id === selectedId}
+      glow={glowIds?.has(c.id)}
+    />
   );
   return (
     <div className="space-y-2">

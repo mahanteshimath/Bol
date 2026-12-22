@@ -1,5 +1,9 @@
+import { percentChange } from '../../lib/stats';
+
 export type ReportData = {
   childName: string;
+  /** For example "6–12 Jan". */
+  period?: string;
   total: number;
   previousTotal?: number;
   newWords: number;
@@ -9,6 +13,8 @@ export type ReportData = {
   daily: { day: string; count: number }[];
   timeOfDay: { part: string; count: number }[];
   topWords: { label: string; labelLocal?: string; count: number }[];
+  /** Cards nobody tapped in 14 days: a suggestion to look at them, never moved automatically. */
+  unused?: string[];
   coachNote: string;
 };
 
@@ -44,15 +50,14 @@ function Big({ value, label }: { value: number; label: string }) {
 
 /** One week for one child: the numbers, two charts and the coach note. */
 export function ReportView({ data, noteIsExample }: { data: ReportData; noteIsExample?: boolean }) {
-  const change =
-    data.previousTotal &&
-    Math.round(((data.total - data.previousTotal) / data.previousTotal) * 100);
+  const change = percentChange(data.total, data.previousTotal ?? 0);
   return (
     <div className="space-y-6">
       <header>
         <h2 className="text-2xl font-bold">
           This week {data.childName} communicated {data.total} times
         </h2>
+        {data.period && <p className="text-slate-700">{data.period}</p>}
         {data.previousTotal ? (
           <p className="text-slate-700">
             Last week: {data.previousTotal}
@@ -108,7 +113,12 @@ export function ReportView({ data, noteIsExample }: { data: ReportData; noteIsEx
         <h3 id="note" className="text-lg font-semibold">
           A note for you
         </h3>
-        <p className="mt-1 text-lg">{data.coachNote}</p>
+        <p className="mt-1 text-lg">
+          {data.coachNote ||
+            (data.total === 0
+              ? 'Nothing was tapped in these 7 days. Open the board, tap a few cards, and make a new report.'
+              : "We couldn't write a note for this week. The numbers above are still right.")}
+        </p>
         {noteIsExample && (
           <p className="mt-2 text-sm text-slate-700">
             An example of the Sunday note. In your own board it is written for you by AI from your
@@ -116,6 +126,18 @@ export function ReportView({ data, noteIsExample }: { data: ReportData; noteIsEx
           </p>
         )}
       </section>
+
+      {!!data.unused?.length && (
+        <section aria-labelledby="unused" className="rounded-2xl bg-white p-4 shadow-sm">
+          <h3 id="unused" className="text-lg font-semibold">
+            Cards to look at
+          </h3>
+          <p className="mt-1">
+            Nobody has tapped {data.unused.join(', ')} in 14 days. You might swap them for something{' '}
+            {data.childName} asks for. Bol never moves or hides a card by itself.
+          </p>
+        </section>
+      )}
 
       <button
         type="button"

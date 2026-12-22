@@ -54,4 +54,21 @@ The Bedrock model ID lives in one constant, `NOVA_MODEL_ID` in `amplify/function
 
 **The demo** (`/demo`) is static. `scripts/build-demo-assets.ts` writes everything under `public/demo/` once: a WebP picture per card (Twemoji), one Polly MP3 per word, the breakfast-table photo, the four scene cards (box and words are what Rekognition and Nova returned for that photo) and a sample week. The page fetches `demo-board.json` and the files next to it, reuses `BoardGrid` and `SentenceStrip`, and keeps taps in React state only. `e2e/demo.spec.ts` fails if the demo makes any request outside its own origin.
 
-`ReportView` draws a week (numbers, two charts, the coach note) with plain CSS bars. The demo feeds it sample data now; the real report page uses it in Step 6.
+`ReportView` draws a week (numbers, two charts, the coach note) with plain CSS bars. The demo feeds it sample data; the real report page uses it too (Step 6).
+
+## Step 6
+
+**Numbers.** `src/lib/stats.ts` is pure and shared: the browser and the Lambda import the same file. `weekStats` turns `UsageDay` rows (taps per card per hour) into the week's totals; `glowCardIds` picks the cards for the current hour. `docs/ai-prompts/coach-note.md` holds the prompt.
+
+**Report.** `amplify/functions/weeklyReport` is one Lambda with two entry points.
+
+1. **Sunday 20:00 IST** (EventBridge schedule `30 14 ? * 1 *`, UTC): scans the Child table, and for each child with taps that week (five at a time) builds a report.
+2. **`generateReport(childId, endDate)`**: an authenticated mutation. It rejects an end date more than a day from today (`BAD_REQUEST`), checks the Child's `owner` is the caller (`NOT_FOUND` otherwise), spends one unit of a 3-a-day quota with the shared atomic helper (`QUOTA_EXCEEDED`; a failed run is refunded), then builds the report.
+
+Building a report: query the child's `UsageDay` and `Card` rows through their indexes, compute this week's and last week's stats, ask Nova Lite (Converse, the prompt verbatim) for the note, and write one `Report` row with id `report-{childId}-{weekStart}`. `checkNote` tests the reply against the prompt's own rules and the call is repeated up to three times; if none passes, no note is saved. The Lambda reads and writes DynamoDB directly, using `unmarshall`/`marshall`: AppSync keeps a JSON field as a map, so `Report.stats` is written as a map and arrives in the browser as one JSON string.
+
+`/app/report` reads the newest report (`latestReport`), shows it with `ReportView`, and offers Generate now and Print/Save as PDF.
+
+**Glow.** `syncBoard` also stores the last 14 days of `UsageDay` in the device's cached board. `useGlow` computes the cards that were tapped at least twice, at this exact hour, over those days (top three), and re-checks every minute. `BoardGrid` draws a static amber halo on them; positions and reading order are untouched. The switch is `Child.glow` (default on), changed in `/app/settings`, which also updates the cached board so the change is immediate on that device.
+
+**Permissions.** The function can read Child, Card and UsageDay (plus a `Query` grant on their indexes, which `grantReadData` does not cover), write Report and AiQuota, and invoke the Nova model.

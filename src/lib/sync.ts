@@ -1,7 +1,8 @@
-import { getChild, getUsageDay, loadBoard, saveUsageDay } from './api';
+import { getChild, getUsageDay, listUsage, loadBoard, saveUsageDay } from './api';
 import { db, type BoardSnapshot } from './db';
 import { getMedia, isMediaKey } from './media';
-import { groupByDay, mergeUsage, type UsageEvent } from './usage';
+import { addDays } from './stats';
+import { groupByDay, localStamp, mergeUsage, type UsageEvent } from './usage';
 
 export const localBoard = (childId: string) => db.boards.get(childId);
 
@@ -15,7 +16,11 @@ export async function syncBoard(childId: string): Promise<BoardSnapshot> {
       .filter(isMediaKey)
       .map((key) => getMedia(key).catch(() => undefined)),
   );
-  const snapshot = { childId, child, board, cards, syncedAt: new Date().toISOString() };
+  // The last 14 days of taps, kept for glow so it works offline. If they can't be fetched, keep the old ones.
+  const usage = await listUsage(childId, addDays(localStamp().date, -13)).catch(
+    async () => (await localBoard(childId))?.usage,
+  );
+  const snapshot = { childId, child, board, cards, usage, syncedAt: new Date().toISOString() };
   await db.boards.put(snapshot);
   return snapshot;
 }

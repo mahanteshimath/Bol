@@ -202,4 +202,43 @@ Every step of Bol was built with the AWS Agent Toolkit **`aws-amplify`** skill (
 - `scripts/verify-speak.ts` against the sandbox (8 checks): a Hindi card gives an MP3 spoken in Hindi; a Kannada card gives the English word and `needsRecording`; the MP3 saves to `media/{identityId}/audio/{cardId}-polly.mp3` and reads back; an unknown card and another parent's card are `NOT_FOUND`; the 300th call of the day works and the 301st is `QUOTA_EXCEEDED` without raising the count.
 - In the real app on the sandbox, signed in as a test parent whose Arjun board had 8 cards with no recording and 7 with the parent's own voice: opening the board made 8 `speakFallback` calls, and the 8 core cards now have `audioSource = polly` and `audioKey = media/{identityId}/audio/{cardId}-polly.mp3`. The 7 recorded cards were untouched. Tapping a card played the Polly MP3 from memory (0 browser-voice fallbacks).
 - `e2e/demo.spec.ts` at 412×915 in Edge: open the site, Try the demo, banner shown, 3-card sentence spoken (6 sounds played from decoded audio), scene walkthrough adds 4 cards, report shows 214, and every request stays on the site's own origin. I checked the detector can fail: a deliberate request to an AppSync URL is recorded.
-- `npm run lint`, `typecheck`, `npm test` (31 tests), `npm run build` pass. Hosting job 4 (Step 4) succeeded, so the Step 4 Lambda is live on the main stack.
+- `npm run lint`, `typecheck`, `npm test` (31 tests), `npm run build` pass. Hosting job 4 (Step 4) succeeded, so the Step 4 Lambda is live on the main stack. Hosting job 5 (Step 5) succeeded too.
+
+## Step 6: Weekly report and glow
+
+**Skill references used:** `references/functions-and-api.md` (scheduled `defineFunction`, a Lambda behind a custom mutation, environment variables), `references/data-backend.md` (`a.json()`, `a.customType`, a field with a default, secondary indexes). The schedule syntax and how AppSync stores a JSON field were checked against the deployed stack, not from memory.
+
+**Prompts/tools:** "Compute the week's numbers in a pure, tested `stats.ts`; a scheduled Lambda writes a Report with a Nova coach note; a Generate-now button, max 3 a day; a report page with charts and Print/Save as PDF; and a glow on the 3 cards this child taps most at this hour, with a switch in Settings."
+
+**What changed**
+
+- `src/lib/stats.ts` (+ `stats.test.ts`, 14 tests on a 7-day seeded dataset with hand-computed numbers): daily counts and trend, unique and new words, sentences of two or more cards, longest sentence, top words, morning/afternoon/evening, cards unused for 14 days, and `glowCardIds`. The browser and the Lambda import the same file, so the page and the Sunday report cannot disagree.
+- `amplify/functions/weeklyReport/`: one Lambda with two entry points. A schedule (Sunday 20:00 IST) makes a report for every child that had taps, and the `generateReport(childId, endDate)` mutation makes one on request (3 a day per parent, refunded if it fails). `prompt.ts` holds the coach-note prompt verbatim and `docs/ai-prompts/coach-note.md` the same text; a test fails if they drift apart.
+- `note.ts` checks every Nova reply against the prompt's own rules (exactly 3 sentences, under 70 words, plain text, none of the clinical words) and asks again, up to 3 times. If none passes, the report is saved without a note rather than with one that breaks the rules.
+- Schema: `Child.glow` (default on), `ReportResult`, `generateReport`. Backend: read grants on Child, Card and UsageDay (and their indexes), write on Report and AiQuota, Bedrock `InvokeModel`.
+- `/app/report`: child picker, "This week Arjun communicated 214 times", new words, longest sentence, a daily chart, a time-of-day chart, top words, unused cards, the coach note, Generate now, Print/Save as PDF. `/app/settings`: the glow switch per child. The home screen links each child's report.
+- Glow: `useGlow` re-checks the hour every minute; `BoardGrid` adds a soft amber halo to the chosen tiles. It is a shadow, not movement or animation, and `BoardGrid.test.tsx` proves it never changes the order cards are read in. The last 14 days of taps ride along in the cached board, so glow works offline.
+
+**Where I deviated from the spec, and why**
+
+- **One Lambda for the schedule and the button.** The spec lists them as separate pieces; they share all the logic (queries, stats, Nova call, the checker, the write), so a second function would have been a copy.
+- **No chart library**, as in Step 5: the charts are CSS columns with the numbers printed on them.
+- **Glow ignores taps since the last sync.** It is computed from the fourteen days cached on the device, which is what makes it work offline. A few new taps don't change which three cards lead.
+- **Time of day:** morning is 05:00–11:59, afternoon 12:00–16:59, and everything else is evening.
+- **Reports use India time** for "today" on the Sunday run, and skip a child with no taps that week. Generate-now always writes one.
+- **A report row per child and week** (`report-{childId}-{weekStart}`), so running it again replaces the report instead of stacking duplicates.
+
+**Learned**
+
+- **AppSync stores a JSON field as a DynamoDB map, not a string.** My Lambda read `taps` as a string, got nothing, and reported 0 taps for a week with 36. Reading every row with `unmarshall` and writing the Report with `marshall` fixed it, and the client then receives the JSON string exactly once (writing it as a string made it come back double-encoded).
+- **`grantReadData` on an Amplify table does not cover its indexes.** The queries by child ID failed until I added `dynamodb:Query` on `<table>/index/*`.
+- **Amplify's cron wants a numeric day of the week.** `SUN` was rejected; Sunday is `1`, so 20:00 IST is `30 14 ? * 1 *`.
+- **My own checker was the flaky part, not the model.** About 60% of Nova's first attempts were being rejected as "2 sentences". Reading the replies showed they were fine; a sentence ending inside a closing quote (`…and "I want." Next week…`) wasn't being counted. After the fix, 0 of 6 replies needed a retry, and a test pins the case.
+- The Lambda's name in the account is truncated to `amplify-bol-…-sandb-…`, so my script's `sandbox` filter never matched; and `ListFunctions` is paginated on a shared account.
+- A test that waited for "any AppSync response" moved on when the page's own list call came back first, cancelling the real save. It looked like an app bug for three runs. The test now waits for the mutation.
+
+**Verified**
+
+- `scripts/verify-report.ts` against the sandbox (18 checks) with 7 seeded days (water 3× at 08:00 and "I want" 2× at 13:00 each day, TV once on the last day): total 36, daily 5,5,5,5,5,5,6, 3 words (all new), 7 sentences, longest 3, top words water 21 / I want 14 / TV 1, time of day 21 / 14 / 1. The real note passes the checker and uses the child's first name. A date far from today is `BAD_REQUEST`; running again replaces the report; the 3rd call of the day works and the 4th is `QUOTA_EXCEEDED`; another parent can neither generate for nor read this child's reports; and invoking the function with a scheduled-event payload completes and refreshes the report without a duplicate.
+- In the real app (Edge, 412×915, sandbox), with 7 days of taps seeded on the test child: Generate now produced "This week Arjun communicated 34 times" with the charts and a note; after the 3rd report the page said "You've made 3 reports today. You can make more tomorrow." and kept the existing one. The board showed a halo on one tile at the seeded hour with no tile moved; turning glow off in Settings made the next board visit plain immediately and it stayed plain after the cloud sync; turning it on again survived a reload.
+- `npm run lint`, `typecheck`, `npm test` (54 tests), `npm run build` pass.

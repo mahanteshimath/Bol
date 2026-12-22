@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable } from 'dexie';
 import type { Board, Card, Child } from './api';
+import type { Day } from './stats';
 import type { UsageEvent } from './usage';
 
 export type BoardSnapshot = {
@@ -7,6 +8,8 @@ export type BoardSnapshot = {
   child: Child;
   board: Board;
   cards: Card[];
+  /** Last 14 days of taps, for glow. Missing on snapshots saved before glow existed. */
+  usage?: Day[];
   syncedAt: string;
 };
 

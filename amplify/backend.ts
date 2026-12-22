@@ -7,9 +7,10 @@ import { data } from './data/resource';
 import { NOVA_MODEL_ID } from './functions/makeCards/config';
 import { makeCards } from './functions/makeCards/resource';
 import { speakFallback } from './functions/speakFallback/resource';
+import { weeklyReport } from './functions/weeklyReport/resource';
 import { storage } from './storage/resource';
 
-const backend = defineBackend({ auth, data, storage, makeCards, speakFallback });
+const backend = defineBackend({ auth, data, storage, makeCards, speakFallback, weeklyReport });
 
 // A Cognito group's IAM role replaces the authenticated role for its members, which would drop the
 // media/{entity_id}/* grant for every parent. Groups only label parents/therapists in the app, so every
@@ -52,4 +53,33 @@ backend.speakFallback.addEnvironment('CARD_TABLE', backend.data.resources.tables
 backend.speakFallback.addEnvironment('AI_QUOTA_TABLE', aiQuota.tableName);
 speak.addToRolePolicy(
   new PolicyStatement({ actions: ['polly:SynthesizeSpeech'], resources: ['*'] }),
+);
+
+// weeklyReport: reads every child's usage and cards, writes Report rows, calls Nova Lite for the note.
+const report = backend.weeklyReport.resources.lambda;
+const tables = backend.data.resources.tables;
+for (const [name, env] of [
+  ['Child', 'CHILD_TABLE'],
+  ['Card', 'CARD_TABLE'],
+  ['UsageDay', 'USAGE_TABLE'],
+] as const) {
+  tables[name].grantReadData(report);
+  backend.weeklyReport.addEnvironment(env, tables[name].tableName);
+}
+tables['Report'].grantWriteData(report);
+// grantReadData covers the table, not its secondary indexes, and the report queries two of them.
+report.addToRolePolicy(
+  new PolicyStatement({
+    actions: ['dynamodb:Query'],
+    resources: [`${tables['Card'].tableArn}/index/*`, `${tables['UsageDay'].tableArn}/index/*`],
+  }),
+);
+backend.weeklyReport.addEnvironment('REPORT_TABLE', tables['Report'].tableName);
+aiQuota.grantWriteData(report);
+backend.weeklyReport.addEnvironment('AI_QUOTA_TABLE', aiQuota.tableName);
+report.addToRolePolicy(
+  new PolicyStatement({
+    actions: ['bedrock:InvokeModel'],
+    resources: [`arn:aws:bedrock:${backend.data.stack.region}::foundation-model/${NOVA_MODEL_ID}`],
+  }),
 );

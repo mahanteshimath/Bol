@@ -1,13 +1,15 @@
 import { generateClient } from 'aws-amplify/data';
 import type { Schema } from '../../amplify/data/resource';
 import { seedCoreCards, type Category, type Language } from './grid';
-import type { UsageTotals } from './usage';
+import type { Day } from './stats';
+import { parseTaps, type UsageTotals } from './usage';
 
 const client = generateClient<Schema>();
 
 export type Child = Schema['Child']['type'];
 export type Board = Schema['Board']['type'];
 export type Card = Schema['Card']['type'];
+export type Report = Schema['Report']['type'];
 
 export const FRIENDLY_ERROR =
   "We couldn't reach Bol just now. Please check your connection and try again.";
@@ -24,6 +26,35 @@ async function call<T>(p: Promise<{ data: T; errors?: unknown[] }>): Promise<Non
 
 export const listChildren = () => call(client.models.Child.list());
 export const getChild = (id: string) => call(client.models.Child.get({ id }));
+export const updateChild = (input: Schema['Child']['updateType']) =>
+  call(client.models.Child.update(input));
+
+/** UsageDay rows from `since` on, taps parsed: what glow and reports are computed from. */
+export async function listUsage(childId: string, since: string): Promise<Day[]> {
+  const rows = await call(
+    client.models.UsageDay.usageByChild({ childId, date: { ge: since } }, { limit: 100 }),
+  );
+  return rows.map((r) => ({
+    date: r.date,
+    taps: parseTaps(r.taps),
+    sentences: r.sentences ?? 0,
+    maxSentenceLength: r.maxSentenceLength ?? 0,
+  }));
+}
+
+/** The newest report: the one made or updated last, which is what the parent just asked for after a "Generate now". */
+export async function latestReport(childId: string) {
+  const rows = await call(
+    client.models.Report.reportsByChild({ childId }, { sortDirection: 'DESC', limit: 5 }),
+  );
+  return rows.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
+}
+
+/** "Generate report now" for the 7 days ending `endDate` (the parent's own today). `error` is set for known refusals. */
+export async function generateReport(childId: string, endDate: string) {
+  const data = await call(client.mutations.generateReport({ childId, endDate }));
+  return { error: data.error ?? undefined };
+}
 
 export type Suggestion = {
   box: { left: number; top: number; width: number; height: number };

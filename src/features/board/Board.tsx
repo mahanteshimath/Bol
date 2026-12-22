@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { OfflineBadge } from '../../components/OfflineBadge';
 import { ErrorState, Loading } from '../../components/States';
 import { useBoard, useBoardMedia, useUsageSync } from '../../hooks/useBoard';
+import { useGlow } from '../../hooks/useGlow';
 import { LAST_CHILD } from '../../lib/db';
 import { sentenceReducer } from '../../lib/sentence';
 import { queueUsage } from '../../lib/sync';
@@ -21,6 +22,7 @@ export default function Board() {
   const childId = params.get('child') ?? localStorage.getItem(LAST_CHILD);
   const { snapshot, error, reload } = useBoard(childId);
   const images = useBoardMedia(snapshot?.cards);
+  const glowIds = useGlow(snapshot);
   const [sentence, dispatch] = useReducer(sentenceReducer<TileCard>, []);
   useUsageSync();
 
@@ -86,6 +88,7 @@ export default function Board() {
         rows={board.rows ?? 5}
         images={images}
         onTap={tap}
+        glowIds={glowIds}
       />
       {!cards.some((c) => !c.isCore) && (
         <p className="mt-3 text-center text-slate-600">

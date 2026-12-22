@@ -186,6 +186,12 @@ function ChildSummary({ child }: { child: Child }) {
           Edit cards
         </Link>
         <Link
+          to={`/app/report?child=${child.id}`}
+          className="rounded-xl px-4 py-2 font-semibold ring-2 ring-slate-300"
+        >
+          Weekly report
+        </Link>
+        <Link
           to={`/app/board?child=${child.id}`}
           className="rounded-xl bg-slate-900 px-4 py-2 font-semibold text-white"
         >
