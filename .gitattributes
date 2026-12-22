@@ -1,0 +1,2 @@
+migrations/*.sql text eol=lf
+amplify.jsonc text eol=lf
