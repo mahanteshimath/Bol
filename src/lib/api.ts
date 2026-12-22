@@ -92,9 +92,12 @@ const update = <T>(name: string, { id, ...rest }: { id: string } & Record<string
 
 /** Replaces the Cognito post-confirmation trigger: every user gets a `parent` profile row once. */
 export async function ensureProfile(userId: string) {
+  const { data } = await table('profiles').select('owner').eq('owner', userId);
+  if (data?.length) return;
   const { error } = await table('profiles').insert({ owner: userId });
-  // 409: the row is already there.
-  if (error && (error as { status?: number }).status !== 409) console.error('profile', error);
+  // WRITE_CONFLICT: another tab created it first.
+  if (error && (error as { code?: string }).code !== 'WRITE_CONFLICT')
+    console.error('profile', error);
 }
 
 export const listChildren = () => call<Child[]>(table('children').select().order('createdAt'));
