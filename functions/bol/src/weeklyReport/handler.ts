@@ -1,7 +1,4 @@
 import { BedrockRuntimeClient, ConverseCommand } from '@aws-sdk/client-bedrock-runtime';
-import { PutItemCommand, ScanCommand, type AttributeValue } from '@aws-sdk/client-dynamodb';
-import { marshall, unmarshall } from '@aws-sdk/util-dynamodb';
-import type { AppSyncResolverEvent, ScheduledEvent } from 'aws-lambda';
 import {
   addDays,
   toSaved,
@@ -9,31 +6,34 @@ import {
   weekStats,
   type Day,
   type SavedStats,
-} from '../../../src/lib/stats';
-import { parseTaps } from '../../../src/lib/usage';
+} from '../../../../src/lib/stats';
+import { parseTaps } from '../../../../src/lib/usage';
 import { NOVA_MODEL_ID } from '../makeCards/config';
 import { render } from '../makeCards/prompt';
-import { ddb, getRow, queryAll } from '../shared/db';
-import { adjustQuota } from '../shared/quota';
+import { adjustQuota, db, must, UUID } from '../shared/backend';
 import { checkNote, promptStats } from './note';
 import { SYSTEM, USER } from './prompt';
 
-type Key = Record<string, AttributeValue>;
-type Child = { id: string; owner: string; name?: string; age?: number };
+type Child = { id: string; owner: string; name?: string; age?: number | null };
 type CardRow = {
   id: string;
   label?: string;
   labelLocal?: string;
   isCore?: boolean;
-  hidden?: boolean;
+  hidden?: boolean | null;
   createdAt?: string;
 };
-// AppSync keeps a JSON field as a DynamoDB map, so `taps` arrives as an object.
-type UsageRow = { date: string; taps?: unknown; sentences?: number; maxSentenceLength?: number };
+// `taps` is jsonb, so it arrives as an object.
+type UsageRow = {
+  date: string;
+  taps?: unknown;
+  sentences?: number | null;
+  maxSentenceLength?: number | null;
+};
 type Args = { childId: string; endDate: string };
 type Result = { error?: string; reportId?: string };
 
-const bedrock = new BedrockRuntimeClient({});
+const bedrock = new BedrockRuntimeClient({ region: process.env.BEDROCK_REGION });
 const MAX_NOW_PER_DAY = 3;
 const AT_ONCE = 5;
 
@@ -41,7 +41,7 @@ const AT_ONCE = 5;
 async function coachNote(child: Child, week: SavedStats, previous: SavedStats) {
   const vars = {
     childName: (child.name ?? 'your child').trim().split(/\s+/)[0].slice(0, 40),
-    age: child.age === undefined ? 'unknown' : String(child.age),
+    age: child.age == null ? 'unknown' : String(child.age),
     stats_json: JSON.stringify(promptStats(week)),
     prev_stats_json: JSON.stringify(promptStats(previous)),
   };
@@ -65,8 +65,18 @@ async function coachNote(child: Child, week: SavedStats, previous: SavedStats) {
 async function buildReport(child: Child, endDate: string, skipEmpty: boolean) {
   const start = addDays(endDate, -6);
   const [usage, cards] = await Promise.all([
-    queryAll<UsageRow>(process.env.USAGE_TABLE, 'usageDaysByChildIdAndDate', 'childId', child.id),
-    queryAll<CardRow>(process.env.CARD_TABLE, 'cardsByChildId', 'childId', child.id),
+    db()
+      .from('usage_days')
+      .select('date, taps, sentences, maxSentenceLength')
+      .eq('childId', child.id)
+      .eq('owner', child.owner)
+      .then((r) => must(r) as UsageRow[]),
+    db()
+      .from('cards')
+      .select('id, label, labelLocal, isCore, hidden, createdAt')
+      .eq('childId', child.id)
+      .eq('owner', child.owner)
+      .then((r) => must(r) as CardRow[]),
   ]);
   const days: Day[] = usage.map((u) => ({
     date: u.date,
@@ -79,7 +89,7 @@ async function buildReport(child: Child, endDate: string, skipEmpty: boolean) {
   if (skipEmpty && thisWeek.total === 0) return undefined;
   const lastWeek = weekStats(days, addDays(start, -7));
   const words = new Map(
-    cards.map((c) => [c.id, { label: c.label ?? 'a card', labelLocal: c.labelLocal }]),
+    cards.map((c) => [c.id, { label: c.label ?? 'a card', labelLocal: c.labelLocal ?? undefined }]),
   );
   const candidates = cards
     .filter((c) => !c.isCore && !c.hidden)
@@ -89,28 +99,22 @@ async function buildReport(child: Child, endDate: string, skipEmpty: boolean) {
     thisWeek.total > 0 ? await coachNote(child, saved, toSaved(lastWeek, 0, words, [])) : '';
 
   // One report per child and week: running it again replaces it.
-  const id = `report-${child.id}-${start}`;
-  const now = new Date().toISOString();
-  await ddb.send(
-    new PutItemCommand({
-      TableName: process.env.REPORT_TABLE,
-      // `stats` goes in as a map, the way AppSync itself stores a JSON field.
-      Item: marshall(
+  const row = must(
+    await db()
+      .from('reports')
+      .upsert(
         {
-          id,
-          __typename: 'Report',
+          owner: child.owner,
           childId: child.id,
           weekStart: start,
           stats: saved,
-          coachNote: note || undefined,
-          owner: child.owner,
-          createdAt: now,
-          updatedAt: now,
+          coachNote: note || null,
         },
-        { removeUndefinedValues: true },
-      ),
-    }),
-  );
+        { onConflict: 'childId,weekStart' },
+      )
+      .select('id')
+      .single(),
+  ) as { id: string };
   console.log(
     JSON.stringify({
       event: 'weeklyReport',
@@ -119,60 +123,57 @@ async function buildReport(child: Child, endDate: string, skipEmpty: boolean) {
       note: !!note,
     }),
   );
-  return id;
+  return row.id;
 }
 
 /** Sunday evening, every child's own week. India time, because that is where the first families are. */
-async function runForEveryChild() {
+export async function runForEveryChild() {
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+  // ponytail: one request, five children at a time (about 3 s each), all children read at once. Fine up to a few hundred families; past that, page and fan out through a queue.
+  const children = must(await db().from('children').select('id, owner, name, age')) as Child[];
   let made = 0;
-  let start: Key | undefined;
-  do {
-    const page = await ddb.send(
-      new ScanCommand({ TableName: process.env.CHILD_TABLE, ExclusiveStartKey: start }),
-    );
-    const children = (page.Items ?? []).map((c) => unmarshall(c) as Child).filter((c) => c.owner);
-    // ponytail: one invocation, five children at a time (about 3 s each). Fine up to a few hundred families; past that, fan out through a queue.
-    for (let i = 0; i < children.length; i += AT_ONCE)
-      made += (
-        await Promise.all(
-          children.slice(i, i + AT_ONCE).map((c) =>
-            buildReport(c, today, true).catch((e) => {
-              console.error('weeklyReport failed for one child', e);
-              return undefined;
-            }),
-          ),
-        )
-      ).filter(Boolean).length;
-    start = page.LastEvaluatedKey;
-  } while (start);
+  for (let i = 0; i < children.length; i += AT_ONCE)
+    made += (
+      await Promise.all(
+        children.slice(i, i + AT_ONCE).map((c) =>
+          buildReport(c, today, true).catch((e) => {
+            console.error('weeklyReport failed for one child', e);
+            return undefined;
+          }),
+        ),
+      )
+    ).filter(Boolean).length;
+  // Housekeeping the DynamoDB TTL used to do: old quota days and unused Alexa link codes.
+  const weekAgo = addDays(new Date().toISOString().slice(0, 10), -7);
+  must(await db().from('ai_quota').delete().lt('day', weekAgo));
+  must(await db().from('oauth_codes').delete().lt('expiresAt', new Date().toISOString()));
   console.log(JSON.stringify({ event: 'weeklyReportRun', date: today, reports: made }));
+  return made;
 }
 
-/** "Generate report now": the caller's own child, 3 a day. */
-async function generateNow(event: AppSyncResolverEvent<Args>): Promise<Result> {
-  const { childId, endDate } = event.arguments;
-  const who = event.identity as { sub?: string; username?: string } | null;
+/** POST /api/report, "Generate report now": the caller's own child, 3 a day. */
+export async function generateNow(uid: string, args: Partial<Args>): Promise<Result> {
+  const { childId = '', endDate = '' } = args;
   // The date is the parent's own today; allow a day either side of ours for time zones.
   const near = [-1, 0, 1].map((n) => addDays(new Date().toISOString().slice(0, 10), n));
-  if (!who?.sub || !near.includes(endDate)) return { error: 'BAD_REQUEST' };
-  const owner = `${who.sub}::${who.username}`;
+  if (!UUID.test(childId) || !near.includes(endDate)) return { error: 'BAD_REQUEST' };
 
-  const child = await getRow<Child>(process.env.CHILD_TABLE, childId);
-  if (!child || child.owner !== owner) return { error: 'NOT_FOUND' };
+  const child = must(
+    await db()
+      .from('children')
+      .select('id, owner, name, age')
+      .eq('id', childId)
+      .eq('owner', uid)
+      .maybeSingle(),
+  ) as Child | null;
+  if (!child) return { error: 'NOT_FOUND' };
 
-  const quotaKey = `report#${owner}#${new Date().toISOString().slice(0, 10)}`;
-  if (!(await adjustQuota(quotaKey, 1, MAX_NOW_PER_DAY))) return { error: 'QUOTA_EXCEEDED' };
+  if (!(await adjustQuota(uid, 'report', 1, MAX_NOW_PER_DAY))) return { error: 'QUOTA_EXCEEDED' };
   try {
     return { reportId: await buildReport(child, endDate, false) };
   } catch (e) {
     console.error('generateReport failed', e);
-    await adjustQuota(quotaKey, -1, MAX_NOW_PER_DAY).catch(() => undefined);
+    await adjustQuota(uid, 'report', -1, MAX_NOW_PER_DAY).catch(() => undefined);
     return { error: 'FAILED' };
   }
 }
-
-export const handler = async (event: AppSyncResolverEvent<Args> | ScheduledEvent) => {
-  if ('arguments' in event) return generateNow(event);
-  await runForEveryChild();
-};

@@ -1,58 +1,47 @@
-import {
-  AdminGetUserCommand,
-  CognitoIdentityProviderClient,
-} from '@aws-sdk/client-cognito-identity-provider';
 import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
-import type { AppSyncResolverEvent } from 'aws-lambda';
-import { getRow, queryAll } from '../shared/db';
+import { db, must, UUID } from '../shared/backend';
 import { normalizeEmail, shareProblem, type Caller, type ShareRow } from './access';
 
-type Args = { shareId?: string | null };
 type Child = {
   id: string;
   owner: string;
   name: string;
-  age?: number;
+  age?: number | null;
   primaryLanguage: string;
-  secondLanguage?: string;
+  secondLanguage?: string | null;
 };
 type BoardRow = { columns?: number; rows?: number };
 type CardRow = {
   id: string;
   label: string;
-  labelLocal?: string;
+  labelLocal?: string | null;
   language: string;
   category: string;
   imageKey: string;
   gridRow: number;
   gridCol: number;
   isCore: boolean;
-  hidden?: boolean;
+  hidden?: boolean | null;
 };
-type ReportRow = { stats?: unknown; coachNote?: string; updatedAt: string };
+type ReportRow = { stats?: unknown; coachNote?: string | null };
 
 const s3 = new S3Client({});
-const cognito = new CognitoIdentityProviderClient({});
 const NOT_FOUND = { error: 'NOT_FOUND' };
 const PHOTO_URL_SECONDS = 15 * 60;
 
-/** The caller's address as Cognito holds it now: the access token AppSync receives has no email claims. */
-async function callerOf(event: AppSyncResolverEvent<Args>): Promise<Caller | undefined> {
-  const username = (event.identity as { username?: string } | null)?.username;
-  if (!username) return undefined;
-  const { UserAttributes = [] } = await cognito.send(
-    new AdminGetUserCommand({ UserPoolId: process.env.USER_POOL_ID, Username: username }),
-  );
-  const attr = (name: string) => UserAttributes.find((a) => a.Name === name)?.Value;
-  return { email: attr('email'), emailVerified: attr('email_verified') };
-}
-
 /** The share and its child if this caller may see them; otherwise the reason is logged and nothing is returned. */
 async function allowed(shareId: string, caller: Caller) {
-  const share = await getRow<ShareRow>(process.env.SHARE_TABLE, shareId);
-  const child = share && (await getRow<Child>(process.env.CHILD_TABLE, share.childId));
-  const problem = shareProblem(share, child?.owner, caller, new Date());
+  if (!UUID.test(shareId)) return undefined;
+  const share = must(
+    await db().from('shares').select('*').eq('id', shareId).maybeSingle(),
+  ) as ShareRow | null;
+  const child =
+    share &&
+    (must(
+      await db().from('children').select('*').eq('id', share.childId).maybeSingle(),
+    ) as Child | null);
+  const problem = shareProblem(share ?? undefined, child?.owner, caller, new Date());
   if (problem || !share || !child) {
     console.warn('Share refused:', problem);
     return undefined;
@@ -63,14 +52,11 @@ async function allowed(shareId: string, caller: Caller) {
 /** Everything the caller has been invited to see, newest first. */
 async function list(caller: Caller) {
   if (!caller.email) return [];
-  // ponytail: the index is an exact match, so this finds rows stored lowercase (createShare does that).
+  // ponytail: an exact match, so this finds rows stored lowercase (the app does that).
   // A row written in other case through the raw API only hides itself; allowed() still guards access.
-  const shares = await queryAll<ShareRow>(
-    process.env.SHARE_TABLE,
-    'sharesByTherapistEmail',
-    'therapistEmail',
-    normalizeEmail(caller.email),
-  );
+  const shares = must(
+    await db().from('shares').select('id').eq('therapistEmail', normalizeEmail(caller.email)),
+  ) as { id: string }[];
   const found = await Promise.all(shares.map((s) => allowed(s.id, caller)));
   return found
     .filter((f) => f !== undefined)
@@ -88,15 +74,20 @@ async function bundle(shareId: string, caller: Caller) {
   const ok = await allowed(shareId, caller);
   if (!ok) return NOT_FOUND;
   const { share, child } = ok;
+  const of = (table: string, columns: string) =>
+    db().from(table).select(columns).eq('childId', child.id).eq('owner', child.owner);
   const [boards, cards, reports] = await Promise.all([
-    queryAll<BoardRow>(process.env.BOARD_TABLE, 'boardsByChildId', 'childId', child.id),
-    queryAll<CardRow>(process.env.CARD_TABLE, 'cardsByChildId', 'childId', child.id),
-    queryAll<ReportRow>(
-      process.env.REPORT_TABLE,
-      'reportsByChildIdAndWeekStart',
-      'childId',
-      child.id,
-    ),
+    of('boards', 'columns, rows')
+      .limit(1)
+      .then((r) => must(r) as unknown as BoardRow[]),
+    of(
+      'cards',
+      'id, label, labelLocal, language, category, imageKey, gridRow, gridCol, isCore, hidden',
+    ).then((r) => must(r) as unknown as CardRow[]),
+    of('reports', 'stats, coachNote')
+      .order('updatedAt', { ascending: false })
+      .limit(1)
+      .then((r) => must(r) as unknown as ReportRow[]),
   ]);
   const shown = cards
     .filter((c) => !c.hidden)
@@ -124,7 +115,7 @@ async function bundle(shareId: string, caller: Caller) {
         );
       }),
   );
-  const report = reports.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
+  const report = reports[0];
   return {
     shareId: share.id,
     expiresAt: share.expiresAt,
@@ -141,10 +132,6 @@ async function bundle(shareId: string, caller: Caller) {
   };
 }
 
-// AppSync turns the returned object into the AWSJSON string itself; stringifying here would double-encode it.
-export const handler = async (event: AppSyncResolverEvent<Args>) => {
-  const caller = await callerOf(event);
-  const { shareId } = event.arguments;
-  if (!caller) return shareId ? NOT_FOUND : [];
-  return shareId ? await bundle(shareId, caller) : await list(caller);
-};
+/** POST /api/shared: the list of shares for the caller's verified email, or one shared child. */
+export const shared = (caller: Caller, shareId?: unknown) =>
+  typeof shareId === 'string' && shareId ? bundle(shareId, caller) : list(caller);

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import type { SavedStats } from '../../../src/lib/stats';
+import type { SavedStats } from '../../../../src/lib/stats';
 import { checkNote, promptStats } from './note';
 import { SYSTEM, USER } from './prompt';
 
@@ -67,7 +67,7 @@ describe('promptStats', () => {
 describe('prompt', () => {
   it('matches docs/ai-prompts/coach-note.md exactly', () => {
     const doc = readFileSync(
-      new URL('../../../docs/ai-prompts/coach-note.md', import.meta.url),
+      new URL('../../../../docs/ai-prompts/coach-note.md', import.meta.url),
       'utf8',
     ).replace(/\r\n/g, '\n');
     const block = (heading: string) =>

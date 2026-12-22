@@ -1,9 +1,7 @@
 import { BedrockRuntimeClient, ConverseCommand } from '@aws-sdk/client-bedrock-runtime';
-import { DynamoDBClient, GetItemCommand } from '@aws-sdk/client-dynamodb';
 import { DetectLabelsCommand, RekognitionClient } from '@aws-sdk/client-rekognition';
 import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
-import type { AppSyncResolverEvent } from 'aws-lambda';
-import { adjustQuota } from '../shared/quota';
+import { adjustQuota, db, must, UUID } from '../shared/backend';
 import { MAX_PER_DAY, NOVA_MODEL_ID } from './config';
 import { cropJpeg, decodeJpeg } from './crop';
 import {
@@ -19,13 +17,11 @@ import { LANGUAGE_NAMES, render, SYSTEM, USER } from './prompt';
 type Args = { imageKey: string; mode: 'single' | 'scene'; childId: string };
 type Result = { error?: string; cards: Suggestion[] };
 
-const ddb = new DynamoDBClient({});
 const s3 = new S3Client({});
 const rekognition = new RekognitionClient({});
-const bedrock = new BedrockRuntimeClient({});
+const bedrock = new BedrockRuntimeClient({ region: process.env.BEDROCK_REGION });
 
 const MAX_IMAGE_BYTES = 6 * 1024 * 1024;
-const SCENE_KEY = /^media\/[^/]+\/scenes\/[\w.-]+$/;
 const fail = (error: string): Result => ({ error, cards: [] });
 
 async function nameCrops(candidates: Candidate[], crops: Uint8Array[], language: string) {
@@ -69,31 +65,34 @@ async function nameCrops(candidates: Candidate[], crops: Uint8Array[], language:
   }
 }
 
-export const handler = async (event: AppSyncResolverEvent<Args>): Promise<Result> => {
+/** POST /api/make-cards: the caller's own photo (under their media/ prefix) and their own child. */
+export async function makeCards(uid: string, args: Partial<Args>): Promise<Result> {
   const started = Date.now();
-  const { imageKey, mode, childId } = event.arguments;
-  const who = event.identity as { sub?: string; username?: string } | null;
-  if (!who?.sub || !SCENE_KEY.test(imageKey) || !['single', 'scene'].includes(mode))
+  const { imageKey = '', mode = 'single', childId = '' } = args;
+  const sceneKey = new RegExp(`^media/${uid}/scenes/[\\w.-]+$`);
+  if (!sceneKey.test(imageKey) || !UUID.test(childId) || !['single', 'scene'].includes(mode))
     return fail('BAD_REQUEST');
-  const owner = `${who.sub}::${who.username}`;
 
   // The child and the photo must both belong to the caller.
-  const child = await ddb.send(
-    new GetItemCommand({ TableName: process.env.CHILD_TABLE, Key: { id: { S: childId } } }),
-  );
-  if (child.Item?.owner?.S !== owner) return fail('NOT_FOUND');
-  const language = child.Item.primaryLanguage?.S ?? 'en';
+  const child = must(
+    await db()
+      .from('children')
+      .select('primaryLanguage')
+      .eq('id', childId)
+      .eq('owner', uid)
+      .maybeSingle(),
+  ) as { primaryLanguage: string } | null;
+  if (!child) return fail('NOT_FOUND');
+  const language = child.primaryLanguage ?? 'en';
 
   const object = await s3
     .send(new GetObjectCommand({ Bucket: process.env.MEDIA_BUCKET, Key: imageKey }))
     .catch(() => undefined);
-  if (!object?.Body || object.Metadata?.owner !== who.sub) return fail('NOT_FOUND');
+  if (!object?.Body) return fail('NOT_FOUND');
   if ((object.ContentLength ?? 0) > MAX_IMAGE_BYTES) return fail('BAD_REQUEST');
   const photo = await object.Body.transformToByteArray();
 
-  const quotaKey = `${owner}#${new Date().toISOString().slice(0, 10)}`;
-  if (!(await adjustQuota(quotaKey, 1, MAX_PER_DAY))) return fail('QUOTA_EXCEEDED');
-
+  if (!(await adjustQuota(uid, 'scan', 1, MAX_PER_DAY))) return fail('QUOTA_EXCEEDED');
   try {
     const timing = { rekognition: 0, nova: 0 };
     let candidates: Candidate[] = [];
@@ -129,7 +128,7 @@ export const handler = async (event: AppSyncResolverEvent<Args>): Promise<Result
     return { cards };
   } catch (e) {
     console.error('makeCards failed', e);
-    await adjustQuota(quotaKey, -1, MAX_PER_DAY).catch(() => undefined); // A failed scan doesn't cost the parent one.
+    await adjustQuota(uid, 'scan', -1, MAX_PER_DAY).catch(() => undefined); // A failed scan doesn't cost the parent one.
     return fail('FAILED');
   }
-};
+}

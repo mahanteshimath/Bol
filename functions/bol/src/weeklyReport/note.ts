@@ -1,4 +1,4 @@
-import { weekday, type SavedStats } from '../../../src/lib/stats';
+import { weekday, type SavedStats } from '../../../../src/lib/stats';
 
 /** The week as the model sees it: words and counts, no ids and no dates. */
 export function promptStats(s: SavedStats) {

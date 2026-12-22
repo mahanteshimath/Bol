@@ -86,7 +86,7 @@ describe('parseReply and toSuggestions', () => {
 describe('prompt', () => {
   it('matches docs/ai-prompts/card-naming.md exactly', () => {
     const doc = readFileSync(
-      new URL('../../../docs/ai-prompts/card-naming.md', import.meta.url),
+      new URL('../../../../docs/ai-prompts/card-naming.md', import.meta.url),
       'utf8',
     ).replace(/\r\n/g, '\n');
     const block = (heading: string) =>

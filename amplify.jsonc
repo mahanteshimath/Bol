@@ -6,8 +6,9 @@
   },
   "deploy": {
     "install": "npm ci",
-    "build": "npm run build",
-    "output_directory": "dist"
+    // The React app (dist/) plus the Bol API (dist-server/server.mjs) served under /api by the compute function.
+    "build": "npx @aws-amplifygen3/adapter-nodejs build --entrypoint dist-server/server.mjs --route /api --static-dir dist",
+    "output_directory": ".amplify"
   },
   // Deep links (/app/board, /demo, /shared/<id>) load the React app; files with a "." are served as built.
   "spa_fallback": "/index.html",
