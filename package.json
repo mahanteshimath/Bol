@@ -15,6 +15,10 @@
   },
   "dependencies": {
     "@aws-amplify/ui-react": "~6.13.2",
+    "@aws-amplifygen3/auth-js": "^1.0.0",
+    "@aws-amplifygen3/backend-client-js": "^1.0.0",
+    "@aws-amplifygen3/db-js": "^1.0.0",
+    "@aws-amplifygen3/postgrest-js": "^1.0.0",
     "aws-amplify": "~6.15.10",
     "dexie": "^4.4.7",
     "react": "~18.3.1",

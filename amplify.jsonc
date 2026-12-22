@@ -1,0 +1,23 @@
+{
+  "name": "bol",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
+  "deploy": {
+    "install": "npm ci",
+    "build": "npm run build",
+    "output_directory": "dist"
+  },
+  // Deep links (/app/board, /demo, /shared/<id>) load the React app; files with a "." are served as built.
+  "spa_fallback": "/index.html",
+  "backend": {
+    "auth": {
+      "appName": "Bol",
+      "emailAndPassword": {
+        "enabled": true,
+        "requireEmailVerification": true
+      }
+    }
+  }
+}

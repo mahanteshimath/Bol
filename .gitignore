@@ -38,3 +38,6 @@ brag-output/capture/
 brag-output/composition/
 brag-output/__pycache__/
 brag-output/check.json
+
+.secrets/
+/amplify.local.json
