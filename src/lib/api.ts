@@ -1,6 +1,6 @@
 import { generateClient } from 'aws-amplify/data';
 import type { Schema } from '../../amplify/data/resource';
-import { seedCoreCards, type Language } from './grid';
+import { seedCoreCards, type Category, type Language } from './grid';
 import type { UsageTotals } from './usage';
 
 const client = generateClient<Schema>();
@@ -24,6 +24,42 @@ async function call<T>(p: Promise<{ data: T; errors?: unknown[] }>): Promise<Non
 
 export const listChildren = () => call(client.models.Child.list());
 export const getChild = (id: string) => call(client.models.Child.get({ id }));
+
+export type Suggestion = {
+  box: { left: number; top: number; width: number; height: number };
+  label: string;
+  labelLocal: string;
+  category: Category;
+  confidence: number;
+};
+
+const SNAP_TIMEOUT_MS = 45_000;
+
+/**
+ * Snap a photo: Rekognition finds objects and Nova names them (see amplify/functions/makeCards).
+ * Resolves with `error` set for known refusals (QUOTA_EXCEEDED, …); throws the friendly message
+ * when the network fails or the call takes longer than 45 s.
+ */
+export async function snapPhoto(input: {
+  imageKey: string;
+  mode: 'single' | 'scene';
+  childId: string;
+}) {
+  const timeout = new Promise<never>((_, reject) =>
+    setTimeout(() => reject(new Error('timed out')), SNAP_TIMEOUT_MS),
+  );
+  const res = await Promise.race([client.mutations.makeCards(input), timeout]).catch(
+    (e: unknown) => ({ data: null, errors: [e] }),
+  );
+  if (!res.data) {
+    console.error('Bol API error', res.errors);
+    throw new Error(FRIENDLY_ERROR);
+  }
+  return {
+    error: res.data.error ?? undefined,
+    cards: res.data.cards.filter((c) => c != null) as Suggestion[],
+  };
+}
 
 export const createCard = (input: Schema['Card']['createType']) =>
   call(client.models.Card.create(input));

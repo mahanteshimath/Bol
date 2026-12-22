@@ -26,3 +26,18 @@ Scene-to-board flow and weekly report are documented as they are built.
 - **Usage sync** (`src/lib/sync.ts`): taps, sentences and new cards queue in IndexedDB. Every 60 s, on reconnect and when the app is reopened, events are merged into that day's `UsageDay` row (`mergeUsage`) and removed only after the row is saved.
 - **Adding cards** (`/app/edit`): photo → square crop → WebP ≤ 200 KB in the browser (`cropToCard`, reused for scene cards in Step 4) → S3 `media/{identityId}/images/` → next free cell. Voices are recorded press-and-hold (max 3 s) and uploaded to `media/{identityId}/audio/`.
 - **PWA**: `vite-plugin-pwa` precaches the app shell; the installed app opens at `/app/board`.
+
+## Step 4
+
+Snap a scene turns one photo into suggested cards. The browser never talks to Rekognition or Bedrock; it calls one authenticated GraphQL mutation, `makeCards(imageKey, mode, childId)`, backed by a Lambda in `amplify/functions/makeCards`.
+
+1. **Browser** shrinks the photo to a JPEG of at most 2048 px (Rekognition accepts JPEG and PNG only) and uploads it to `media/{identityId}/scenes/`, tagging the object with the owner's Cognito sub.
+2. **Lambda checks**: the Child row's `owner` is the caller; the photo's `owner` metadata is the caller's sub (so nobody can scan another parent's photo); then spends one unit of the daily quota with a single conditional DynamoDB write (30 per day per parent; a failed scan is refunded).
+3. **Rekognition** `DetectLabels` (confidence ≥ 70, up to 30 labels). Only labels with a bounding box count. People, body parts and room words are dropped, boxes under 1% or over 60% of the photo are dropped, boxes with IoU > 0.6 are merged, and the 8 best by confidence × area are kept. If nothing is left (or the mode is `single`) the whole photo becomes one card.
+4. **Crops** are cut in the Lambda with `jpeg-js` (pure JavaScript, so nothing native has to be built for Linux on a Windows machine) because Nova needs to see each object. The cards the parent saves are cropped again in the browser from the same photo, so the Lambda never returns image data.
+5. **Nova Lite** names every crop in one Converse call using the prompt in `docs/ai-prompts/card-naming.md`. The reply is validated with zod and retried once if it can't be parsed.
+6. The result is `{ error?, cards: [{ box, label, labelLocal, category, confidence }] }`. Known refusals come back as `error` (`QUOTA_EXCEEDED`, `NOT_FOUND`, `BAD_REQUEST`, `FAILED`) instead of a GraphQL failure.
+
+The parent reviews the suggestions on `/app/snap` (tick, rename, recolour, draw a missing box), then the cards take the next free cells and `/app/edit?queue=…` steps through recording a voice for each. If the scan can't run (quota, network, timeout), the same screen lets the parent draw a box and type the word by hand.
+
+The Bedrock model ID lives in one constant, `NOVA_MODEL_ID` in `amplify/functions/makeCards/config.ts`. The function sits in the `data` resource group so it shares a stack with the tables it reads.

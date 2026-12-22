@@ -1,0 +1,141 @@
+{
+  "LabelModelVersion": "3.0",
+  "Labels": [
+    {
+      "Name": "Cutlery",
+      "Confidence": 98.19544219970703,
+      "Instances": [],
+      "Parents": [],
+      "Aliases": [],
+      "Categories": [
+        {
+          "Name": "Kitchen and Dining"
+        }
+      ]
+    },
+    {
+      "Name": "Spoon",
+      "Confidence": 98.19544219970703,
+      "Instances": [
+        {
+          "BoundingBox": {
+            "Width": 0.1892152726650238,
+            "Height": 0.19017595052719116,
+            "Left": 0.5257399678230286,
+            "Top": 0.5477138757705688
+          },
+          "Confidence": 98.19544219970703
+        }
+      ],
+      "Parents": [
+        {
+          "Name": "Cutlery"
+        }
+      ],
+      "Aliases": [],
+      "Categories": [
+        {
+          "Name": "Kitchen and Dining"
+        }
+      ]
+    },
+    {
+      "Name": "Mason Jar",
+      "Confidence": 97.43782806396484,
+      "Instances": [],
+      "Parents": [],
+      "Aliases": [],
+      "Categories": [
+        {
+          "Name": "Kitchen and Dining"
+        }
+      ]
+    },
+    {
+      "Name": "Bread",
+      "Confidence": 92.43162536621094,
+      "Instances": [
+        {
+          "BoundingBox": {
+            "Width": 0.15049779415130615,
+            "Height": 0.4853961169719696,
+            "Left": 0.00023294283892028034,
+            "Top": 0.4085046052932739
+          },
+          "Confidence": 92.43162536621094
+        }
+      ],
+      "Parents": [
+        {
+          "Name": "Food"
+        }
+      ],
+      "Aliases": [],
+      "Categories": [
+        {
+          "Name": "Food and Beverage"
+        }
+      ]
+    },
+    {
+      "Name": "Food",
+      "Confidence": 92.43162536621094,
+      "Instances": [],
+      "Parents": [],
+      "Aliases": [],
+      "Categories": [
+        {
+          "Name": "Food and Beverage"
+        }
+      ]
+    },
+    {
+      "Name": "Cup",
+      "Confidence": 79.63233947753906,
+      "Instances": [
+        {
+          "BoundingBox": {
+            "Width": 0.19971628487110138,
+            "Height": 0.3355299234390259,
+            "Left": 0.4460793137550354,
+            "Top": 0.22121849656105042
+          },
+          "Confidence": 79.63233947753906
+        }
+      ],
+      "Parents": [],
+      "Aliases": [
+        {
+          "Name": "Mug"
+        }
+      ],
+      "Categories": [
+        {
+          "Name": "Kitchen and Dining"
+        }
+      ]
+    },
+    {
+      "Name": "Plate",
+      "Confidence": 73.025390625,
+      "Instances": [
+        {
+          "BoundingBox": {
+            "Width": 0.2896246910095215,
+            "Height": 0.4758383631706238,
+            "Left": 0.7100409269332886,
+            "Top": 0.3339269459247589
+          },
+          "Confidence": 73.025390625
+        }
+      ],
+      "Parents": [],
+      "Aliases": [],
+      "Categories": [
+        {
+          "Name": "Kitchen and Dining"
+        }
+      ]
+    }
+  ]
+}

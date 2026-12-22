@@ -29,7 +29,12 @@ export default function EditBoard() {
   const { snapshot, error, reload } = useBoard(childId);
   const images = useBoardMedia(snapshot?.cards);
   const online = useOnline();
-  const [selectedId, setSelectedId] = useState<string>();
+  const [pickedId, setPickedId] = useState<string>();
+  // After Snap a scene: ?queue=id1,id2 steps through the new cards so each gets the parent's voice.
+  const queue = (params.get('queue') ?? '').split(',').filter(Boolean);
+  const [step, setStep] = useState(0);
+  const inQueue = step < queue.length;
+  const selectedId = inQueue ? queue[step] : pickedId;
 
   if (!childId) return <Navigate to="/app" replace />;
   if (error) return <ErrorState message={error} onRetry={reload} />;
@@ -42,6 +47,9 @@ export default function EditBoard() {
     <div className="mx-auto max-w-3xl space-y-6">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="mr-auto text-2xl font-bold">{child.name}&apos;s cards</h1>
+        <Link to={`/app/snap?child=${child.id}`} className={`${button} bg-green-700 text-white`}>
+          Snap a scene
+        </Link>
         <Link to={`/app/board?child=${child.id}`} className={`${button} bg-slate-900 text-white`}>
           Open board
         </Link>
@@ -53,14 +61,33 @@ export default function EditBoard() {
         </p>
       )}
 
-      <AddCard
-        snapshot={snapshot}
-        disabled={!online}
-        onSaved={(card) => {
-          setSelectedId(card.id);
-          reload();
-        }}
-      />
+      {inQueue ? (
+        <section
+          role="status"
+          className="flex flex-wrap items-center gap-3 rounded-2xl bg-green-50 p-4"
+        >
+          <p className="mr-auto text-lg font-medium">
+            Your new cards are ready. Record your voice for each one: card {step + 1} of{' '}
+            {queue.length}.
+          </p>
+          <button
+            type="button"
+            onClick={() => setStep(step + 1)}
+            className={`${button} ring-2 ring-slate-300`}
+          >
+            {step + 1 < queue.length ? 'Skip this card' : 'Finish'}
+          </button>
+        </section>
+      ) : (
+        <AddCard
+          snapshot={snapshot}
+          disabled={!online}
+          onSaved={(card) => {
+            setPickedId(card.id);
+            reload();
+          }}
+        />
+      )}
 
       {selected && (
         <section
@@ -73,7 +100,15 @@ export default function EditBoard() {
               <span className="ml-2 text-base font-normal text-slate-600">{selected.label}</span>
             )}
           </h2>
-          <VoiceRecorder key={selected.id} card={selected} disabled={!online} onSaved={reload} />
+          <VoiceRecorder
+            key={selected.id}
+            card={selected}
+            disabled={!online}
+            onSaved={() => {
+              reload();
+              if (inQueue) setStep(step + 1);
+            }}
+          />
           {!selected.isCore && <HideToggle card={selected} disabled={!online} onChanged={reload} />}
         </section>
       )}
@@ -86,7 +121,10 @@ export default function EditBoard() {
           columns={board.columns ?? 4}
           rows={board.rows ?? 5}
           images={images}
-          onTap={(c) => setSelectedId(c.id)}
+          onTap={(c) => {
+            setStep(queue.length); // Choosing a card yourself ends the guided pass.
+            setPickedId(c.id);
+          }}
           selectedId={selectedId}
           showHidden
         />

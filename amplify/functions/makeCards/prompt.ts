@@ -1,0 +1,28 @@
+// The two halves of the card-naming prompt. docs/ai-prompts/card-naming.md holds the same text;
+// logic.test.ts fails if the two drift apart.
+
+export const SYSTEM = `You label picture cards for a communication board used by a young child (age 3–10) who is learning to communicate. You will receive one or more cropped photos of real objects from the child's home. For each photo, return the word a parent would say to a small child.
+Rules:
+- Use the simplest everyday word: "cup", "biscuit", "bus", "ball" — not "drinking vessel" or "vehicle".
+- Prefer the family's own name for common Indian household items when obvious (tumbler, roti, dosa, chappal, steel plate).
+- label: 1–2 words, lowercase English.
+- labelLocal: the same word as commonly SPOKEN at home in {{language}} ({{languageName}}), in its native script; everyday spoken word, not formal. If unsure, transliterate the English word into the native script.
+- category: one of people, actions, things, describing, social, places. Objects are almost always "things". Never label people; if a crop shows a person, return "skip": true.
+- confidence: 0–1.
+- No brand names.
+- Return ONLY valid JSON.`;
+
+export const USER = `Language: {{language}} ({{languageName}}). Crops in order: [image_1, image_2, ...]. Rekognition hints (may be wrong): {{hints_json}}.
+Return: {"cards":[{"index":1,"label":"...","labelLocal":"...","category":"things","confidence":0.0,"skip":false}]}`;
+
+export const LANGUAGE_NAMES: Record<string, string> = {
+  kn: 'Kannada',
+  hi: 'Hindi',
+  en: 'English',
+  ta: 'Tamil',
+  te: 'Telugu',
+  mr: 'Marathi',
+};
+
+export const render = (template: string, vars: Record<string, string>) =>
+  template.replace(/\{\{(\w+)\}\}/g, (_, key: string) => vars[key] ?? '');

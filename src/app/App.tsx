@@ -9,6 +9,7 @@ import Settings from '../features/settings/Settings';
 const AppLayout = lazy(() => import('./AppLayout'));
 const Board = lazy(() => import('../features/board/Board'));
 const EditBoard = lazy(() => import('../features/board/EditBoard'));
+const Snap = lazy(() => import('../features/board/Snap'));
 
 export default function App() {
   return (
@@ -22,6 +23,7 @@ export default function App() {
           <Route path="/app" element={<AppLayout />}>
             <Route index element={<ParentHome />} />
             <Route path="edit" element={<EditBoard />} />
+            <Route path="snap" element={<Snap />} />
             <Route path="report" element={<Report />} />
             <Route path="settings" element={<Settings />} />
           </Route>

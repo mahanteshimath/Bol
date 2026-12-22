@@ -53,7 +53,11 @@ function Tile({
       <span className="flex min-h-0 w-full flex-1 items-center justify-center">
         <CardImage card={card} images={images} />
       </span>
-      <span className="line-clamp-2 w-full text-base leading-tight font-bold break-words">
+      <span
+        className={`line-clamp-2 w-full leading-tight font-bold break-words ${
+          (card.labelLocal || card.label).length > 9 ? 'text-sm' : 'text-base'
+        }`}
+      >
         {card.labelLocal || card.label}
       </span>
       {card.labelLocal && card.labelLocal !== card.label && (

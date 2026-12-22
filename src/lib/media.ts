@@ -1,3 +1,4 @@
+import { fetchAuthSession } from 'aws-amplify/auth';
 import { downloadData, remove, uploadData } from 'aws-amplify/storage';
 import { db } from './db';
 
@@ -22,9 +23,17 @@ function encode(canvas: HTMLCanvasElement, quality: number, type = 'image/webp')
   );
 }
 
-/** Square-crops around `box` (or the centre) and compresses to WebP ≤ 200 KB. */
-export async function cropToCard(source: Blob, box?: Box): Promise<Blob> {
-  const img = await createImageBitmap(source);
+/** Square-crops around `box` (or the centre) and compresses to WebP ≤ 200 KB. Pass a bitmap to crop many boxes from one photo. */
+export async function cropToCard(source: Blob | ImageBitmap, box?: Box): Promise<Blob> {
+  const img = source instanceof Blob ? await createImageBitmap(source) : source;
+  try {
+    return await squareCrop(img, box);
+  } finally {
+    if (source instanceof Blob) img.close();
+  }
+}
+
+async function squareCrop(img: ImageBitmap, box?: Box): Promise<Blob> {
   const { width: W, height: H } = img;
   const b = box
     ? { x: box.left * W, y: box.top * H, w: box.width * W, h: box.height * H }
@@ -48,14 +57,37 @@ export async function cropToCard(source: Blob, box?: Box): Promise<Blob> {
 
 const ext = (blob: Blob) => blob.type.split(/[/;]/)[1] || 'bin';
 
-/** Uploads to the parent's private folder and keeps a copy on the device. Returns the S3 path. */
-export async function uploadMedia(folder: 'images' | 'audio', name: string, blob: Blob) {
+/**
+ * Scales a photo down to at most 2048 px (Rekognition takes JPEG or PNG, and phone photos are huge)
+ * and re-encodes it as JPEG. Drawing it onto a canvas also applies the camera's rotation.
+ */
+export async function shrinkPhoto(source: Blob, maxSide = 2048): Promise<Blob> {
+  const img = await createImageBitmap(source);
+  try {
+    const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(img.width * scale);
+    canvas.height = Math.round(img.height * scale);
+    canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height);
+    return await encode(canvas, 0.82, 'image/jpeg');
+  } finally {
+    img.close();
+  }
+}
+
+/**
+ * Uploads to the parent's private folder and keeps a copy on the device (not for scene photos,
+ * which are large and thrown away once their cards are saved). Returns the S3 path.
+ * Scene photos carry the owner's Cognito sub so makeCards can check the photo is the caller's.
+ */
+export async function uploadMedia(folder: 'images' | 'audio' | 'scenes', name: string, blob: Blob) {
+  const owner = folder === 'scenes' ? (await fetchAuthSession()).userSub : undefined;
   const { path } = await uploadData({
     path: ({ identityId }) => `media/${identityId}/${folder}/${name}.${ext(blob)}`,
     data: blob,
-    options: { contentType: blob.type },
+    options: { contentType: blob.type, metadata: owner ? { owner } : undefined },
   }).result;
-  await db.blobs.put({ key: path, blob });
+  if (folder !== 'scenes') await db.blobs.put({ key: path, blob });
   return path;
 }
 

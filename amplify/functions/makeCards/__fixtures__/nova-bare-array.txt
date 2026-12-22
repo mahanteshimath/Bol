@@ -1,0 +1,33 @@
+```json
+[
+  {
+    "index": 1,
+    "label": "skip",
+    "labelLocal": "ಪಾದರಕ್ಷೆ",
+    "category": "things",
+    "confidence": 0.95,
+    "skip": true
+  },
+  {
+    "index": 2,
+    "label": "bread",
+    "labelLocal": "ರೋಟಿ",
+    "category": "things",
+    "confidence": 0.95
+  },
+  {
+    "index": 3,
+    "label": "cup",
+    "labelLocal": "ಕಪ್ಪು",
+    "category": "things",
+    "confidence": 0.9
+  },
+  {
+    "index": 4,
+    "label": "spoon",
+    "labelLocal": "ಚಮಚ",
+    "category": "things",
+    "confidence": 0.95
+  }
+]
+```

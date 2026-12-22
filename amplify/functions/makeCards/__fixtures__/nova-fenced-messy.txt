@@ -1,0 +1,11 @@
+Sure! Here are the labels:
+
+```json
+{
+  "cards": [
+    { "index": 1, "label": "Cup", "labelLocal": "ಲೋಟ", "category": "kitchen", "confidence": 1.4, "skip": false },
+    { "index": 2, "label": "boy", "labelLocal": "", "category": "people", "confidence": 0.7, "skip": true },
+    { "index": 3, "label": "cup", "labelLocal": "ಕಪ್", "category": "things", "confidence": 0.5 }
+  ]
+}
+```

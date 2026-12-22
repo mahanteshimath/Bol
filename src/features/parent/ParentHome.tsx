@@ -174,8 +174,14 @@ function ChildSummary({ child }: { child: Child }) {
           {child.secondLanguage && ` + ${LANGUAGES[child.secondLanguage as Language]}`}
         </span>
         <Link
+          to={`/app/snap?child=${child.id}`}
+          className="ml-auto rounded-xl bg-green-700 px-4 py-2 font-semibold text-white"
+        >
+          Snap a scene
+        </Link>
+        <Link
           to={`/app/edit?child=${child.id}`}
-          className="ml-auto rounded-xl px-4 py-2 font-semibold ring-2 ring-slate-300"
+          className="rounded-xl px-4 py-2 font-semibold ring-2 ring-slate-300"
         >
           Edit cards
         </Link>

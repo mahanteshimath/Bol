@@ -48,14 +48,22 @@ export function useBoardMedia(cards: readonly Card[] | undefined) {
     let live = true;
     const urls: Record<string, string> = {};
     (async () => {
-      for (const c of cards ?? []) {
-        const image = isMediaKey(c.imageKey) && (await cachedMedia(c.imageKey));
-        if (image) urls[c.imageKey] = URL.createObjectURL(image);
-        const audio = isMediaKey(c.audioKey) && (await cachedMedia(c.audioKey));
-        if (audio) await voice.load(c.id, audio);
-        else voice.forget(c.id);
-      }
-      if (live) setImages(urls);
+      const all = cards ?? [];
+      // Pictures first (read together), so tiles show at once; recordings are decoded after.
+      const withImage = all.filter((c) => isMediaKey(c.imageKey));
+      const blobs = await Promise.all(withImage.map((c) => cachedMedia(c.imageKey)));
+      if (!live) return;
+      withImage.forEach((c, i) => {
+        if (blobs[i]) urls[c.imageKey] = URL.createObjectURL(blobs[i]);
+      });
+      setImages({ ...urls });
+      await Promise.all(
+        all.map(async (c) => {
+          const audio = isMediaKey(c.audioKey) && (await cachedMedia(c.audioKey));
+          if (audio) await voice.load(c.id, audio);
+          else voice.forget(c.id);
+        }),
+      );
     })();
     return () => {
       live = false;

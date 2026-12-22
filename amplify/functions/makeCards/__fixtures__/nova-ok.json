@@ -1,0 +1,36 @@
+{
+  "cards": [
+    {
+      "index": 1,
+      "label": "plate",
+      "labelLocal": "ತಟ್ಟೆ",
+      "category": "things",
+      "confidence": 0.88,
+      "skip": false
+    },
+    {
+      "index": 2,
+      "label": "bread",
+      "labelLocal": "ಬ್ರೆಡ್",
+      "category": "things",
+      "confidence": 0.93,
+      "skip": false
+    },
+    {
+      "index": 3,
+      "label": "cup",
+      "labelLocal": "ಲೋಟ",
+      "category": "things",
+      "confidence": 0.9,
+      "skip": false
+    },
+    {
+      "index": 4,
+      "label": "spoon",
+      "labelLocal": "ಚಮಚ",
+      "category": "things",
+      "confidence": 0.95,
+      "skip": false
+    }
+  ]
+}

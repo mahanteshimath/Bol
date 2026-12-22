@@ -1,10 +1,42 @@
 import { a, defineData, type ClientSchema } from '@aws-amplify/backend';
+import { makeCards } from '../functions/makeCards/resource';
 
 const schema = a
   .schema({
     Language: a.enum(['kn', 'hi', 'en', 'ta', 'te', 'mr']),
     Category: a.enum(['people', 'actions', 'things', 'describing', 'social', 'places']),
     AudioSource: a.enum(['parent', 'polly', 'none']),
+    CardMode: a.enum(['single', 'scene']),
+
+    // Result of Snap a scene: boxes are 0–1 fractions of the photo.
+    SuggestedBox: a.customType({
+      left: a.float().required(),
+      top: a.float().required(),
+      width: a.float().required(),
+      height: a.float().required(),
+    }),
+    SuggestedCard: a.customType({
+      box: a.ref('SuggestedBox').required(),
+      label: a.string().required(),
+      labelLocal: a.string().required(),
+      category: a.ref('Category').required(),
+      confidence: a.float().required(),
+    }),
+    MakeCardsResult: a.customType({
+      error: a.string(), // QUOTA_EXCEEDED | NOT_FOUND | BAD_REQUEST | FAILED
+      cards: a.ref('SuggestedCard').array().required(),
+    }),
+
+    makeCards: a
+      .mutation()
+      .arguments({
+        imageKey: a.string().required(),
+        mode: a.ref('CardMode').required(),
+        childId: a.id().required(),
+      })
+      .returns(a.ref('MakeCardsResult').required())
+      .authorization((allow) => [allow.authenticated()])
+      .handler(a.handler.function(makeCards)),
 
     Child: a.model({
       name: a.string().required(),

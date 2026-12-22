@@ -119,3 +119,51 @@ Every step of Bol was built with the AWS Agent Toolkit **`aws-amplify`** skill (
 - Three events queued offline; after reconnecting the queue emptied within 2.5 s and `UsageDay` for the day held the merged taps and `sentences: 3` (read back from DynamoDB).
 - A first run's `UsageDay` row from the previous day was missing when I checked the next morning. No code path in the app deletes one and the cause is not established; the account is shared with a cleanup script (see Step 2). The sync was re-verified the next day with a row that persisted.
 - `npm run lint`, `npm run typecheck`, `npm test` (13 tests: grid, sentence strip, usage merge), `npm run build` all pass; no console warnings on `/` or `/app`.
+
+## Step 4: Snap a scene
+
+**Skill references used:** `references/functions-and-api.md` (`defineFunction`, custom mutations with `a.handler.function`, `resourceGroupName: 'data'`, `addEnvironment`, the Lambda-resolver event shape), `references/data-backend.md` (`a.customType`, `a.ref` to an enum, `allow.authenticated()` on a custom operation), `references/storage-web.md` (`uploadData` with a path function and `metadata`).
+
+**Prompts/tools:** "Add makeCards as an authenticated custom mutation: atomic daily quota, Rekognition DetectLabels, box filtering and IoU merging, Nova Lite naming with the card-naming prompt and zod validation, then the Snap a scene review screen."
+
+**What changed**
+
+- `amplify/functions/makeCards/`: `handler.ts` (checks, quota, AWS calls), `logic.ts` (box filtering, IoU merge, zod parsing, joining names to boxes), `crop.ts` (JPEG crops), `prompt.ts` + `docs/ai-prompts/card-naming.md` (the prompt, with a test that the two match), `config.ts` (`NOVA_MODEL_ID`, daily limit), `__fixtures__/` (a real Rekognition response and a real Nova reply, plus synthetic ones for people and tiny boxes).
+- `amplify/data/resource.ts`: `makeCards` mutation and its result types. `amplify/backend.ts`: grants (Child read, AiQuota write, bucket read on `media/*`, `rekognition:DetectLabels`, `bedrock:InvokeModel` on the one model) and the three environment variables.
+- `src/features/board/Snap.tsx`, `SceneBoxes.tsx`: pick or take a photo, review with numbered boxes, edit, draw a missing box, add the cards. `EditBoard.tsx` gained the guided voice queue. `src/lib/media.ts`: `shrinkPhoto`, and `cropToCard` can reuse one decoded photo.
+- `scripts/verify-makecards.ts`: a live check with two throwaway users (see Verified).
+
+**Where the skill/prompt differs from what I built**
+
+- **Crops in the Lambda, not only the browser.** The prompt allows either, but Nova has to look at each object to name it, so the Lambda has to crop. I used `jpeg-js` (pure JavaScript) because `sharp` ships native Linux binaries that are awkward to bundle from Windows. The browser still crops the saved card from the same photo.
+- **Node 22, not Node 20.** The skill's default is 22 and Node 20 reached end of life in April 2026.
+- **Progress text.** The prompt lists "Finding things… Naming them… Done". One mutation call can't report which stage it is in, so the screen says "Uploading…" and then "Finding and naming things… about 10 seconds" rather than faking stages.
+- **Quota key** is `sub::username#date`, the same shape as the owner field.
+- **Photo ownership.** The mutation takes an S3 path, which a caller could point at someone else's photo. Scene uploads carry the owner's Cognito sub as S3 metadata and the Lambda refuses a photo whose metadata isn't the caller's. The check holds because a user can only write under their own folder, so they can't plant a photo with another parent's sub on it.
+
+**Learned**
+
+- **Nova ignored the output shape in the prompt.** The prompt asks for `{"cards":[…]}`; Nova Lite returned a bare array in a code fence, and the first parser (first `{` to last `}`) turned that into invalid JSON, so every scene failed. The parser now accepts both, and the real reply is a test fixture. The prompt itself is unchanged, as required.
+- Rekognition only gives a box to some labels. In the kitchen photo "Mason Jar" (97%) has none, so it can't become a card; the **Draw a missing box** tool covers that.
+- **How many cards a photo yields varies.** Rustic kitchen table: 3 cards (Nova skipped a plate it took for footwear). Breakfast table: 4 (pancake, pitcher, hot chocolate, fork). Through the browser, the same photos gave 3 each, because re-encoding the image changes what Rekognition finds. The 4–6 target was met on one run, not on all.
+- **Kannada quality is the weak spot.** Nova Lite mostly transliterates English into Kannada script ("ಫೋರ್ಕ್", "ಪಿಚರ್") and gave "cup" as "ಕಪ್ಪು", which means "black", every time it named a cup (four runs). Every word is editable before saving. A small curated list of everyday household words would fix the common cases and is on the improvement list.
+- AppSync cuts a resolver off at 30 s, so the Lambda's own timeout is 28 s. Warm calls took 3.7–3.9 s (Rekognition about 0.5 s, Nova 1.5–3.4 s).
+- One live call took 313 s on the client while the Lambda logged 3.9 s; it didn't repeat and I couldn't explain it. The Snap screen now gives up after 45 s and offers the manual route.
+- The board's media hook waited for every recording to decode before it showed any picture, so photo tiles sat grey for about 1.5 s. Pictures now load first (43 ms), recordings after.
+- `aws … --messages '[…]'` can't be quoted reliably in PowerShell; passing `file://` JSON works.
+
+**Verified (sandbox backend)**
+
+- `scripts/verify-makecards.ts` with a real CC0 photo (two throwaway users, cleaned up afterwards): scene returns 3 to 8 cards with local-script words and in-bounds boxes in 5.2–5.6 s; `single` returns one card; a path outside `scenes/` is `BAD_REQUEST`; B can't use A's child or scan A's photo (`NOT_FOUND`); the 30th call of a day works, the 31st is `QUOTA_EXCEEDED`, and the count stays at 30.
+
+  ```
+  scene: 4 cards in 5647 ms
+    pancake        ಪ್ಯಾನ್‌ಕೇಕ್ things  conf 0.95  box 0.14 0.46 0.47 0.54
+    pitcher        ಪಿಚರ್      things  conf 0.90  box 0.24 0.00 0.34 0.41
+    hot chocolate  ಹಾಟ್ ಚಾಕಲೇಟ್ things  conf 0.90  box 0.58 0.48 0.22 0.31
+    fork           ಫೋರ್ಕ್     things  conf 0.85  box 0.00 0.00 0.23 0.19
+  All 11 makeCards checks passed
+  ```
+
+- Browser run at 412×915 (Edge, fake microphone): chose a photo, suggestions appeared 6.5 s and 7.5 s later; edited a word, unticked a row, drew a box and named it, added 3 cards, then recorded and saved a voice for each through the guided queue. The new cards took the next free cells and the existing ones stayed where they were.
+- `npm run lint`, `npm run typecheck`, `npm test` (24 tests: the earlier 13 plus 11 for the function: real and synthetic Rekognition output, Nova replies including the real bare array, prompt-matches-doc, crop), `npm run build` all pass.
