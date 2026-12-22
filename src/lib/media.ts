@@ -1,6 +1,4 @@
-import './amplify';
-import { fetchAuthSession } from 'aws-amplify/auth';
-import { downloadData, remove, uploadData } from 'aws-amplify/storage';
+import { apiCall, backend } from './backend';
 import { db } from './db';
 
 /** A box in 0–1 image coordinates (Rekognition's BoundingBox shape). */
@@ -77,28 +75,35 @@ export async function shrinkPhoto(source: Blob, maxSide = 2048): Promise<Blob> {
   }
 }
 
+/** A short-lived S3 URL from the Bol API, which only signs keys under the caller's own media/<userId>/ folder. */
+const sign = async (op: 'get' | 'put' | 'delete', key: string, contentType?: string) =>
+  apiCall<{ url?: string; error?: string }>('/media/sign', { op, key, contentType });
+
+async function transfer(url: string | undefined, init?: RequestInit) {
+  const res = url ? await fetch(url, init) : undefined;
+  if (!res?.ok) throw new Error(`media ${res?.status ?? 'refused'}`);
+  return res;
+}
+
 /**
  * Uploads to the parent's private folder and keeps a copy on the device (not for scene photos,
- * which are large and thrown away once their cards are saved). Returns the S3 path.
- * Scene photos carry the owner's Cognito sub so makeCards can check the photo is the caller's.
+ * which are large and thrown away once their cards are saved). Returns the S3 key.
  */
 export async function uploadMedia(folder: 'images' | 'audio' | 'scenes', name: string, blob: Blob) {
-  const owner = folder === 'scenes' ? (await fetchAuthSession()).userSub : undefined;
-  const { path } = await uploadData({
-    path: ({ identityId }) => `media/${identityId}/${folder}/${name}.${ext(blob)}`,
-    data: blob,
-    options: { contentType: blob.type, metadata: owner ? { owner } : undefined },
-  }).result;
-  if (folder !== 'scenes') await db.blobs.put({ key: path, blob });
-  return path;
+  const userId = (await backend.auth.getSession()).data?.session?.user.id;
+  if (!userId) throw new Error('Not signed in');
+  const key = `media/${userId}/${folder}/${name}.${ext(blob)}`;
+  const { url } = await sign('put', key, blob.type);
+  await transfer(url, { method: 'PUT', body: blob, headers: { 'content-type': blob.type } });
+  if (folder !== 'scenes') await db.blobs.put({ key, blob });
+  return key;
 }
 
 /** Device copy first; downloads (and keeps) it only if missing. */
 export async function getMedia(key: string): Promise<Blob> {
   const hit = await db.blobs.get(key);
   if (hit) return hit.blob;
-  const { body } = await downloadData({ path: key }).result;
-  const blob = await body.blob();
+  const blob = await (await transfer((await sign('get', key)).url)).blob();
   await db.blobs.put({ key, blob });
   return blob;
 }
@@ -107,7 +112,8 @@ export const cachedMedia = async (key: string) => (await db.blobs.get(key))?.blo
 
 export async function removeMedia(key: string) {
   await db.blobs.delete(key);
-  await remove({ path: key });
+  const { error } = await sign('delete', key);
+  if (error) throw new Error(error);
 }
 
 export const isMediaKey = (key: string | null | undefined): key is string =>

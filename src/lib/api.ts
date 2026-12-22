@@ -1,40 +1,107 @@
-import './amplify';
-import { generateClient } from 'aws-amplify/data';
-import { list, remove } from 'aws-amplify/storage';
-import type { Schema } from '../../amplify/data/resource';
-import { SHARE_DAYS, normalizeEmail } from '../../amplify/functions/sharedAccess/access';
+import { SHARE_DAYS, normalizeEmail } from '../../functions/bol/src/sharedAccess/access';
 import type { TileCard } from '../features/board/BoardGrid';
+import { apiCall, backend } from './backend';
 import { seedCoreCards, type Category, type Language } from './grid';
 import type { Day } from './stats';
 import { parseTaps, type UsageTotals } from './usage';
 
-const client = generateClient<Schema>();
-
-export type Child = Schema['Child']['type'];
-export type Board = Schema['Board']['type'];
-export type Card = Schema['Card']['type'];
-export type Report = Schema['Report']['type'];
-export type Share = Schema['Share']['type'];
+// Rows as the Data API returns them (migrations/*.sql). Every table has owner-only row-level security.
+type Row = { id: string; owner: string; createdAt: string; updatedAt: string };
+export type Child = Row & {
+  name: string;
+  age?: number | null;
+  primaryLanguage: Language;
+  secondLanguage?: Language | null;
+  avatarKey?: string | null;
+  glow?: boolean | null;
+  scanMs?: number | null;
+  dwellMs?: number | null;
+  bigTiles?: boolean | null;
+  needsRow?: boolean | null;
+  helpButton?: boolean | null;
+};
+export type Board = Row & {
+  childId: string;
+  name: string;
+  columns?: number | null;
+  rows?: number | null;
+};
+export type Card = Row & {
+  childId: string;
+  boardId: string;
+  label: string;
+  labelLocal?: string | null;
+  language: Language;
+  category: Category;
+  imageKey: string;
+  audioKey?: string | null;
+  audioSource: 'parent' | 'polly' | 'none';
+  gridRow: number;
+  gridCol: number;
+  isCore: boolean;
+  hidden?: boolean | null;
+};
+export type Report = Row & {
+  childId: string;
+  weekStart: string;
+  stats?: unknown;
+  coachNote?: string | null;
+};
+export type Share = Row & {
+  childId: string;
+  therapistEmail: string;
+  expiresAt: string;
+  active: boolean;
+};
+type UsageRow = Row & {
+  childId: string;
+  date: string;
+  taps?: unknown;
+  sentences?: number | null;
+  maxSentenceLength?: number | null;
+  newCardIds?: string[] | null;
+};
+type Update<T> = { id: string } & Partial<Omit<T, 'id' | 'owner' | 'createdAt' | 'updatedAt'>>;
+type Create<T> = Omit<T, 'id' | 'owner' | 'createdAt' | 'updatedAt'>;
 
 export const FRIENDLY_ERROR =
   "We couldn't reach Bol just now. Please check your connection and try again.";
 
-/** Unwraps Amplify's { data, errors } and turns any failure into one friendly message. */
-async function call<T>(p: Promise<{ data: T; errors?: unknown[] }>): Promise<NonNullable<T>> {
-  const res = await p.catch((e: unknown) => ({ data: null, errors: [e] }));
-  if (res.errors?.length || res.data == null) {
-    console.error('Bol API error', res.errors);
+/** Unwraps the Data API's { data, error } and turns any failure into one friendly message. */
+async function call<T>(p: PromiseLike<{ data: unknown; error: unknown }>): Promise<T> {
+  const res = await Promise.resolve(p).catch((e: unknown) => ({ data: null, error: e }));
+  if (res.error || res.data == null) {
+    console.error('Bol API error', res.error);
     throw new Error(FRIENDLY_ERROR);
   }
-  return res.data as NonNullable<T>;
+  return res.data as T;
 }
 
-export const listChildren = () => call(client.models.Child.list());
-export const getChild = (id: string) => call(client.models.Child.get({ id }));
-export const updateChild = (input: Schema['Child']['updateType']) =>
-  call(client.models.Child.update(input));
-export const updateBoard = (input: Schema['Board']['updateType']) =>
-  call(client.models.Board.update(input));
+/** The Bol API under /api (AI, voice, reports, shares, Alexa), with the same friendly failure. */
+async function api<T>(path: string, body?: unknown): Promise<T> {
+  return apiCall<T>(path, body).catch((e: unknown) => {
+    console.error('Bol API error', e);
+    throw new Error(FRIENDLY_ERROR);
+  });
+}
+
+const table = (name: string) => backend.from(name);
+const insert = <T>(name: string, row: object) => call<T>(table(name).insert(row).select().single());
+const update = <T>(name: string, { id, ...rest }: { id: string } & Record<string, unknown>) =>
+  call<T>(table(name).update(rest).eq('id', id).select().single());
+
+/** Replaces the Cognito post-confirmation trigger: every user gets a `parent` profile row once. */
+export async function ensureProfile(userId: string) {
+  const { error } = await table('profiles').insert({ owner: userId });
+  // 409: the row is already there.
+  if (error && (error as { status?: number }).status !== 409) console.error('profile', error);
+}
+
+export const listChildren = () => call<Child[]>(table('children').select().order('createdAt'));
+export const getChild = (id: string) =>
+  call<Child>(table('children').select().eq('id', id).single());
+export const updateChild = (input: Update<Child>) => update<Child>('children', input);
+export const updateBoard = (input: Update<Board>) => update<Board>('boards', input);
 
 /** The child fields of the add-child and profile forms (see ChildFields). */
 export function childInput(f: FormData) {
@@ -71,19 +138,18 @@ export async function saveProfile(child: Child, input: ReturnType<typeof childIn
   return saved;
 }
 
-export const listShares = (childId: string) => call(client.models.Share.sharesByChild({ childId }));
+export const listShares = (childId: string) =>
+  call<Share[]>(table('shares').select().eq('childId', childId));
 
 /** Invites a therapist for 90 days. The address is stored lowercased: that is how it is looked up. */
 export const createShare = (childId: string, email: string) =>
-  call(
-    client.models.Share.create({
-      childId,
-      therapistEmail: normalizeEmail(email),
-      expiresAt: new Date(Date.now() + SHARE_DAYS * 86_400_000).toISOString(),
-      active: true,
-    }),
-  );
-export const revokeShare = (id: string) => call(client.models.Share.update({ id, active: false }));
+  insert<Share>('shares', {
+    childId,
+    therapistEmail: normalizeEmail(email),
+    expiresAt: new Date(Date.now() + SHARE_DAYS * 86_400_000).toISOString(),
+    active: true,
+  });
+export const revokeShare = (id: string) => update<Share>('shares', { id, active: false });
 
 export type SharedChild = {
   shareId: string;
@@ -103,56 +169,37 @@ export type SharedBoard = {
 };
 
 /** The children other parents have shared with this user's email address. */
-export const sharedWithMe = async (): Promise<SharedChild[]> =>
-  JSON.parse(String(await call(client.queries.shared({}))));
+export const sharedWithMe = () => api<SharedChild[]>('/shared');
 
 /** One shared child, read-only; undefined if the share was revoked, has expired or never existed. */
 export async function sharedBoard(shareId: string): Promise<SharedBoard | undefined> {
-  const data = JSON.parse(String(await call(client.queries.shared({ shareId }))));
+  const data = await api<SharedBoard & { error?: string }>('/shared', { shareId });
   return data.error ? undefined : data;
 }
 
-type Deletable = {
-  list(o: { nextToken?: string | null; limit: number }): Promise<{
-    data: { id: string }[] | null;
-    nextToken?: string | null;
-    errors?: unknown[];
-  }>;
-  delete(i: { id: string }): Promise<{ data: unknown; errors?: unknown[] }>;
-};
-
 /**
  * "Delete everything": every row this parent owns, then every file in their private media folder.
- * Safe to run again after a failure: it only finds what is left.
+ * Safe to run again after a failure: it only finds what is left. Row-level security limits each
+ * delete to the parent's own rows.
  */
 export async function deleteEverything() {
-  const models = client.models as unknown as Record<string, Deletable>;
   // Children last, so a run that stops halfway still lists them in Settings to try again.
-  for (const name of ['Share', 'UsageDay', 'Report', 'Card', 'Board', 'Child']) {
-    const model = models[name];
-    const ids: string[] = [];
-    let nextToken: string | null | undefined;
-    do {
-      const page = await model.list({ nextToken, limit: 1000 });
-      if (page.errors?.length || !page.data) throw new Error(FRIENDLY_ERROR);
-      ids.push(...page.data.map((r) => r.id));
-      nextToken = page.nextToken;
-    } while (nextToken);
-    await Promise.all(ids.map((id) => call(model.delete({ id }))));
-  }
-  const { items } = await list({
-    path: ({ identityId }) => `media/${identityId}/`,
-    options: { listAll: true },
-  }).catch(() => {
-    throw new Error(FRIENDLY_ERROR);
-  });
-  await Promise.all(items.map((i) => remove({ path: i.path })));
+  for (const name of ['shares', 'usage_days', 'reports', 'cards', 'boards', 'children'])
+    await call(table(name).delete().not('id', 'is', null).select('id'));
+  await api('/media/delete-all');
+}
+
+/** Removes the sign-in itself (and, by cascade, anything left), then the session on this device. */
+export async function deleteAccount() {
+  const { error } = await api<{ error?: string }>('/account/delete');
+  if (error) throw new Error(FRIENDLY_ERROR);
+  await backend.auth.signOut();
 }
 
 /** UsageDay rows from `since` on, taps parsed: what glow and reports are computed from. */
 export async function listUsage(childId: string, since: string): Promise<Day[]> {
-  const rows = await call(
-    client.models.UsageDay.usageByChild({ childId, date: { ge: since } }, { limit: 100 }),
+  const rows = await call<UsageRow[]>(
+    table('usage_days').select().eq('childId', childId).gte('date', since).limit(100),
   );
   return rows.map((r) => ({
     date: r.date,
@@ -164,15 +211,19 @@ export async function listUsage(childId: string, since: string): Promise<Day[]> 
 
 /** The newest report: the one made or updated last, which is what the parent just asked for after a "Generate now". */
 export async function latestReport(childId: string) {
-  const rows = await call(
-    client.models.Report.reportsByChild({ childId }, { sortDirection: 'DESC', limit: 5 }),
+  const rows = await call<Report[]>(
+    table('reports')
+      .select()
+      .eq('childId', childId)
+      .order('updatedAt', { ascending: false })
+      .limit(1),
   );
-  return rows.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
+  return rows[0];
 }
 
 /** "Generate report now" for the 7 days ending `endDate` (the parent's own today). `error` is set for known refusals. */
 export async function generateReport(childId: string, endDate: string) {
-  const data = await call(client.mutations.generateReport({ childId, endDate }));
+  const data = await api<{ error?: string }>('/report', { childId, endDate });
   return { error: data.error ?? undefined };
 }
 
@@ -187,7 +238,7 @@ export type Suggestion = {
 const SNAP_TIMEOUT_MS = 45_000;
 
 /**
- * Snap a photo: Rekognition finds objects and Nova names them (see amplify/functions/makeCards).
+ * Snap a photo: Rekognition finds objects and Nova names them (see functions/bol/src/makeCards).
  * Resolves with `error` set for known refusals (QUOTA_EXCEEDED, …); throws the friendly message
  * when the network fails or the call takes longer than 45 s.
  */
@@ -199,28 +250,23 @@ export async function snapPhoto(input: {
   const timeout = new Promise<never>((_, reject) =>
     setTimeout(() => reject(new Error('timed out')), SNAP_TIMEOUT_MS),
   );
-  const res = await Promise.race([client.mutations.makeCards(input), timeout]).catch(
-    (e: unknown) => ({ data: null, errors: [e] }),
-  );
-  if (!res.data) {
-    console.error('Bol API error', res.errors);
+  const res = await Promise.race([
+    apiCall<{ error?: string; cards?: Suggestion[] }>('/make-cards', input),
+    timeout,
+  ]).catch((e: unknown) => {
+    console.error('Bol API error', e);
     throw new Error(FRIENDLY_ERROR);
-  }
-  return {
-    error: res.data.error ?? undefined,
-    cards: res.data.cards.filter((c) => c != null) as Suggestion[],
-  };
+  });
+  return { error: res.error ?? undefined, cards: res.cards ?? [] };
 }
 
-export const createCard = (input: Schema['Card']['createType']) =>
-  call(client.models.Card.create(input));
-export const updateCard = (input: Schema['Card']['updateType']) =>
-  call(client.models.Card.update(input));
-export const getCard = (id: string) => call(client.models.Card.get({ id }));
+export const createCard = (input: Create<Card>) => insert<Card>('cards', input);
+export const updateCard = (input: Update<Card>) => update<Card>('cards', input);
+export const getCard = (id: string) => call<Card>(table('cards').select().eq('id', id).single());
 
 /** Rings the caregiver's Echo devices through the Bol Alexa skill (NOT_LINKED, TOO_SOON, FAILED). */
 export async function alexaHelp() {
-  const data = await call(client.mutations.alexaHelp());
+  const data = await api<{ error?: string }>('/alexa/help');
   return { error: data.error ?? undefined };
 }
 
@@ -229,7 +275,9 @@ export async function alexaHelp() {
  * (QUOTA_EXCEEDED, …). Throws the friendly message when the network fails.
  */
 export async function speakFallback(cardId: string) {
-  const data = await call(client.mutations.speakFallback({ cardId }));
+  const data = await api<{ error?: string; audio?: string; needsRecording?: boolean }>('/speak', {
+    cardId,
+  });
   const bytes = data.audio ? Uint8Array.from(atob(data.audio), (c) => c.charCodeAt(0)) : undefined;
   return {
     error: data.error ?? undefined,
@@ -239,7 +287,9 @@ export async function speakFallback(cardId: string) {
 }
 
 export async function getUsageDay(childId: string, date: string) {
-  return (await call(client.models.UsageDay.usageByChild({ childId, date: { eq: date } })))[0];
+  return (
+    await call<UsageRow[]>(table('usage_days').select().eq('childId', childId).eq('date', date))
+  )[0];
 }
 
 export function saveUsageDay(
@@ -248,37 +298,34 @@ export function saveUsageDay(
   date: string,
   totals: UsageTotals,
 ) {
-  // a.json() fields must be sent as a JSON string.
-  const input = { childId, date, ...totals, taps: JSON.stringify(totals.taps) };
-  return call(
-    id ? client.models.UsageDay.update({ id, ...input }) : client.models.UsageDay.create(input),
-  );
+  const input = { childId, date, ...totals };
+  return id
+    ? update<UsageRow>('usage_days', { id, ...input })
+    : insert<UsageRow>('usage_days', input);
 }
 
 export async function createChild(input: ReturnType<typeof childInput>) {
-  const child = await call(client.models.Child.create(input));
+  const child = await insert<Child>('children', input);
   const board = await createBoard(child);
   await ensureCoreCards(child, board, []);
   return child;
 }
 
 export async function loadBoard(child: Child) {
-  const boards = await call(client.models.Board.boardsByChild({ childId: child.id }));
+  const boards = await call<Board[]>(table('boards').select().eq('childId', child.id).limit(1));
   const board = boards[0] ?? (await createBoard(child));
   // One page is enough: a board holds at most 5×6 cards plus the 8 core words.
-  const cards = await call(client.models.Card.cardsByChild({ childId: child.id }, { limit: 500 }));
+  const cards = await call<Card[]>(table('cards').select().eq('childId', child.id).limit(500));
   return { board, cards: [...cards, ...(await ensureCoreCards(child, board, cards))] };
 }
 
 const createBoard = (child: Child) =>
-  call(
-    client.models.Board.create({
-      childId: child.id,
-      name: `${child.name}'s board`,
-      columns: 4,
-      rows: 5,
-    }),
-  );
+  insert<Board>('boards', {
+    childId: child.id,
+    name: `${child.name}'s board`,
+    columns: 4,
+    rows: 5,
+  });
 
 /** Creates any missing core cards, so an interrupted seed heals itself on the next load. */
 function ensureCoreCards(child: Child, board: Board, cards: Card[]) {
@@ -286,6 +333,6 @@ function ensureCoreCards(child: Child, board: Board, cards: Card[]) {
   return Promise.all(
     seedCoreCards(child.primaryLanguage)
       .filter((c) => !have.has(c.imageKey))
-      .map((c) => call(client.models.Card.create({ ...c, childId: child.id, boardId: board.id }))),
+      .map((c) => createCard({ ...c, childId: child.id, boardId: board.id })),
   );
 }

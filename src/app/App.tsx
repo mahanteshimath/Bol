@@ -8,6 +8,7 @@ const Report = lazy(() => import('../features/report/Report'));
 const Settings = lazy(() => import('../features/settings/Settings'));
 const Shared = lazy(() => import('../features/shared/Shared'));
 const Privacy = lazy(() => import('../features/privacy/Privacy'));
+const AlexaLink = lazy(() => import('../features/alexa/AlexaLink'));
 const Board = lazy(() => import('../features/board/Board'));
 const EditBoard = lazy(() => import('../features/board/EditBoard'));
 const Snap = lazy(() => import('../features/board/Snap'));
@@ -40,6 +41,7 @@ export default function App() {
             <Route path="settings" element={<Settings />} />
             <Route path="shared" element={<Shared />} />
           </Route>
+          <Route path="/alexa/link" element={<AlexaLink />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>

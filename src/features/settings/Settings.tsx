@@ -1,10 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { deleteUser } from 'aws-amplify/auth';
 import { ChildFields } from '../../components/ChildFields';
 import { ErrorState, Loading } from '../../components/States';
 import {
   childInput,
+  deleteAccount,
   deleteEverything,
   listChildren,
   loadBoard,
@@ -266,7 +266,7 @@ function DeleteEverything() {
     try {
       await deleteEverything();
       await clearDevice();
-      await deleteUser();
+      await deleteAccount();
       // A full reload also drops anything still held in memory.
       window.location.replace('/?deleted=1');
     } catch (e) {

@@ -4,6 +4,10 @@ import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  // AMPLIFY_BACKEND_URL / _PUBLISHABLE_KEY (public) are set by `aws amplifygen3 local run` and every deployment.
+  envPrefix: ['VITE_', 'AMPLIFY_BACKEND_'],
+  // `npm run dev` + `npm run api`: the Bol API on :8787 behind the same /api path as on Amplify.
+  server: { proxy: { '/api': 'http://127.0.0.1:8787' } },
   plugins: [
     react(),
     tailwindcss(),
@@ -35,6 +39,8 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: '/index.html',
+        // Alexa account linking opens /api/oauth/authorize in a browser: that must reach the server.
+        navigateFallbackDenylist: [/^\/api\//],
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
       },
     }),

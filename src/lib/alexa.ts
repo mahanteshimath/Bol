@@ -1,4 +1,4 @@
-import { pickSpeech } from '../../amplify/functions/speakFallback/pick';
+import { pickSpeech } from '../../functions/bol/src/speakFallback/pick';
 import type { Speakable } from './voice';
 
 /**

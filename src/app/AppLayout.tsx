@@ -1,9 +1,7 @@
-import '../lib/amplify';
-import { Authenticator } from '@aws-amplify/ui-react';
-import '@aws-amplify/ui-react/styles.css';
 import { NavLink, Outlet } from 'react-router-dom';
 import { OfflineBadge } from '../components/OfflineBadge';
 import { clearDevice } from '../lib/db';
+import { AuthGate } from './AuthGate';
 
 const links = [
   { to: '/app', label: 'Home', end: true },
@@ -15,8 +13,8 @@ const links = [
 
 export default function AppLayout() {
   return (
-    <Authenticator>
-      {({ signOut }) => (
+    <AuthGate>
+      {(signOut) => (
         <div className="min-h-dvh flex flex-col">
           <nav className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-white px-4 py-3">
             <span className="mr-auto text-xl font-bold text-slate-900">Bol</span>
@@ -46,6 +44,6 @@ export default function AppLayout() {
           </main>
         </div>
       )}
-    </Authenticator>
+    </AuthGate>
   );
 }
