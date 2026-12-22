@@ -60,7 +60,7 @@ In the skill's **Build** tab:
 
 - Create the skill without `apis.smartHome.endpoint`. Alexa rejects an endpoint until the Lambda has an `alexa-connectedhome.amazon.com` trigger for that exact skill ID, and a failed create leaves no usable skill.
 - Add a temporary trigger with `aws lambda add-permission --statement-id bootstrap-alexa-smarthome --principal alexa-connectedhome.amazon.com --event-source-token <skillId> --action lambda:InvokeFunction`, then `ask smapi update-skill-manifest` with only the `manifest` object (no `manifestVersion`).
-- `ask smapi get-skill-credentials -s <skillId>` returns the Send Alexa Events client ID and secret as `skillMessagingCredentials`. Amplify Hosting reads branch secrets from SSM `/amplify/<appId>/<branch>/ALEXA_CLIENT_ID` (SecureString).
+- `ask smapi get-skill-credentials -s <skillId>` returns the Send Alexa Events client ID and secret as `skillMessagingCredentials`. Amplify reads branch secrets from SSM `/amplify/<appId>/<branch>-branch-<hash>/ALEXA_CLIENT_ID` (SecureString), using the backend id, not the bare branch name. Check the exact path in the Lambda's `AMPLIFY_SSM_ENV_CONFIG` env var. A wrong path leaves the placeholder `<value will be resolved…>` as the client ID, and AcceptGrant then fails with `LWA 401` ("Unable to link the skill"). Setting the secret in the Amplify console (Hosting → Secrets) avoids this.
 - After the deploy adds its own permission, remove the bootstrap one with `aws lambda remove-permission --statement-id bootstrap-alexa-smarthome`.
 
 ### 4. Turn on one-click connect in the app
