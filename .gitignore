@@ -10,6 +10,7 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+dist-server
 *.local
 playwright-report
 test-results
@@ -30,7 +31,6 @@ test-results
 
 # amplify
 .amplify
-amplify_outputs*
 amplifyconfiguration*
 
 # /brag working files (raw captures, render project, caches); brag.mp4 + copy are committed

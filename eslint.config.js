@@ -47,5 +47,5 @@ export default defineConfig([
       ],
     },
   },
-  globalIgnores(['**/dist', '.amplify', 'amplify_outputs.json']),
+  globalIgnores(['**/dist', 'dist-server', '.amplify']),
 ]);
