@@ -44,7 +44,7 @@ Card words can be in Kannada, Hindi, English, Tamil, Telugu or Marathi. Bol inst
 
 ## How it works
 
-![Bol AWS architecture: React PWA, Amplify Hosting, Cognito, AppSync, DynamoDB, S3, four Lambdas, Rekognition, Bedrock Nova Lite, Polly, EventBridge](docs/architecture/bol-architecture.drawio.png)
+![Bol AWS architecture: React PWA, Amplify Hosting, Cognito, AppSync, DynamoDB, S3, five Lambdas, Rekognition, Bedrock Nova Lite, Polly, EventBridge, Alexa HELP doorbell](docs/architecture/bol-architecture.drawio.png)
 
 The source is [docs/architecture/bol-architecture.drawio](docs/architecture/bol-architecture.drawio). The PNG and [SVG](docs/architecture/bol-architecture.drawio.svg) also contain the diagram, so you can open either one in [draw.io](https://app.diagrams.net) and edit it.
 
@@ -52,10 +52,10 @@ The source is [docs/architecture/bol-architecture.drawio](docs/architecture/bol-
 | ------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | Amplify Gen 2 + Hosting   | The whole backend is TypeScript in `amplify/`; every push to `main` deploys the backend and the site | One repo; one command for a private sandbox; a push deploys everything                                |
 | Cognito                   | Email sign-in; groups `parents` and `therapists`; an identity pool for S3                            | Verified email is what proves a therapist is who a parent shared with                                 |
-| AppSync                   | GraphQL API with owner-only rules on every model, plus four Lambda-backed operations                 | Authorisation is declared next to the schema, so no endpoint can forget it                            |
-| DynamoDB                  | App data (on-demand), and `AiQuota`, a private table only the Lambdas can touch                      | Pay per request; one conditional write makes the daily limit atomic                                   |
+| AppSync                   | GraphQL API with owner-only rules on every model, plus five Lambda-backed operations                 | Authorisation is declared next to the schema, so no endpoint can forget it                            |
+| DynamoDB                  | App data (on-demand), plus `AiQuota` and `AlexaLink`, private tables only the Lambdas can touch      | Pay per request; one conditional write makes the daily limit atomic                                   |
 | S3                        | Card photos, recordings and scene photos under `media/{identityId}/`                                 | The browser uploads directly with its own identity; no public links                                   |
-| Lambda                    | `makeCards`, `speakFallback`, `weeklyReport`, `sharedAccess`, post-confirmation                      | Every AI call and every cross-user read happens server-side, after an owner check and a quota check   |
+| Lambda                    | `makeCards`, `speakFallback`, `weeklyReport`, `sharedAccess`, `alexa`, post-confirmation             | Every AI call and every cross-user read happens server-side, after an owner check and a quota check   |
 | Rekognition               | `DetectLabels` finds objects and their boxes in a scene                                              | Reliable boxes for everyday objects, $0.001 a photo                                                   |
 | Bedrock: Amazon Nova Lite | Names each crop in the home language (one call per scene) and writes the weekly note                 | Multimodal, multilingual and cheap ($0.06 per million input tokens); no prompts kept or used to train |
 | Polly (neural, Kajal)     | A computer voice for a card until the parent records one                                             | Indian English and Hindi neural voice; the MP3 is cached on the phone, so each word is made once      |

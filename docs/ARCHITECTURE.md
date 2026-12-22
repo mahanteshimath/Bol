@@ -6,6 +6,8 @@ Amplify Gen 2 app: React + Vite frontend in `src/`, TypeScript backend in `ampli
 
 The editable source is [bol-architecture.drawio](architecture/bol-architecture.drawio). Open it in draw.io and re-export the PNG and SVG with `-e` so they keep the diagram data.
 
+The Alexa path at the bottom of the diagram (the `alexa` Lambda, the `AlexaLink` table, the Bol Help skill and Voice Monkey) is described in [ALEXA.md](ALEXA.md).
+
 ## The three main flows
 
 **Scene → board.** The phone shrinks the photo to a JPEG and uploads it to `media/{identityId}/scenes/`. It then calls the `makeCards` mutation. The Lambda checks the child is the caller's, the photo is the caller's, and spends one unit of the daily quota. Rekognition finds labelled boxes, the Lambda filters and merges them and crops each one, and Nova Lite names all the crops in one call. The parent reviews the suggestions, and the browser crops the saved cards from the same photo. The Lambda never returns image data. (Step 4)
