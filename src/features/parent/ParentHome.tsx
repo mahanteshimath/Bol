@@ -1,10 +1,16 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
+import { ChildFields } from '../../components/ChildFields';
 import { ErrorState, Loading } from '../../components/States';
-import { createChild, listChildren, loadBoard, type Card, type Child } from '../../lib/api';
+import {
+  childInput,
+  createChild,
+  listChildren,
+  loadBoard,
+  type Card,
+  type Child,
+} from '../../lib/api';
 import { CATEGORY_COLORS, coreIcon, LANGUAGES, type Category, type Language } from '../../lib/grid';
-
-const languageOptions = Object.entries(LANGUAGES) as [Language, string][];
 
 export default function ParentHome() {
   const [children, setChildren] = useState<Child[] | null>(null);
@@ -39,6 +45,12 @@ export default function ParentHome() {
             We&apos;ll set up a board with 8 everyday core words in your home language.
           </p>
           <AddChildForm onCreated={onCreated} />
+          <p className="mt-4 text-slate-600">
+            A therapist?{' '}
+            <Link to="/app/shared" className="font-semibold underline">
+              See boards shared with you
+            </Link>
+          </p>
         </section>
       ) : (
         <>
@@ -75,57 +87,20 @@ function AddChildForm({
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    const age = Number(f.get('age'));
+    const input = childInput(new FormData(e.currentTarget));
     setSaving(true);
     setError('');
     try {
-      onCreated(
-        await createChild({
-          name: String(f.get('name')).trim(),
-          age: age > 0 ? age : undefined,
-          primaryLanguage: f.get('primaryLanguage') as Language,
-          secondLanguage: (f.get('secondLanguage') as Language) || undefined,
-        }),
-      );
+      onCreated(await createChild(input));
     } catch (err) {
       setError((err as Error).message);
       setSaving(false);
     }
   }
 
-  const field = 'mt-1 block min-h-12 w-full rounded-xl border border-slate-300 px-3 text-lg';
   return (
     <form onSubmit={submit} className="space-y-4">
-      <label className="block font-medium">
-        Child&apos;s first name
-        <input name="name" required maxLength={40} pattern=".*\S.*" className={field} />
-      </label>
-      <label className="block font-medium">
-        Age (optional)
-        <input name="age" type="number" min={1} max={18} inputMode="numeric" className={field} />
-      </label>
-      <label className="block font-medium">
-        Home language
-        <select name="primaryLanguage" defaultValue="kn" className={field}>
-          {languageOptions.map(([code, name]) => (
-            <option key={code} value={code}>
-              {name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="block font-medium">
-        Second language (optional)
-        <select name="secondLanguage" defaultValue="" className={field}>
-          <option value="">None</option>
-          {languageOptions.map(([code, name]) => (
-            <option key={code} value={code}>
-              {name}
-            </option>
-          ))}
-        </select>
-      </label>
+      <ChildFields />
       {error && (
         <p role="alert" className="text-red-800">
           {error}

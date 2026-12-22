@@ -1,3 +1,4 @@
+import '../lib/amplify';
 import { Authenticator } from '@aws-amplify/ui-react';
 import '@aws-amplify/ui-react/styles.css';
 import { NavLink, Outlet } from 'react-router-dom';
@@ -8,6 +9,7 @@ const links = [
   { to: '/app', label: 'Home', end: true },
   { to: '/app/board', label: 'Board' },
   { to: '/app/report', label: 'Report' },
+  { to: '/app/shared', label: 'Shared' },
   { to: '/app/settings', label: 'Settings' },
 ];
 

@@ -242,3 +242,40 @@ Every step of Bol was built with the AWS Agent Toolkit **`aws-amplify`** skill (
 - `scripts/verify-report.ts` against the sandbox (18 checks) with 7 seeded days (water 3× at 08:00 and "I want" 2× at 13:00 each day, TV once on the last day): total 36, daily 5,5,5,5,5,5,6, 3 words (all new), 7 sentences, longest 3, top words water 21 / I want 14 / TV 1, time of day 21 / 14 / 1. The real note passes the checker and uses the child's first name. A date far from today is `BAD_REQUEST`; running again replaces the report; the 3rd call of the day works and the 4th is `QUOTA_EXCEEDED`; another parent can neither generate for nor read this child's reports; and invoking the function with a scheduled-event payload completes and refreshes the report without a duplicate.
 - In the real app (Edge, 412×915, sandbox), with 7 days of taps seeded on the test child: Generate now produced "This week Arjun communicated 34 times" with the charts and a note; after the 3rd report the page said "You've made 3 reports today. You can make more tomorrow." and kept the existing one. The board showed a halo on one tile at the seeded hour with no tile moved; turning glow off in Settings made the next board visit plain immediately and it stayed plain after the cloud sync; turning it on again survived a reload.
 - `npm run lint`, `typecheck`, `npm test` (54 tests), `npm run build` pass.
+
+## Step 7: Sharing, settings, accessibility
+
+**Skill references used:** `references/data-backend.md` (a model with field-level owner rules, secondary indexes, a custom query returning `a.json()`), `references/functions-and-api.md` (a Lambda resolver for a query, environment variables, extra IAM grants in `backend.ts`), `references/auth-web.md` (`deleteUser`), `references/storage-web.md` (`list` with `listAll` and `remove` for Delete everything). Which token AppSync hands a Lambda, and what it contains, was checked against the deployed API, not from memory.
+
+**Prompts/tools:** "A parent shares one child's board and reports, read-only, with a therapist's email for 90 days and can revoke it; Settings for profile, languages, grid size, glow, sharing and Delete everything; a plain privacy page; an error boundary; then make it pass Lighthouse and axe on a phone."
+
+**What changed**
+
+- `Share` model (owner can read and delete; the `owner` field is locked) with indexes on `childId` and `therapistEmail`.
+- `amplify/functions/sharedAccess`: the `shared(shareId?)` query. With no id it lists the caller's shares; with one it returns the read-only bundle (profile, grid, visible cards, latest report, 15-minute presigned photo links). `access.ts` holds the pure rule (`shareProblem`) with 8 unit tests: verified email, same address, active, share owner = child owner, not expired, never past 90 days from creation.
+- `amplify/functions/shared/db.ts`: `getRow` and a paginated `queryAll`, shared by the Lambdas that read tables directly.
+- `/app/settings` (rewritten): profile and languages (`ChildFields`, shared with the add-child form), glow, grid size (sizes that would push a card off the board are disabled), sharing (`Sharing.tsx`), privacy link, Delete everything (type DELETE). `/app/shared`: list and read-only view. `/privacy`: public, plain language. `ErrorBoundary` around the app. `/?deleted=1` confirms a deletion.
+- Speed: every signed-in page is lazy; Amplify is configured inside the signed-in modules, not `main.tsx`, so `/` and `/demo` don't load it (main chunk 374 KB → 172 KB); voices decode with an `OfflineAudioContext` and the real `AudioContext` waits for the first tap; the service-worker script is deferred; the demo starts its data and board chunk in parallel.
+
+**Where I deviated from the spec, and why**
+
+- **The therapist signs in with Bol's normal sign-up**, using the address the parent typed (the Settings screen tells the parent so). Bol sends no invitation email: Cognito's verified address is what proves who they are, and sending mail would need SES production access.
+- **The therapist's board speaks with the browser voice**, not the parent's recordings. The bundle carries photo links but not audio links, so the recordings of the parent's own voice stay with the family.
+- **One query (`shared`) for both the list and the detail**, instead of two operations: same caller check, same Lambda.
+- **The AiQuota counters are not deleted** by Delete everything. They hold no personal content (a user id and a count) and expire within 3 days; the privacy page says so.
+
+**Learned**
+
+- **AppSync gives a Lambda resolver the access token, and Amplify v6 sends the access token, which has no `email` claim.** The first version read `identity.claims.email`, found nothing, and refused everyone. The Lambda now calls `AdminGetUser` with `identity.username` and reads `email` and `email_verified` from Cognito, which is also more current than any token.
+- **Returning `JSON.stringify(...)` from a Lambda behind `a.json()` double-encodes it.** AppSync serialises the returned object itself; the client then parses once.
+- **A GSI query is an exact match.** My own test wrote a share with an upper-case address, and the therapist didn't see it. `createShare` lowercases; the test now does what the app does. A mis-cased row can only hide itself, never grant access, because the check runs again per share.
+- **TypeScript gave up (TS2321, stack too deep) looping over `client.models` as a union.** Treating the models as one small `Deletable` shape fixed it and kept Delete everything as one loop.
+- **Amplify Hosting deploys its own backend** for `main` (a separate AppSync API and tables), so sandbox test data never shows up on the live URL and vice versa.
+- **Creating an `AudioContext` blocked the demo's main thread for about 1.5 seconds** at Lighthouse's 4× CPU slowdown (total blocking time 3 s, performance 52). Decoding with an `OfflineAudioContext` costs 3 ms and its buffers play in any context, so the real one now opens on the first tap.
+
+**Verified**
+
+- `scripts/verify-share.ts` against the sandbox, 17 checks with three throwaway accounts: the parent can't hand a share to another owner; an unverified address sees nothing and gets NOT_FOUND; the therapist (address typed in a different case) sees the child, reads the board without hidden cards, gets the latest report and a working photo link, but can't read the Share or Child rows or change the child; a stranger sees nothing and gets NOT_FOUND with the share id; sharing someone else's child does nothing; after revoke the list is empty and the board is NOT_FOUND; an expired share is NOT_FOUND.
+- A 10-minute exploratory run with two throwaway accounts on a 360 × 740 touch phone and an iPhone 13 profile (28 checks): add a child and a photo card, change grid, glow and profile, a bad email is refused, share; the therapist sees the photo board and "No weekly report yet" and can't edit; revoke cuts access immediately; Delete everything leaves 0 rows, 0 files, no Cognito user and an empty device copy; no sideways scroll on any page and no console errors. axe (WCAG 2.1 AA) finds nothing on Settings, Shared, the shared board and Privacy.
+- Lighthouse mobile on the production build: `/` performance 93 to 99, accessibility 100, best practices 100; `/demo` performance 81 to 85 locally (from 52), accessibility 100, best practices 100. The live-URL numbers are in the README.
+- `npm run lint`, `typecheck`, `npm test` (62 tests), `npm run build` and `e2e/demo.spec.ts` pass.

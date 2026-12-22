@@ -14,6 +14,9 @@ const TABS = [
 const pill =
   'inline-flex min-h-12 items-center rounded-xl px-4 text-lg font-semibold focus-visible:outline-4 focus-visible:outline-slate-900';
 
+// Starts as soon as this module loads, alongside the board chunk; later visits and retries fetch again.
+let first: Promise<DemoData> | undefined = loadDemo();
+
 /**
  * The no-login demo. Everything it shows is a static file under /demo, so it never calls AWS;
  * what you tap is kept in memory only.
@@ -27,7 +30,9 @@ export default function Demo() {
 
   useEffect(() => {
     let live = true;
-    loadDemo()
+    const pending = first ?? loadDemo();
+    first = undefined;
+    pending
       .then(async (d) => {
         if (!live) return;
         setData(d);

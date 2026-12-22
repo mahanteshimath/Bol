@@ -72,3 +72,23 @@ Building a report: query the child's `UsageDay` and `Card` rows through their in
 **Glow.** `syncBoard` also stores the last 14 days of `UsageDay` in the device's cached board. `useGlow` computes the cards that were tapped at least twice, at this exact hour, over those days (top three), and re-checks every minute. `BoardGrid` draws a static amber halo on them; positions and reading order are untouched. The switch is `Child.glow` (default on), changed in `/app/settings`, which also updates the cached board so the change is immediate on that device.
 
 **Permissions.** The function can read Child, Card and UsageDay (plus a `Query` grant on their indexes, which `grantReadData` does not cover), write Report and AiQuota, and invoke the Nova model.
+
+## Step 7
+
+**Sharing with a therapist.** A parent shares one child with one email address for 90 days (`/app/settings`). That writes a `Share` row (`childId`, `therapistEmail` lowercased, `expiresAt`, `active`, `owner`). The parent can read and delete their own shares; the `owner` field can't be changed, so nobody can hand a share to another owner.
+
+The therapist never reads the parent's tables. `shared(shareId?)` is one authenticated query backed by `amplify/functions/sharedAccess`:
+
+1. **Who is calling.** AppSync passes the access token, which has no email claim, so the Lambda looks the caller up with `AdminGetUser` and uses the email and `email_verified` Cognito holds now.
+2. **May they see it.** `shareProblem` (pure, tested in `access.test.ts`) refuses a share unless the caller's verified email matches, the share is active, the share's owner is the child's owner, and it is before both `expiresAt` and 90 days from creation. Every refusal is reported as "not found", so a revoked share and a wrong id look the same.
+3. **No `shareId`:** the shares for the caller's email, through the `therapistEmail` index, each checked as above. **With `shareId`:** the child's name, age and languages, grid size, visible cards, the latest report, and 15-minute presigned links for photo cards. Nothing is written; the Lambda can read those tables and get objects under `media/`.
+
+`/app/shared` lists them and shows a read-only board (the same `BoardGrid`, tapping speaks with the browser voice) and the latest report (`ReportView`, through `toView.ts`). Revoking (Stop sharing) sets `active` false and the next request is refused.
+
+**Settings.** Profile (name, age, languages; a new home language renames the 8 core words), glow, grid size (3 × 4, 4 × 5, 5 × 6; a size that would leave a card outside the grid is switched off, because Bol never moves a card), sharing, a link to `/privacy`, and Delete everything.
+
+**Delete everything** removes, in order, the parent's Share, UsageDay, Report, Card, Board and Child rows, every file under `media/{identityId}/`, the device copy (IndexedDB and the last-child key), and finally the Cognito user (`deleteUser`, which also signs out). It lands on `/?deleted=1`, which says so. The AiQuota counters are not the parent's to delete; they expire on their own within 3 days.
+
+**Privacy page** (`/privacy`, public) says in plain words what is kept, where (us-east-1), who can see it, what goes to the AI services (a photo to Rekognition and Nova when the parent snaps a scene; a word to Polly; tap counts, top words, first name and age for the weekly note) and how to delete it.
+
+**Errors and speed.** An `ErrorBoundary` around the app shows "Something went wrong. Your board is safe on this device." with a Reload button. Every signed-in page is its own chunk, and Amplify is configured by the first signed-in module that needs it (`api.ts`, `media.ts`, `AppLayout`), so the landing page and the demo never download it. Card voices decode with an `OfflineAudioContext`; the real `AudioContext` (which can block a slow phone for a second) opens on the first tap.

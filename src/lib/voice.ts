@@ -27,9 +27,13 @@ function say(card: Speakable): Promise<void> {
 }
 
 let ctx: AudioContext | undefined;
+let decoder: OfflineAudioContext | undefined;
 const buffers = new Map<string, AudioBuffer>();
 let current: AudioBufferSourceNode | undefined;
+// Opening the speaker (AudioContext) can block a slow phone for a second, so it waits for the first
+// tap; decoding uses an offline context, which opens no device, and its buffers play in any context.
 const audio = () => (ctx ??= new AudioContext());
+const decode = () => (decoder ??= new OfflineAudioContext(1, 1, 48000));
 
 /**
  * Card audio is decoded ahead of time, so a tap plays from memory with no network or decode delay.
@@ -38,7 +42,7 @@ const audio = () => (ctx ??= new AudioContext());
 export const voice = {
   async load(cardId: string, blob: Blob) {
     try {
-      buffers.set(cardId, await audio().decodeAudioData(await blob.arrayBuffer()));
+      buffers.set(cardId, await decode().decodeAudioData(await blob.arrayBuffer()));
     } catch {
       buffers.delete(cardId); // A format this browser can't play: use the built-in voice instead.
     }

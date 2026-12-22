@@ -1,5 +1,9 @@
+import './amplify';
 import { generateClient } from 'aws-amplify/data';
+import { list, remove } from 'aws-amplify/storage';
 import type { Schema } from '../../amplify/data/resource';
+import { SHARE_DAYS, normalizeEmail } from '../../amplify/functions/sharedAccess/access';
+import type { TileCard } from '../features/board/BoardGrid';
 import { seedCoreCards, type Category, type Language } from './grid';
 import type { Day } from './stats';
 import { parseTaps, type UsageTotals } from './usage';
@@ -10,6 +14,7 @@ export type Child = Schema['Child']['type'];
 export type Board = Schema['Board']['type'];
 export type Card = Schema['Card']['type'];
 export type Report = Schema['Report']['type'];
+export type Share = Schema['Share']['type'];
 
 export const FRIENDLY_ERROR =
   "We couldn't reach Bol just now. Please check your connection and try again.";
@@ -28,6 +33,121 @@ export const listChildren = () => call(client.models.Child.list());
 export const getChild = (id: string) => call(client.models.Child.get({ id }));
 export const updateChild = (input: Schema['Child']['updateType']) =>
   call(client.models.Child.update(input));
+export const updateBoard = (input: Schema['Board']['updateType']) =>
+  call(client.models.Board.update(input));
+
+/** The child fields of the add-child and profile forms (see ChildFields). */
+export function childInput(f: FormData) {
+  const age = Number(f.get('age'));
+  return {
+    name: String(f.get('name')).trim(),
+    age: age > 0 ? age : null,
+    primaryLanguage: f.get('primaryLanguage') as Language,
+    secondLanguage: (f.get('secondLanguage') as Language) || null,
+  };
+}
+
+/**
+ * Saves a profile. A new home language also renames the 8 core words, which Bol wrote; the parent's
+ * own cards keep the names the parent gave them.
+ */
+export async function saveProfile(child: Child, input: ReturnType<typeof childInput>) {
+  const saved = await updateChild({ id: child.id, ...input });
+  if (input.primaryLanguage !== child.primaryLanguage) {
+    const { cards } = await loadBoard(saved);
+    const words = new Map(seedCoreCards(input.primaryLanguage).map((w) => [w.imageKey, w]));
+    await Promise.all(
+      cards
+        .filter((c) => c.isCore && words.has(c.imageKey))
+        .map((c) =>
+          updateCard({
+            id: c.id,
+            labelLocal: words.get(c.imageKey)!.labelLocal,
+            language: input.primaryLanguage,
+          }),
+        ),
+    );
+  }
+  return saved;
+}
+
+export const listShares = (childId: string) => call(client.models.Share.sharesByChild({ childId }));
+
+/** Invites a therapist for 90 days. The address is stored lowercased: that is how it is looked up. */
+export const createShare = (childId: string, email: string) =>
+  call(
+    client.models.Share.create({
+      childId,
+      therapistEmail: normalizeEmail(email),
+      expiresAt: new Date(Date.now() + SHARE_DAYS * 86_400_000).toISOString(),
+      active: true,
+    }),
+  );
+export const revokeShare = (id: string) => call(client.models.Share.update({ id, active: false }));
+
+export type SharedChild = {
+  shareId: string;
+  childId: string;
+  childName: string;
+  expiresAt: string;
+};
+export type SharedBoard = {
+  shareId: string;
+  expiresAt: string;
+  child: { name: string; age?: number; primaryLanguage: string; secondLanguage?: string };
+  board: { columns: number; rows: number };
+  cards: TileCard[];
+  /** Photo links that stop working after 15 minutes. */
+  urls: Record<string, string>;
+  report: { stats?: unknown; coachNote?: string } | null;
+};
+
+/** The children other parents have shared with this user's email address. */
+export const sharedWithMe = async (): Promise<SharedChild[]> =>
+  JSON.parse(String(await call(client.queries.shared({}))));
+
+/** One shared child, read-only; undefined if the share was revoked, has expired or never existed. */
+export async function sharedBoard(shareId: string): Promise<SharedBoard | undefined> {
+  const data = JSON.parse(String(await call(client.queries.shared({ shareId }))));
+  return data.error ? undefined : data;
+}
+
+type Deletable = {
+  list(o: { nextToken?: string | null; limit: number }): Promise<{
+    data: { id: string }[] | null;
+    nextToken?: string | null;
+    errors?: unknown[];
+  }>;
+  delete(i: { id: string }): Promise<{ data: unknown; errors?: unknown[] }>;
+};
+
+/**
+ * "Delete everything": every row this parent owns, then every file in their private media folder.
+ * Safe to run again after a failure: it only finds what is left.
+ */
+export async function deleteEverything() {
+  const models = client.models as unknown as Record<string, Deletable>;
+  // Children last, so a run that stops halfway still lists them in Settings to try again.
+  for (const name of ['Share', 'UsageDay', 'Report', 'Card', 'Board', 'Child']) {
+    const model = models[name];
+    const ids: string[] = [];
+    let nextToken: string | null | undefined;
+    do {
+      const page = await model.list({ nextToken, limit: 1000 });
+      if (page.errors?.length || !page.data) throw new Error(FRIENDLY_ERROR);
+      ids.push(...page.data.map((r) => r.id));
+      nextToken = page.nextToken;
+    } while (nextToken);
+    await Promise.all(ids.map((id) => call(model.delete({ id }))));
+  }
+  const { items } = await list({
+    path: ({ identityId }) => `media/${identityId}/`,
+    options: { listAll: true },
+  }).catch(() => {
+    throw new Error(FRIENDLY_ERROR);
+  });
+  await Promise.all(items.map((i) => remove({ path: i.path })));
+}
 
 /** UsageDay rows from `since` on, taps parsed: what glow and reports are computed from. */
 export async function listUsage(childId: string, since: string): Promise<Day[]> {
@@ -129,12 +249,7 @@ export function saveUsageDay(
   );
 }
 
-export async function createChild(input: {
-  name: string;
-  age?: number;
-  primaryLanguage: Language;
-  secondLanguage?: Language;
-}) {
+export async function createChild(input: ReturnType<typeof childInput>) {
   const child = await call(client.models.Child.create(input));
   const board = await createBoard(child);
   await ensureCoreCards(child, board, []);

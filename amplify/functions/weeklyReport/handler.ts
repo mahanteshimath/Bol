@@ -1,12 +1,5 @@
 import { BedrockRuntimeClient, ConverseCommand } from '@aws-sdk/client-bedrock-runtime';
-import {
-  DynamoDBClient,
-  GetItemCommand,
-  PutItemCommand,
-  QueryCommand,
-  ScanCommand,
-  type AttributeValue,
-} from '@aws-sdk/client-dynamodb';
+import { PutItemCommand, ScanCommand, type AttributeValue } from '@aws-sdk/client-dynamodb';
 import { marshall, unmarshall } from '@aws-sdk/util-dynamodb';
 import type { AppSyncResolverEvent, ScheduledEvent } from 'aws-lambda';
 import {
@@ -20,6 +13,7 @@ import {
 import { parseTaps } from '../../../src/lib/usage';
 import { NOVA_MODEL_ID } from '../makeCards/config';
 import { render } from '../makeCards/prompt';
+import { ddb, getRow, queryAll } from '../shared/db';
 import { adjustQuota } from '../shared/quota';
 import { checkNote, promptStats } from './note';
 import { SYSTEM, USER } from './prompt';
@@ -39,30 +33,9 @@ type UsageRow = { date: string; taps?: unknown; sentences?: number; maxSentenceL
 type Args = { childId: string; endDate: string };
 type Result = { error?: string; reportId?: string };
 
-const ddb = new DynamoDBClient({});
 const bedrock = new BedrockRuntimeClient({});
 const MAX_NOW_PER_DAY = 3;
 const AT_ONCE = 5;
-
-async function queryAll<T>(table: string | undefined, index: string, key: string, value: string) {
-  const items: T[] = [];
-  let start: Key | undefined;
-  do {
-    const page = await ddb.send(
-      new QueryCommand({
-        TableName: table,
-        IndexName: index,
-        KeyConditionExpression: '#k = :v',
-        ExpressionAttributeNames: { '#k': key },
-        ExpressionAttributeValues: { ':v': { S: value } },
-        ExclusiveStartKey: start,
-      }),
-    );
-    items.push(...(page.Items ?? []).map((i) => unmarshall(i) as T));
-    start = page.LastEvaluatedKey;
-  } while (start);
-  return items;
-}
 
 /** Nova writes the note; every reply is checked against the prompt's own rules before it is kept. */
 async function coachNote(child: Child, week: SavedStats, previous: SavedStats) {
@@ -185,10 +158,7 @@ async function generateNow(event: AppSyncResolverEvent<Args>): Promise<Result> {
   if (!who?.sub || !near.includes(endDate)) return { error: 'BAD_REQUEST' };
   const owner = `${who.sub}::${who.username}`;
 
-  const { Item } = await ddb.send(
-    new GetItemCommand({ TableName: process.env.CHILD_TABLE, Key: { id: { S: childId } } }),
-  );
-  const child = Item && (unmarshall(Item) as Child);
+  const child = await getRow<Child>(process.env.CHILD_TABLE, childId);
   if (!child || child.owner !== owner) return { error: 'NOT_FOUND' };
 
   const quotaKey = `report#${owner}#${new Date().toISOString().slice(0, 10)}`;

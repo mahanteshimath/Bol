@@ -1,5 +1,6 @@
 import { a, defineData, type ClientSchema } from '@aws-amplify/backend';
 import { makeCards } from '../functions/makeCards/resource';
+import { sharedAccess } from '../functions/sharedAccess/resource';
 import { speakFallback } from '../functions/speakFallback/resource';
 import { weeklyReport } from '../functions/weeklyReport/resource';
 
@@ -65,6 +66,16 @@ const schema = a
       .returns(a.ref('ReportResult').required())
       .authorization((allow) => [allow.authenticated()])
       .handler(a.handler.function(weeklyReport)),
+
+    // What a therapist may see. Without shareId: the children shared with the caller's verified email.
+    // With it: one shared child, read-only (profile, board, photo links, latest report). JSON text,
+    // or { error: 'NOT_FOUND' }. The Share rows themselves stay readable only by the parent.
+    shared: a
+      .query()
+      .arguments({ shareId: a.id() })
+      .returns(a.json().required())
+      .authorization((allow) => [allow.authenticated()])
+      .handler(a.handler.function(sharedAccess)),
 
     Child: a.model({
       name: a.string().required(),
@@ -133,6 +144,8 @@ const schema = a
         therapistEmail: a.email().required(),
         expiresAt: a.datetime().required(),
         active: a.boolean().required(),
+        // sharedAccess trusts Share.owner === Child.owner, so nobody may hand a Share to another owner.
+        owner: a.string().authorization((allow) => [allow.owner().to(['read', 'delete'])]),
       })
       .secondaryIndexes((index) => [
         index('childId').queryField('sharesByChild'),

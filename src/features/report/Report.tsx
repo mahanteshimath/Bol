@@ -9,50 +9,14 @@ import {
   type Report as SavedReport,
 } from '../../lib/api';
 import { LAST_CHILD } from '../../lib/db';
-import { weekday, type SavedStats } from '../../lib/stats';
 import { localStamp } from '../../lib/usage';
-import { ReportView, type ReportData } from './ReportView';
+import { ReportView } from './ReportView';
+import { toView } from './toView';
 
 const PROBLEM: Record<string, string> = {
   QUOTA_EXCEEDED: "You've made 3 reports today. You can make more tomorrow.",
   FAILED: "We couldn't make the report just now. Please try again in a moment.",
 };
-
-const shortDate = (d: string) =>
-  new Date(`${d}T00:00:00Z`).toLocaleDateString('en-IN', {
-    day: 'numeric',
-    month: 'short',
-    timeZone: 'UTC',
-  });
-
-/** A saved Report row as the page shows it. Returns undefined if the stats can't be read. */
-function toView(report: SavedReport, childName: string): ReportData | undefined {
-  try {
-    const s: SavedStats =
-      typeof report.stats === 'string' ? JSON.parse(report.stats) : (report.stats as SavedStats);
-    return {
-      childName: childName.trim().split(/\s+/)[0],
-      period: `${shortDate(s.start)} – ${shortDate(s.end)}`,
-      total: s.total,
-      previousTotal: s.previousTotal || undefined,
-      newWords: s.newWords,
-      uniqueWords: s.uniqueWords,
-      sentences: s.sentences,
-      longestSentence: s.longestSentence,
-      daily: s.daily.map((d) => ({ day: weekday(d.date), count: d.count })),
-      timeOfDay: [
-        { part: 'Morning', count: s.timeOfDay.morning },
-        { part: 'Afternoon', count: s.timeOfDay.afternoon },
-        { part: 'Evening', count: s.timeOfDay.evening },
-      ],
-      topWords: s.topWords,
-      unused: s.unused,
-      coachNote: report.coachNote ?? '',
-    };
-  } catch {
-    return undefined;
-  }
-}
 
 /** The newest weekly report for one child, and a button to make one now. */
 function ReportFor({ child }: { child: Child }) {

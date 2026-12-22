@@ -6,11 +6,20 @@ import { auth } from './auth/resource';
 import { data } from './data/resource';
 import { NOVA_MODEL_ID } from './functions/makeCards/config';
 import { makeCards } from './functions/makeCards/resource';
+import { sharedAccess } from './functions/sharedAccess/resource';
 import { speakFallback } from './functions/speakFallback/resource';
 import { weeklyReport } from './functions/weeklyReport/resource';
 import { storage } from './storage/resource';
 
-const backend = defineBackend({ auth, data, storage, makeCards, speakFallback, weeklyReport });
+const backend = defineBackend({
+  auth,
+  data,
+  storage,
+  makeCards,
+  speakFallback,
+  weeklyReport,
+  sharedAccess,
+});
 
 // A Cognito group's IAM role replaces the authenticated role for its members, which would drop the
 // media/{entity_id}/* grant for every parent. Groups only label parents/therapists in the app, so every
@@ -53,6 +62,37 @@ backend.speakFallback.addEnvironment('CARD_TABLE', backend.data.resources.tables
 backend.speakFallback.addEnvironment('AI_QUOTA_TABLE', aiQuota.tableName);
 speak.addToRolePolicy(
   new PolicyStatement({ actions: ['polly:SynthesizeSpeech'], resources: ['*'] }),
+);
+
+// sharedAccess: lets an invited therapist read one child, read-only. The tables hold no therapist
+// permissions, so this function is the only way in; it checks the Share row against the caller's email.
+const shared = backend.sharedAccess.resources.lambda;
+const sharedTables = backend.data.resources.tables;
+for (const [name, env] of [
+  ['Share', 'SHARE_TABLE'],
+  ['Child', 'CHILD_TABLE'],
+  ['Board', 'BOARD_TABLE'],
+  ['Card', 'CARD_TABLE'],
+  ['Report', 'REPORT_TABLE'],
+] as const) {
+  sharedTables[name].grantReadData(shared);
+  backend.sharedAccess.addEnvironment(env, sharedTables[name].tableName);
+}
+shared.addToRolePolicy(
+  new PolicyStatement({
+    actions: ['dynamodb:Query'],
+    resources: ['Share', 'Board', 'Card', 'Report'].map(
+      (name) => `${sharedTables[name].tableArn}/index/*`,
+    ),
+  }),
+);
+bucket.grantRead(shared, 'media/*');
+backend.sharedAccess.addEnvironment('MEDIA_BUCKET', bucket.bucketName);
+// The therapist's email and whether it is verified come from Cognito, not from the token.
+const userPool = backend.auth.resources.userPool;
+backend.sharedAccess.addEnvironment('USER_POOL_ID', userPool.userPoolId);
+shared.addToRolePolicy(
+  new PolicyStatement({ actions: ['cognito-idp:AdminGetUser'], resources: [userPool.userPoolArn] }),
 );
 
 // weeklyReport: reads every child's usage and cards, writes Report rows, calls Nova Lite for the note.

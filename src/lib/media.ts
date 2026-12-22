@@ -1,3 +1,4 @@
+import './amplify';
 import { fetchAuthSession } from 'aws-amplify/auth';
 import { downloadData, remove, uploadData } from 'aws-amplify/storage';
 import { db } from './db';
