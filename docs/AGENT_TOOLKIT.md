@@ -307,7 +307,11 @@ Every step of Bol was built with the AWS Agent Toolkit **`aws-amplify`** skill (
 - **Amplify Hosting has no single-page-app fallback by default.** The live app worked only because a rewrite rule had been added by hand in Step 2. Nothing in the repo records it, so it is now a required step in the README.
 - **Bedrock serverless models are enabled by default since October 2025.** `aws bedrock get-foundation-model-availability` is a quick, shell-neutral check, so the README uses it instead of a console walkthrough.
 - **Lighthouse's own document timing on this network is about 5.8 s** (curl measures 0.3 s warm, 1.3 s cold), which inflates Speed Index on every run here. First and largest paint, blocking time and layout shift are the numbers to trust.
+- **`ampx sandbox --once` can exit 0 after a failed deploy.** On Node 26 for Windows, CDK asset bundling failed with `EINVAL` on a temp file and nothing was deployed, but the exit code was 0. Read the log for "Deployment completed"; redeploying with Node 22 worked.
 
 **Verified**
 
 - A fresh clone with the CI stand-in passes lint, typecheck and all unit tests; the live demo screenshots in `docs/proof/` come from the deployed site.
+- CI is green on GitHub Actions, and the Amplify Hosting build of the Step 8 commit succeeded.
+- After redeploying the sandbox, the post-confirmation Lambda reads `GROUP_NAME` from `process.env`, and `scripts/verify-isolation.ts` passes 11/11 with no trigger errors.
+- Lighthouse on the live URL, three runs each: `/` 93–95, `/demo` 87–93, accessibility, best practices and SEO 100, layout shift 0.

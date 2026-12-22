@@ -127,7 +127,7 @@ npx ampx sandbox --profile <you>            # watches amplify/ and redeploys on 
 npx ampx sandbox --once --profile <you>     # deploys once and exits
 ```
 
-The first deploy takes about 5 to 10 minutes. It creates a private copy of the whole backend (stack `amplify-bol-<your-user>-sandbox-…`) and writes `amplify_outputs.json`, which the app reads. That file is generated, so never commit it.
+The first deploy takes about 5 to 10 minutes. It creates a private copy of the whole backend (stack `amplify-bol-<your-user>-sandbox-…`) and writes `amplify_outputs.json`, which the app reads. That file is generated, so never commit it. A failed `--once` deploy can still exit with code 0, so read the output: it should end with the deployment completing, not an error.
 
 ### 5. Run the app
 
@@ -227,8 +227,10 @@ If anything named `amplify-<APP_ID>-main-branch-…` is still listed in CloudFor
 
   | Page    | Performance | Accessibility | Best practices | SEO |
   | ------- | ----------- | ------------- | -------------- | --- |
-  | `/`     | 91          | 100           | 100            | 100 |
-  | `/demo` | 86          | 100           | 100            | 100 |
+  | `/`     | 93–95       | 100           | 100            | 100 |
+  | `/demo` | 87–93       | 100           | 100            | 100 |
+
+  Layout shift is 0 on both pages. Performance moves a few points between runs with network timing; the ranges are from three runs each.
 
 - Tap targets are at least 48 px, and every card has a screen-reader label in both languages. axe (WCAG 2.1 AA) finds no issues on the signed-in pages.
 
