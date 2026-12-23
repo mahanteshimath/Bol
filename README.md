@@ -6,6 +6,8 @@
 
 Bol is a communication tool for families. It is not therapy and does not diagnose anything.
 
+Read the story behind it on AWS Builder Center: [Bol: a talking board built from a child's own world](https://builder.aws.com/project/3NpCaU0BkBWOrAAc4w9Hexb6gpg/bol-a-talking-board-built-from-a-childs-own-world).
+
 [![Watch the Bol demo on YouTube](https://img.youtube.com/vi/MyR8aWg50Jg/hqdefault.jpg)](https://youtu.be/MyR8aWg50Jg)
 
 <p>
@@ -19,6 +21,7 @@ Bol is a communication tool for families. It is not therapy and does not diagnos
 | Live app (Amplify Gen 3 preview) | https://preview-hyw5--bol.amplify.app                                  |
 | Live demo (no account) | https://preview-hyw5--bol.amplify.app/demo                                          |
 | Demo video         | https://youtu.be/MyR8aWg50Jg (under 3 minutes, with voiceover)                          |
+| Article            | [AWS Builder Center](https://builder.aws.com/project/3NpCaU0BkBWOrAAc4w9Hexb6gpg/bol-a-talking-board-built-from-a-childs-own-world) |
 | How it was built   | [docs/AGENT_TOOLKIT.md](docs/AGENT_TOOLKIT.md), step by step with the AWS Agent Toolkit |
 | Architecture, cost | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/COST.md](docs/COST.md)              |
 
