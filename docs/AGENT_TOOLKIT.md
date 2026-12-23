@@ -417,7 +417,7 @@ The hackathon asks for the new AWS Amplify (`aws amplifygen3`, launched 30 Nov 2
 
 - **AI self-check** (`4555f6a`). `/api/make-cards` now marks a card `doubtful` unless Rekognition saw its object at 80 % or more, Nova was at least 60 % sure, and the label agrees with Rekognition's. The untrusted cards then get one short Nova yes/no on their crops (`CHECK` in `prompt.ts`, mirrored in `docs/ai-prompts/card-naming.md`). That call counts as a `scan` in `ai_quota` and is refunded if it fails. With no quota left, or if the call fails, untrusted cards stay flagged. The review list shows an amber "Check this word" badge. `/demo` and the grid code were not touched. There are 5 new unit tests (76 in total), and `verify-makecards.ts` now checks that every card carries a boolean `doubtful`.
 - **Accuracy script** (`aea504e`). `scripts/measure-cards.ts` runs 20 photos listed in `scripts/measure-photos/sources.json`. Each photo must be licensed CC0 or `own` and have a recorded source. The script writes `docs/MEASUREMENTS.md`: cards suggested, seconds taken, cards flagged, and blank "native speaker correct? (y/n)" columns.
-- **Compute role** (`72c8628`). Read-only checks showed that `bol-gen3-preview-amplify` has no managed policies, only the inline policy `bol`. That policy already covers `media/*` in the media bucket, `rekognition:DetectLabels`, `bedrock:InvokeModel` on Nova Lite, `polly:SynthesizeSpeech`, the backend Connect, and logs. The "wildcard" in Step 10 is the session policy that `full` mode records, and this role caps it. `infra/compute-role-policy.json` is that policy plus an `aws:RequestedRegion = us-east-1` condition on Rekognition and Polly. It is **not applied**: it needs your yes.
+- **Compute role** (`72c8628`). `bol-gen3-preview-amplify` has no managed policies, only the inline policy `bol`. It matches `infra/compute-role-policy.json`: `media/*` in the media bucket, `rekognition:DetectLabels` and `polly:SynthesizeSpeech` pinned to `aws:RequestedRegion = us-east-1`, `bedrock:InvokeModel` on Nova Lite, the backend `Connect`, and logs. The "wildcard" in Step 10 is the session policy that `full` mode records, and this role caps it.
 - **Docs** (`828dfd0`). README, ARCHITECTURE, BACKEND, COST, ALEXA, PRODUCTION and `brag-output/youtube-description.txt` no longer call the bridge "pending". They describe the self-check and its cost and the role as it really is. Alexa is described as needing the console skill rather than claimed as done.
 - **Lighthouse 12 re-run** (mobile, three runs each, current preview build). `/`: performance 89, 89, 89. `/demo`: 86, 88, 87. Accessibility, best practices and SEO are 100 on both, CLS is 0, and LCP is 1.85–2.5 s. The README already had no "earlier build" caveat.
 - **Bridge forwarding confirmed.** In `infra/bridge.yaml`, an event with `directive` goes to `/api/alexa/directive` and anything else goes to `/api/cron/weekly`, both with `x-bol-bridge`. The schedule `bol-bridge-preview-Weekly-…` is `cron(0 20 ? * SUN *)` in `Asia/Kolkata` and ENABLED.
@@ -435,11 +435,13 @@ The hackathon asks for the new AWS Amplify (`aws amplifygen3`, launched 30 Nov 2
 - The 20-photo measurement ran (`docs/MEASUREMENTS.md`): 20 cards suggested, 1 flagged, 2.7 s a photo. The native-speaker columns are still blank on purpose.
 - `face051` also flags a non-English word that is in the wrong script and names English cards from the label. It is deployed as `tfyd84009b`.
 
-**Still waiting for your go-ahead (not run)**
+- The duplicate `bol-gen3-bridge-preview` CloudFormation stack (and its `bol-gen3-bridge-preview-Weekly-4JNH5ADHNGBL` schedule) plus the two old Gen 2 `amplify-*weeklyreport*` schedules were deleted. Only `bol-bridge-preview-Weekly-MWEOA431RK3A` (`cron(0 20 ? * SUN *)`, `Asia/Kolkata`, `ENABLED`) remains.
+- Re-verified the region-pinned `bol` inline policy against preview: `verify-speak` passed 8/8 (Polly + S3 + Postgres) and `verify-makecards` confirmed Rekognition, Nova Lite, S3 and self-check all work under the policy.
 
-- Applying the IAM diff.
-- Deleting three extra ENABLED Sunday schedules: `bol-gen3-bridge-preview-Weekly-4JNH5ADHNGBL` and two Gen 2 `amplify-*weeklyreport*`.
+**Still open (manual / human steps)**
+
 - The Alexa console steps in [ALEXA.md](ALEXA.md#steps-still-to-do-by-hand).
+- A native speaker filling in the "correct? (y/n)" columns in [MEASUREMENTS.md](MEASUREMENTS.md).
 
 **Verified**
 
