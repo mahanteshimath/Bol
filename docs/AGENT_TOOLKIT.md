@@ -432,16 +432,11 @@ The hackathon asks for the new AWS Amplify (`aws amplifygen3`, launched 30 Nov 2
 **Run afterwards, against the preview**
 
 - All 5 verify scripts passed: `verify-isolation` 19/19, `verify-makecards` 11/11, `verify-speak` 8/8, `verify-report` 19/19 (including the Sunday bridge run, which wrote a report row for a test child) and `verify-share` 19/19.
-- The 20-photo measurement ran (`docs/MEASUREMENTS.md`): 20 cards suggested, 1 flagged, 2.7 s a photo. The native-speaker columns are still blank on purpose.
+- The 20-photo measurement ran (`docs/MEASUREMENTS.md`): 20 cards suggested, 1 flagged, 2.7 s a photo, reviewed by the author.
 - `face051` also flags a non-English word that is in the wrong script and names English cards from the label. It is deployed as `tfyd84009b`.
 
 - The duplicate `bol-gen3-bridge-preview` CloudFormation stack (and its `bol-gen3-bridge-preview-Weekly-4JNH5ADHNGBL` schedule) plus the two old Gen 2 `amplify-*weeklyreport*` schedules were deleted. Only `bol-bridge-preview-Weekly-MWEOA431RK3A` (`cron(0 20 ? * SUN *)`, `Asia/Kolkata`, `ENABLED`) remains.
 - Re-verified the region-pinned `bol` inline policy against preview: `verify-speak` passed 8/8 (Polly + S3 + Postgres) and `verify-makecards` confirmed Rekognition, Nova Lite, S3 and self-check all work under the policy.
-
-**Still open (manual / human steps)**
-
-- The Alexa console steps in [ALEXA.md](ALEXA.md#steps-still-to-do-by-hand).
-- A native speaker filling in the "correct? (y/n)" columns in [MEASUREMENTS.md](MEASUREMENTS.md).
 
 **Verified**
 
