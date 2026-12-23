@@ -429,20 +429,21 @@ The hackathon asks for the new AWS Amplify (`aws amplifygen3`, launched 30 Nov 2
 - **The authorization URL is `/api/oauth/authorize`, not `/alexa/link`.** The API endpoint validates the client and redirect, then hands off to the `/alexa/link` page. Pointing Alexa straight at the page would skip that check.
 - **Stayed in `full` mode.** `scoped` would deny S3 and the AI services, because preview has no Gen 3 integrations; the narrow role is the least-privilege control.
 
+**Run afterwards, against the preview**
+
+- All 5 verify scripts passed: `verify-isolation` 19/19, `verify-makecards` 11/11, `verify-speak` 8/8, `verify-report` 19/19 (including the Sunday bridge run, which wrote a report row for a test child) and `verify-share` 19/19.
+- The 20-photo measurement ran (`docs/MEASUREMENTS.md`): 20 cards suggested, 1 flagged, 2.7 s a photo. The native-speaker columns are still blank on purpose.
+- `face051` also flags a non-English word that is in the wrong script and names English cards from the label. It is deployed as `tfyd84009b`.
+
 **Still waiting for your go-ahead (not run)**
 
-The following were not run. Each needs your go-ahead (chargeable, IAM or delete), and you were not available to approve them.
-
-- The hand-triggered Sunday run plus the report-row check through `verify-report.ts`.
-- All 5 verify scripts.
-- The 20-photo measurement: about $0.05, and it needs photos.
 - Applying the IAM diff.
 - Deleting three extra ENABLED Sunday schedules: `bol-gen3-bridge-preview-Weekly-4JNH5ADHNGBL` and two Gen 2 `amplify-*weeklyreport*`.
 - The Alexa console steps in [ALEXA.md](ALEXA.md#steps-still-to-do-by-hand).
 
 **Verified**
 
-- `npm run lint`, `npm run typecheck`, `npm test` (76 tests) and `npm run build` pass.
-- Preview deployment `be0nsk4hi9` succeeded (0 migrations applied, 10 skipped), and `/`, `/demo`, `/app/board` and `/privacy` returned 200.
+- `npm run lint`, `npm run typecheck`, `npm test` (77 tests) and `npm run build` pass.
+- Preview deployments `be0nsk4hi9` and then `tfyd84009b` (active) succeeded, and `/`, `/demo`, `/app/board` and `/privacy` returned 200 on 23 Dec 2026.
 - The IAM state was read with `aws iam list-attached-role-policies` and `list-role-policies`.
 - The backend was not pinged to keep it warm.

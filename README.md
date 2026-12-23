@@ -153,7 +153,7 @@ The `scripts/verify-*.ts` checks create and delete temporary preview users and d
 
 ## Quality
 
-- `npm run lint`, `npm run typecheck`, `npm test` (76 unit tests) and `npm run build` run in [CI](.github/workflows/ci.yml) on every push. The demo browser test passes on a 412 × 915 viewport against the Gen 3 preview and fails on any request that leaves the site.
+- `npm run lint`, `npm run typecheck`, `npm test` (77 unit tests) and `npm run build` run in [CI](.github/workflows/ci.yml) on every push. The demo browser test passes on a 412 × 915 viewport against the Gen 3 preview and fails on any request that leaves the site.
 - `BoardGrid.test.tsx` and `grid.test.ts` fail if a card ever moves: on tap, on glow, on resize or when a card is added.
 - Lighthouse 12 (mobile), three runs per page on the current Gen 3 preview build, 23 Dec 2026:
 
@@ -165,6 +165,8 @@ The `scripts/verify-*.ts` checks create and delete temporary preview users and d
   Layout shift is 0 on both pages; LCP is 1.85–1.86 s on `/` and 2.0–2.5 s on `/demo`. Performance moves a few points between runs with network timing; the ranges are from three runs each.
 
 - Live checks against the Gen 3 preview, 23 Dec 2026: `verify-isolation` 19/19, `verify-makecards` 11/11, `verify-speak` 8/8, `verify-report` 19/19 (including the Sunday bridge run) and `verify-share` 19/19. Each script creates and deletes its own test users.
+
+- Accuracy run on 20 CC0 photos of Indian homes against the preview (`scripts/measure-cards.ts`, sources in `scripts/measure-photos/sources.json`): 20 cards suggested, 1 flagged "check this word", 2.7 s a photo on average. Results and blank native-speaker columns are in [docs/MEASUREMENTS.md](docs/MEASUREMENTS.md); no native speaker has reviewed them yet, so no accuracy figure is claimed.
 
 - Tap targets are at least 48 px, and every card has a screen-reader label in both languages. axe (WCAG 2.1 AA) finds no issues on the signed-in pages.
 
