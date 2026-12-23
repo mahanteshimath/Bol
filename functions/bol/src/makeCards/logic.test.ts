@@ -2,8 +2,20 @@ import { readFileSync } from 'node:fs';
 import jpeg from 'jpeg-js';
 import { describe, expect, it } from 'vitest';
 import { cropJpeg, decodeJpeg } from './crop';
-import { iou, MAX_CARDS, parseReply, pickCandidates, toSuggestions, type Box } from './logic';
-import { render, SYSTEM, USER } from './prompt';
+import {
+  agrees,
+  iou,
+  MAX_CARDS,
+  parseReply,
+  parseVerdicts,
+  pickCandidates,
+  selfCheck,
+  toSuggestions,
+  type Box,
+  type Candidate,
+  type Suggestion,
+} from './logic';
+import { CHECK, render, SYSTEM, USER } from './prompt';
 
 const fixture = (name: string) =>
   readFileSync(new URL(`./__fixtures__/${name}`, import.meta.url), 'utf8');
@@ -93,6 +105,7 @@ describe('prompt', () => {
       doc.split(`## ${heading}`)[1].match(/```text\n([\s\S]*?)\n```/)![1];
     expect(block('System')).toBe(SYSTEM);
     expect(block('User')).toBe(USER);
+    expect(block('Check')).toBe(CHECK);
   });
 
   it('fills the language and hints', () => {
@@ -100,6 +113,74 @@ describe('prompt', () => {
     expect(text).toContain('Language: kn (Kannada).');
     expect(text).toContain('hints (may be wrong): [["Cup"]].');
     expect(text).not.toContain('{{');
+  });
+});
+
+describe('self-check', () => {
+  const box = (n: number): Box => ({ left: n / 10, top: 0, width: 0.1, height: 0.1 });
+  const cand = (n: number, hints: string[], seen: number): Candidate => ({
+    box: box(n),
+    hints,
+    score: 1,
+    seen,
+  });
+  const card = (c: Candidate, label: string, confidence = 0.9): Suggestion => ({
+    box: c.box,
+    label,
+    labelLocal: '',
+    category: 'things',
+    confidence,
+  });
+
+  it('matches plurals and multi-word labels, not unrelated words', () => {
+    expect(agrees('cups', ['Cup'])).toBe(true);
+    expect(agrees('cup', ['Coffee Cup'])).toBe(true);
+    expect(agrees('tumbler', ['Cup', 'Glass'])).toBe(false);
+  });
+
+  it('reads yes/no lines, treating missing or unclear ones as no', () => {
+    expect(parseVerdicts('1 yes\n2. No\n3: YES', 4)).toEqual([true, false, true, false]);
+    expect(parseVerdicts('I think so', 1)).toEqual([false]);
+  });
+
+  it('asks Nova only about untrusted cards and flags the ones it says no to', async () => {
+    const c = [
+      cand(0, ['Cup'], 0.95), // trusted: Rekognition agrees, confident
+      cand(1, ['Cup', 'Glass'], 0.95), // "tumbler" disagrees → asked, yes
+      cand(2, ['Bowl'], 0.6), // low Rekognition confidence → asked, no
+    ];
+    const cards = [card(c[0], 'cup'), card(c[1], 'tumbler'), card(c[2], 'bowl')];
+    const asked: [number[], string[]][] = [];
+    const out = await selfCheck(cards, c, async (idx, labels) => {
+      asked.push([idx, labels]);
+      return [true, false];
+    });
+    expect(asked).toEqual([
+      [
+        [1, 2],
+        ['tumbler', 'bowl'],
+      ],
+    ]);
+    expect(out.map((x) => x.doubtful)).toEqual([false, false, true]);
+    expect(cards[0].doubtful).toBeUndefined(); // the input is not mutated
+  });
+
+  it('makes no extra call when every card is trusted', async () => {
+    const c = [cand(0, ['Spoon'], 0.9)];
+    let calls = 0;
+    const out = await selfCheck([card(c[0], 'spoon')], c, async () => (calls++, []));
+    expect(calls).toBe(0);
+    expect(out[0].doubtful).toBe(false);
+  });
+
+  it('flags every unchecked card when the check cannot run (quota spent or call failed)', async () => {
+    const c = [cand(0, [], 0), cand(1, ['Ball'], 0.99)];
+    const out = await selfCheck(
+      [card(c[0], 'roti'), card(c[1], 'ball', 0.3)],
+      c,
+      async () => undefined,
+    );
+    expect(out.map((x) => x.doubtful)).toEqual([true, true]);
   });
 });
 

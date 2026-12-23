@@ -28,6 +28,7 @@ type Made = {
     labelLocal: string;
     category: string;
     confidence: number;
+    doubtful?: boolean;
     box: Record<'left' | 'top' | 'width' | 'height', number>;
   }[];
 };
@@ -80,6 +81,10 @@ try {
     ),
   );
   check(`scene: under 15 s (${scene.ms} ms)`, scene.ms < 15000);
+  check(
+    `scene: self-check ran (${scene.cards.filter((c) => c.doubtful).length} flagged)`,
+    scene.cards.every((c) => typeof c.doubtful === 'boolean'),
+  );
 
   const single = await run(a, { imageKey: keyA, mode: 'single', childId: childA });
   console.log(

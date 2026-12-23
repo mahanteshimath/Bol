@@ -6,13 +6,15 @@ import { MAX_PER_DAY, NOVA_MODEL_ID } from './config';
 import { cropJpeg, decodeJpeg } from './crop';
 import {
   parseReply,
+  parseVerdicts,
   pickCandidates,
+  selfCheck,
   toSuggestions,
   WHOLE_IMAGE,
   type Candidate,
   type Suggestion,
 } from './logic';
-import { LANGUAGE_NAMES, render, SYSTEM, USER } from './prompt';
+import { CHECK, LANGUAGE_NAMES, render, SYSTEM, USER } from './prompt';
 
 type Args = { imageKey: string; mode: 'single' | 'scene'; childId: string };
 type Result = { error?: string; cards: Suggestion[] };
@@ -65,6 +67,37 @@ async function nameCrops(candidates: Candidate[], crops: Uint8Array[], language:
   }
 }
 
+/** The self-check's Nova yes/no over the doubtful crops; one more scan on ai_quota, given back if it fails. */
+async function checkCrops(uid: string, crops: Uint8Array[], labels: string[]) {
+  if (!(await adjustQuota(uid, 'scan', 1, MAX_PER_DAY))) return undefined;
+  try {
+    const pairs = labels.map((l, i) => `image_${i + 1}: ${JSON.stringify(l)}`).join(', ');
+    const res = await bedrock.send(
+      new ConverseCommand({
+        modelId: NOVA_MODEL_ID,
+        messages: [
+          {
+            role: 'user',
+            content: [
+              ...crops.flatMap((bytes, i) => [
+                { text: `image_${i + 1}:` },
+                { image: { format: 'jpeg' as const, source: { bytes } } },
+              ]),
+              { text: render(CHECK, { pairs }) },
+            ],
+          },
+        ],
+        inferenceConfig: { maxTokens: 100, temperature: 0 },
+      }),
+    );
+    return parseVerdicts(res.output?.message?.content?.[0]?.text ?? '', labels.length);
+  } catch (e) {
+    console.warn('self-check failed', e);
+    await adjustQuota(uid, 'scan', -1, MAX_PER_DAY).catch(() => undefined);
+    return undefined;
+  }
+}
+
 /** POST /api/make-cards: the caller's own photo (under their media/ prefix) and their own child. */
 export async function makeCards(uid: string, args: Partial<Args>): Promise<Result> {
   const started = Date.now();
@@ -94,7 +127,7 @@ export async function makeCards(uid: string, args: Partial<Args>): Promise<Resul
 
   if (!(await adjustQuota(uid, 'scan', 1, MAX_PER_DAY))) return fail('QUOTA_EXCEEDED');
   try {
-    const timing = { rekognition: 0, nova: 0 };
+    const timing = { rekognition: 0, nova: 0, check: 0 };
     let candidates: Candidate[] = [];
     if (mode === 'scene') {
       const t = Date.now();
@@ -113,7 +146,16 @@ export async function makeCards(uid: string, args: Partial<Args>): Promise<Resul
     const { named, tokens } = await nameCrops(candidates, crops, language);
     timing.nova = Date.now() - t;
 
-    const cards = toSuggestions(candidates, named);
+    const suggested = toSuggestions(candidates, named);
+    const c = Date.now();
+    const cards = await selfCheck(suggested, candidates, (idx, labels) =>
+      checkCrops(
+        uid,
+        idx.map((i) => crops[i]),
+        labels,
+      ),
+    );
+    timing.check = Date.now() - c;
     // Only counts and timings are logged, never image data.
     console.log(
       JSON.stringify({
@@ -121,6 +163,7 @@ export async function makeCards(uid: string, args: Partial<Args>): Promise<Resul
         mode,
         candidates: candidates.length,
         cards: cards.length,
+        doubtful: cards.filter((x) => x.doubtful).length,
         ms: { total: Date.now() - started, ...timing },
         tokens,
       }),

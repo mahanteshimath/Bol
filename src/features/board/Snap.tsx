@@ -353,6 +353,11 @@ export default function Snap() {
                     className="h-20 w-20 shrink-0 rounded-lg object-cover"
                   />
                   <div className="grid min-w-0 flex-1 gap-2 sm:grid-cols-3">
+                    {item.doubtful && (
+                      <p className="rounded-lg bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-900 sm:col-span-3">
+                        Check this word: Bol isn&apos;t sure it matches the picture.
+                      </p>
+                    )}
                     <label className="block text-sm font-medium">
                       {LANGUAGES[child.primaryLanguage as Language]}
                       <input

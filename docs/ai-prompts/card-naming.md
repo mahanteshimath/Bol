@@ -27,3 +27,12 @@ Rules:
 Language: {{language}} ({{languageName}}). Crops in order: [image_1, image_2, ...]. Rekognition hints (may be wrong): {{hints_json}}.
 Return: {"cards":[{"index":1,"label":"...","labelLocal":"...","category":"things","confidence":0.0,"skip":false}]}
 ```
+
+## Check
+
+The self-check (`selfCheck` in `logic.ts`). A card is trusted without it when Rekognition saw the box at 80% or more, Nova's own confidence is 0.6 or more, and Nova's word matches one of Rekognition's labels for the box. Every other card's crop is sent again as `image_N:` with this text, in one call (`temperature` 0, `maxTokens` 100). `{{pairs}}` is `image_1: "tumbler", image_2: "roti"`. A "no", or a missing line, marks the card "check this word" for the parent. The call counts as one more scan against `ai_quota`; if the quota is spent or the call fails, the unchecked cards are marked instead.
+
+```text
+Each image above was labelled for a child's picture card. Does each image clearly show the labelled thing? {{pairs}}.
+Answer one line per image, like "1 yes" or "2 no", and nothing else.
+```

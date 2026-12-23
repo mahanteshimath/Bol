@@ -236,6 +236,8 @@ export type Suggestion = {
   labelLocal: string;
   category: Category;
   confidence: number;
+  /** The server's self-check doubts this word; the parent is asked to check it. */
+  doubtful?: boolean;
 };
 
 const SNAP_TIMEOUT_MS = 45_000;

@@ -2,7 +2,8 @@ import { z } from 'zod';
 
 /** Bounding box in 0–1 image coordinates (Rekognition's shape, lowercase keys). */
 export type Box = { left: number; top: number; width: number; height: number };
-export type Candidate = { box: Box; hints: string[]; score: number };
+/** `seen`: Rekognition's best confidence (0–1) for this box; 0 when there was no detection. */
+export type Candidate = { box: Box; hints: string[]; score: number; seen?: number };
 
 type RekLabel = {
   Name?: string;
@@ -59,14 +60,16 @@ export function pickCandidates(labels: readonly RekLabel[]): Candidate[] {
       const area = box.width * box.height;
       if (area < MIN_AREA || area > MAX_AREA) continue;
       const confidence = (inst.Confidence ?? label.Confidence ?? 0) / 100;
-      all.push({ box, hints: [name], score: confidence * area });
+      all.push({ box, hints: [name], score: confidence * area, seen: confidence });
     }
   }
   const kept: Candidate[] = [];
   for (const c of all.sort((a, b) => b.score - a.score)) {
     const twin = kept.find((k) => iou(k.box, c.box) > MERGE_IOU);
-    if (twin) twin.hints.push(...c.hints.filter((h) => !twin.hints.includes(h)));
-    else kept.push(c);
+    if (twin) {
+      twin.hints.push(...c.hints.filter((h) => !twin.hints.includes(h)));
+      twin.seen = Math.max(twin.seen ?? 0, c.seen ?? 0);
+    } else kept.push(c);
   }
   return kept.slice(0, MAX_CARDS);
 }
@@ -105,6 +108,8 @@ export type Suggestion = {
   labelLocal: string;
   category: (typeof CATEGORIES)[number];
   confidence: number;
+  /** The self-check doubts this word: the parent sees "check this word". */
+  doubtful?: boolean;
 };
 
 /** Joins named cards back to their boxes; drops skipped people and repeated words. */
@@ -126,4 +131,50 @@ export function toSuggestions(
     if ((best.get(n.label)?.confidence ?? -1) < s.confidence) best.set(n.label, s);
   }
   return [...best.values()];
+}
+
+const SEEN_OK = 0.8;
+const NAMED_OK = 0.6;
+const stem = (w: string) => w.toLowerCase().trim().replace(/e?s$/, '');
+
+/** Nova's word matches one of Rekognition's labels for the box ("cups" ~ "Cup", "cup" ~ "Coffee Cup"). */
+export function agrees(label: string, hints: readonly string[]) {
+  const words = new Set(label.split(/\s+/).map(stem));
+  return hints.some((h) => h.split(/\s+/).some((w) => words.has(stem(w))));
+}
+
+/** First check, free: Rekognition saw the same thing with high confidence and Nova was sure of its word. */
+export const trusted = (s: Suggestion, c: Candidate | undefined) =>
+  !!c && (c.seen ?? 0) >= SEEN_OK && s.confidence >= NAMED_OK && agrees(s.label, c.hints);
+
+/** "1 yes\n2 no" → [true, false]; a missing or unclear line counts as no. */
+export function parseVerdicts(text: string, count: number): boolean[] {
+  const yes = new Set<number>();
+  for (const m of text.matchAll(/(\d+)\W{0,3}(yes|no)\b/gi))
+    if (m[2].toLowerCase() === 'yes') yes.add(Number(m[1]));
+  return Array.from({ length: count }, (_, i) => yes.has(i + 1));
+}
+
+/**
+ * Second check: cards the free check can't trust go to `verify` (one short Nova yes/no call over
+ * their crops). `verify` returns undefined when it couldn't run (quota spent, call failed): those
+ * cards are flagged too, so the parent is asked rather than a wrong word slipping through.
+ */
+export async function selfCheck(
+  cards: readonly Suggestion[],
+  candidates: readonly Candidate[],
+  verify: (indexes: number[], labels: string[]) => Promise<boolean[] | undefined>,
+): Promise<Suggestion[]> {
+  const indexOf = (s: Suggestion) => candidates.findIndex((c) => c.box === s.box);
+  const unsure = cards.filter((s) => !trusted(s, candidates[indexOf(s)]));
+  const verdicts = unsure.length
+    ? await verify(
+        unsure.map(indexOf),
+        unsure.map((s) => s.label),
+      )
+    : [];
+  return cards.map((s) => {
+    const i = unsure.indexOf(s);
+    return { ...s, doubtful: i >= 0 && verdicts?.[i] !== true };
+  });
 }
