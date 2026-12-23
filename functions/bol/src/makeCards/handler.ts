@@ -5,7 +5,9 @@ import { adjustQuota, db, must, UUID } from '../shared/backend';
 import { MAX_PER_DAY, NOVA_MODEL_ID } from './config';
 import { cropJpeg, decodeJpeg } from './crop';
 import {
+  backTranslateCheck,
   checkScript,
+  parseGlosses,
   parseReply,
   parseVerdicts,
   pickCandidates,
@@ -15,7 +17,7 @@ import {
   type Candidate,
   type Suggestion,
 } from './logic';
-import { CHECK, LANGUAGE_NAMES, render, SYSTEM, USER } from './prompt';
+import { CHECK, GLOSS, LANGUAGE_NAMES, render, SYSTEM, USER } from './prompt';
 
 type Args = { imageKey: string; mode: 'single' | 'scene'; childId: string };
 type Result = { error?: string; cards: Suggestion[] };
@@ -99,6 +101,39 @@ async function checkCrops(uid: string, crops: Uint8Array[], labels: string[]) {
   }
 }
 
+/** The back-translation check's Nova call: home words → English glosses; one more scan on ai_quota, given back if it fails. */
+async function glossWords(
+  uid: string,
+  words: string[],
+  language: string,
+  tokens: { gloss?: { inputTokens?: number; outputTokens?: number } },
+) {
+  if (!(await adjustQuota(uid, 'scan', 1, MAX_PER_DAY))) return undefined;
+  try {
+    const languageName = LANGUAGE_NAMES[language] ?? language;
+    const res = await bedrock.send(
+      new ConverseCommand({
+        modelId: NOVA_MODEL_ID,
+        messages: [
+          {
+            role: 'user',
+            content: [{ text: render(GLOSS, { languageName, words_json: JSON.stringify(words) }) }],
+          },
+        ],
+        inferenceConfig: { maxTokens: 200, temperature: 0 },
+      }),
+    );
+    tokens.gloss = res.usage;
+    const glosses = parseGlosses(res.output?.message?.content?.[0]?.text ?? '', words.length);
+    if (!glosses) throw new Error('Gloss reply could not be parsed');
+    return glosses;
+  } catch (e) {
+    console.warn('back-translation check failed', e);
+    await adjustQuota(uid, 'scan', -1, MAX_PER_DAY).catch(() => undefined);
+    return undefined;
+  }
+}
+
 /** POST /api/make-cards: the caller's own photo (under their media/ prefix) and their own child. */
 export async function makeCards(uid: string, args: Partial<Args>): Promise<Result> {
   const started = Date.now();
@@ -148,6 +183,7 @@ export async function makeCards(uid: string, args: Partial<Args>): Promise<Resul
     timing.nova = Date.now() - t;
 
     const suggested = toSuggestions(candidates, named);
+    const extra: { gloss?: { inputTokens?: number; outputTokens?: number } } = {};
     const c = Date.now();
     const checked = await selfCheck(suggested, candidates, (idx, labels) =>
       checkCrops(
@@ -156,7 +192,12 @@ export async function makeCards(uid: string, args: Partial<Args>): Promise<Resul
         labels,
       ),
     );
-    const cards = checkScript(checked, language);
+    const cards = checkScript(
+      await backTranslateCheck(checked, language, (words) =>
+        glossWords(uid, words, language, extra),
+      ),
+      language,
+    );
     timing.check = Date.now() - c;
     // Only counts and timings are logged, never image data.
     console.log(
@@ -168,6 +209,7 @@ export async function makeCards(uid: string, args: Partial<Args>): Promise<Resul
         doubtful: cards.filter((x) => x.doubtful).length,
         ms: { total: Date.now() - started, ...timing },
         tokens,
+        glossTokens: extra.gloss,
       }),
     );
     return { cards };

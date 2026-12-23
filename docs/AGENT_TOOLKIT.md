@@ -502,3 +502,23 @@ The brief called this "Step 11", but Steps 11 and 12 already exist, so it is log
 - Verified `ask smapi get-account-linking-info` shows Gen 3 OAuth URLs and `clientId: alexa-bol`, `ask smapi get-skill-status` shows `SUCCEEDED`, live OAuth redirect checks pass (`302` for `layla.amazon.com`, `400` for `evil.example`), and invoking `bol-bridge-preview-Bridge-4bhsg9IlzX6v` returned a valid Alexa v3 `INVALID_AUTHORIZATION_CREDENTIAL` response from `/api/alexa/directive`.
 - The images were inspected visually.
 - `scripts/bench-cards.ts` completed 12/12 scenes with 0 errors and cleaned up its throwaway user and S3 media; `scripts/bench-score.ts` updated `docs/BENCHMARK.md`.
+
+## Step 14: Back-translation check, honest re-measure, real before/after image
+
+**Skill references used:** `SKILL.md` (critical rule 1: `aws amplifygen3 app list` before cloud work; rule 2: build locally first; rule 3: preview deploys allowed, IAM/production/deletes wait for a yes; security: the publishable key stays out of files and logs) and `references/deployment-deploy.md` (`aws amplifygen3 deploy -e preview`). No IAM change, production deploy or delete was made.
+
+### 14.A Back-translation check
+
+**What and why.** `checkScript()` only looks at the script and `selfCheck()` asks Nova whether the crop shows the _English_ label, so neither reads the home-language word back. In `bench/CARD_REVIEW_PRECHECK.csv` 8 Kannada cards had the right English label but the wrong meaning (ಕಪ್ಪು "black" on a cup, ಮಚ್ಚೆ "mole" on a knife, ...) and 0 of 8 were flagged.
+
+- `functions/bol/src/makeCards/logic.ts`: new pure `backTranslateCheck(cards, language, translate)`. English boards are skipped; an empty `labelLocal` is flagged without asking; otherwise every non-empty home word goes to `translate` in one call, and a card whose gloss isn't its English label gets the same `doubtful` ("Check this word") flag. Matching is `sameThing()`, a wrapper over the existing `agrees()` that first lowercases, drops filler words and maps a small synonym list (tumbler/glass/cup, chappal/sandal/slipper, sofa/couch, pitcher/jug, roti/chapati, pan/tawa) to one word. `agrees()` itself is unchanged, so the self-check's trust rule is unchanged. If `translate` returns undefined, cards are left as they were. `parseGlosses()` accepts the reply only when it has one string per word.
+- `functions/bol/src/makeCards/handler.ts`: `glossWords()` makes one text-only Nova Lite Converse call per scene (`GLOSS` prompt, JSON in/out, `temperature` 0, `maxTokens` 200). It takes one more scan from `ai_quota` first and gives it back if the call fails, exactly like `checkCrops()`, so it can't push a parent past the daily cap. Order is now selfCheck → backTranslateCheck → checkScript. The log line gains `glossTokens`.
+- `functions/bol/src/makeCards/prompt.ts` and `docs/ai-prompts/card-naming.md`: new `GLOSS` prompt, kept identical by the existing drift test.
+- `functions/bol/src/makeCards/logic.test.ts`: 5 new tests. The 8 Kannada failures are flagged (mock glosses: black, mole, to cut, blackboard, red fruit, unknown, hot chocolate, empty), in one call; ಲೋಟ→glass for cup, ಬಾಳೆಹಣ್ಣು→banana, ಕಾಫಿ ಕಪ್→coffee cup and चम्मच→spoon pass; earlier flags are kept; `translate` undefined leaves cards unchanged; English boards make no call; "black" does not match "cup".
+
+**Verified**
+
+- `npm test` 86 passed (81 before), `npm run lint`, `npm run typecheck`, `npm run build` pass.
+- `aws amplifygen3 deploy -e preview` → deployment `advdy6addj` succeeded (0 migrations applied, 10 skipped; backend `/health` 200; site 200).
+- `npx tsx scripts/verify-makecards.ts bench\photos\cc0\kitchen-table.jpg` against preview: **12/12 checks passed** (the script has 12 checks now, not 11). The kitchen scene came back bread/ರೋಟಿ, cup/ಕಪ್ಪು, spoon/ಚಮಚ, with 1 card flagged. The 30/31-call quota checks still pass.
+- Environment for the scripts: `AMPLIFY_BACKEND_URL`/`AMPLIFY_BACKEND_PUBLISHABLE_KEY` read from `aws amplifygen3 backend info -e preview` into the shell only, `BOL_API_URL=https://preview-hyw5--bol.amplify.app/api`, `AWS_REGION=us-east-1` (the refreshed `aws login` profile had no region, so admin signing failed until it was set).

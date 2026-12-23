@@ -153,7 +153,7 @@ The `scripts/verify-*.ts` checks create and delete temporary preview users and d
 
 ## Quality
 
-- `npm run lint`, `npm run typecheck`, `npm test` (77 unit tests) and `npm run build` run in [CI](.github/workflows/ci.yml) on every push. The demo browser test passes on a 412 × 915 viewport against the Gen 3 preview and fails on any request that leaves the site.
+- `npm run lint`, `npm run typecheck`, `npm test` (86 unit tests) and `npm run build` run in [CI](.github/workflows/ci.yml) on every push. The demo browser test passes on a 412 × 915 viewport against the Gen 3 preview and fails on any request that leaves the site.
 - `BoardGrid.test.tsx` and `grid.test.ts` fail if a card ever moves: on tap, on glow, on resize or when a card is added.
 - Lighthouse 12 (mobile), three runs per page on the current Gen 3 preview build, 23 Dec 2026:
 

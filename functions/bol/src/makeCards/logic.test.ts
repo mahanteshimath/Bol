@@ -4,19 +4,22 @@ import { describe, expect, it } from 'vitest';
 import { cropJpeg, decodeJpeg } from './crop';
 import {
   agrees,
+  backTranslateCheck,
   checkScript,
   iou,
   MAX_CARDS,
+  parseGlosses,
   parseReply,
   parseVerdicts,
   pickCandidates,
+  sameThing,
   selfCheck,
   toSuggestions,
   type Box,
   type Candidate,
   type Suggestion,
 } from './logic';
-import { CHECK, render, SYSTEM, USER } from './prompt';
+import { CHECK, GLOSS, render, SYSTEM, USER } from './prompt';
 
 const fixture = (name: string) =>
   readFileSync(new URL(`./__fixtures__/${name}`, import.meta.url), 'utf8');
@@ -107,6 +110,7 @@ describe('prompt', () => {
     expect(block('System')).toBe(SYSTEM);
     expect(block('User')).toBe(USER);
     expect(block('Check')).toBe(CHECK);
+    expect(block('Gloss')).toBe(GLOSS);
   });
 
   it('fills the language and hints', () => {
@@ -209,6 +213,90 @@ describe('self-check', () => {
     expect(checkScript([word('laddu', 'ಲಡ್ಡು')], 'kn')[0].doubtful).toBe(false);
     expect(checkScript([word('laddu', 'लाडू')], 'mr')[0].doubtful).toBe(false);
     expect(checkScript([word('laddu', 'லட்டு')], 'kn')[0].doubtful).toBe(true);
+  });
+});
+
+describe('backTranslateCheck', () => {
+  const box: Box = { left: 0, top: 0, width: 0.1, height: 0.1 };
+  const card = (label: string, labelLocal: string): Suggestion => ({
+    box,
+    label,
+    labelLocal,
+    category: 'things',
+    confidence: 0.9,
+    doubtful: false,
+  });
+  // The literal meanings a dictionary gives for the words on the cards.
+  const MEANING: Record<string, string> = {
+    ಕಪ್ಪು: 'black',
+    ಮಚ್ಚೆ: 'mole',
+    ಕತ್ತರಿಸು: 'to cut',
+    ಬ್ಲ್ಯಾಕ್ಬೋರ್ಡ್: 'blackboard',
+    'ಕೆಂಪು ಹಣ್ಣು': 'red fruit',
+    ಬಾನಾನ: 'unknown',
+    'ಹಾಟ್ ಚಾಕೋಲೇಟ್': 'hot chocolate',
+    ಲೋಟ: 'glass',
+    ಬಾಳೆಹಣ್ಣು: 'banana',
+    चम्मच: 'spoon',
+    'ಕಾಫಿ ಕಪ್': 'coffee cup',
+  };
+  const translate = async (words: string[]) => words.map((w) => MEANING[w]);
+
+  it('flags the 8 Kannada cards with the right English label but the wrong meaning', async () => {
+    const wrong = [
+      card('cup', 'ಕಪ್ಪು'),
+      card('knife', 'ಮಚ್ಚೆ'),
+      card('scissors', 'ಕತ್ತರಿಸು'),
+      card('sofa', 'ಬ್ಲ್ಯಾಕ್ಬೋರ್ಡ್'),
+      card('orange', 'ಕೆಂಪು ಹಣ್ಣು'),
+      card('banana', 'ಬಾನಾನ'),
+      card('coffee', 'ಹಾಟ್ ಚಾಕೋಲೇಟ್'),
+      card('chappal', ''),
+    ];
+    const asked: string[][] = [];
+    const out = await backTranslateCheck(wrong, 'kn', async (w) => (asked.push(w), translate(w)));
+    expect(out.map((x) => x.doubtful)).toEqual(wrong.map(() => true));
+    expect(asked).toHaveLength(1); // one call for the whole scene, the empty word not sent
+    expect(asked[0]).toHaveLength(7);
+  });
+
+  it('passes correct pairs, including synonyms, and leaves earlier flags alone', async () => {
+    const right = [
+      card('cup', 'ಲೋಟ'),
+      card('banana', 'ಬಾಳೆಹಣ್ಣು'),
+      card('cup', 'ಕಾಫಿ ಕಪ್'),
+      { ...card('cup', 'ಲೋಟ'), doubtful: true },
+    ];
+    const out = await backTranslateCheck(right, 'kn', translate);
+    expect(out.map((x) => x.doubtful)).toEqual([false, false, false, true]);
+    const hi = await backTranslateCheck([card('spoon', 'चम्मच')], 'hi', translate);
+    expect(hi[0].doubtful).toBe(false);
+  });
+
+  it('matches synonyms but not unrelated words', () => {
+    expect(sameThing('tumbler', 'cup')).toBe(true);
+    expect(sameThing('slippers', 'chappal')).toBe(true);
+    expect(sameThing('couch', 'sofa')).toBe(true);
+    expect(sameThing('black', 'cup')).toBe(false);
+    expect(sameThing('to cut', 'scissors')).toBe(false);
+    expect(sameThing('unknown', 'banana')).toBe(false);
+  });
+
+  it('leaves cards as they were when translate cannot run, and skips English boards', async () => {
+    const cards = [card('cup', 'ಕಪ್ಪು')];
+    expect(await backTranslateCheck(cards, 'kn', async () => undefined)).toEqual(cards);
+    let calls = 0;
+    await backTranslateCheck([card('cup', 'cup')], 'en', async () => (calls++, []));
+    expect(calls).toBe(0);
+  });
+
+  it('reads the gloss JSON only when it has one string per word', () => {
+    expect(parseGlosses('```json\n{"glosses":["glass","black"]}\n```', 2)).toEqual([
+      'glass',
+      'black',
+    ]);
+    expect(parseGlosses('{"glosses":["glass"]}', 2)).toBeUndefined();
+    expect(parseGlosses('no idea', 1)).toBeUndefined();
   });
 });
 

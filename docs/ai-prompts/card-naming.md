@@ -36,3 +36,13 @@ The self-check (`selfCheck` in `logic.ts`). A card is trusted without it when Re
 Each image above was labelled for a child's picture card. Does each image clearly show the labelled thing? {{pairs}}.
 Answer one line per image, like "1 yes" or "2 no", and nothing else.
 ```
+
+## Gloss
+
+The back-translation check (`backTranslateCheck` in `logic.ts`), run after the self-check and before the script check, on Hindi, Kannada and other non-English boards. Every non-empty home word on the scene goes into one text-only call (`temperature` 0, `maxTokens` 200). `{{words_json}}` is `["ಲೋಟ","ಕಪ್ಪು"]`. A card is marked "check this word" when its gloss isn't its English label (with a small synonym list: tumbler/glass/cup, chappal/sandal/slipper, sofa/couch), when the gloss is "unknown", or when the home word is empty. The call counts as one more scan against `ai_quota`, like the self-check; if the quota is spent, the call fails or the reply doesn't parse, this step leaves the cards as they were.
+
+```text
+Each word below is meant to be an everyday {{languageName}} word for a child's picture card: {{words_json}}.
+For each word, in order, give its literal English meaning in 1–3 words, as a dictionary would; not what it was probably meant to say. If it is not a real {{languageName}} word, give "unknown".
+Return ONLY JSON: {"glosses":["...", "..."]}
+```

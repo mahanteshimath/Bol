@@ -19,6 +19,11 @@ Return: {"cards":[{"index":1,"label":"...","labelLocal":"...","category":"things
 export const CHECK = `Each image above was labelled for a child's picture card. Does each image clearly show the labelled thing? {{pairs}}.
 Answer one line per image, like "1 yes" or "2 no", and nothing else.`;
 
+// The back-translation check: one text-only call reads every home word back into English.
+export const GLOSS = `Each word below is meant to be an everyday {{languageName}} word for a child's picture card: {{words_json}}.
+For each word, in order, give its literal English meaning in 1–3 words, as a dictionary would; not what it was probably meant to say. If it is not a real {{languageName}} word, give "unknown".
+Return ONLY JSON: {"glosses":["...", "..."]}`;
+
 export const LANGUAGE_NAMES: Record<string, string> = {
   kn: 'Kannada',
   hi: 'Hindi',

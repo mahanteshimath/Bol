@@ -143,6 +143,68 @@ export function agrees(label: string, hints: readonly string[]) {
   return hints.some((h) => h.split(/\s+/).some((w) => words.has(stem(w))));
 }
 
+// Words that name the same card. Kept small on purpose: a wider list starts matching wrong words.
+const SYNONYMS = [
+  ['cup', 'tumbler', 'glass', 'mug'],
+  ['chappal', 'sandal', 'slipper'],
+  ['sofa', 'couch', 'settee'],
+  ['pitcher', 'jug'],
+  ['roti', 'chapati', 'flatbread'],
+  ['pan', 'tawa', 'griddle'],
+];
+const CANON = new Map(SYNONYMS.flatMap((g) => g.map((w) => [stem(w), g[0]] as const)));
+const FILLER = new Set(['a', 'an', 'the', 'of', 'to', 'some']);
+const canon = (text: string) =>
+  text
+    .toLowerCase()
+    .split(/[\s-]+/)
+    .filter((w) => w && !FILLER.has(w))
+    .map((w) => CANON.get(stem(w)) ?? w)
+    .join(' ');
+
+/** An English gloss of the home word means the card's English label ("tumbler" ~ "cup", "black" ≁ "cup"). */
+export const sameThing = (gloss: string, label: string) => agrees(canon(gloss), [canon(label)]);
+
+/** `{"glosses":["glass","black"]}` → ['glass', 'black']; undefined when the reply doesn't fit `count`. */
+export function parseGlosses(text: string, count: number): string[] | undefined {
+  try {
+    const start = text.indexOf('{');
+    const json = JSON.parse(text.slice(start, text.lastIndexOf('}') + 1)) as { glosses?: unknown };
+    const g = json.glosses;
+    return Array.isArray(g) && g.length === count && g.every((x) => typeof x === 'string')
+      ? (g as string[])
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Third check, after the self-check: reads each home word back into English (`translate`, one
+ * text-only Nova call) and flags the card when the gloss isn't its English label, so a real word
+ * with the wrong meaning (ಕಪ್ಪು "black" on a cup) is caught. An empty home word is flagged without
+ * asking. English boards are skipped. If `translate` couldn't run, cards are left as they were.
+ */
+export async function backTranslateCheck(
+  cards: readonly Suggestion[],
+  language: string,
+  translate: (words: string[], language: string) => Promise<string[] | undefined>,
+): Promise<Suggestion[]> {
+  if (language === 'en') return [...cards];
+  const asked = cards.filter((s) => s.labelLocal.trim());
+  const glosses = asked.length
+    ? await translate(
+        asked.map((s) => s.labelLocal),
+        language,
+      )
+    : [];
+  return cards.map((s) => {
+    const i = asked.indexOf(s);
+    const wrong = i < 0 || (!!glosses && !sameThing(glosses[i] ?? '', s.label));
+    return wrong ? { ...s, doubtful: true } : s;
+  });
+}
+
 /** First check, free: Rekognition saw the same thing with high confidence and Nova was sure of its word. */
 export const trusted = (s: Suggestion, c: Candidate | undefined) =>
   !!c && (c.seen ?? 0) >= SEEN_OK && s.confidence >= NAMED_OK && agrees(s.label, c.hints);
