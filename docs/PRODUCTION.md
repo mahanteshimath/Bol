@@ -1,0 +1,70 @@
+# Keeping Bol live for judging (plan only)
+
+Judging runs 16 Jan to 12 Feb 2027 and the app must stay reachable the whole time. This is a plan. Nothing here has been done, and every step that creates a resource, changes IAM or costs money waits for approval.
+
+Checked on 23 Dec 2026 with AWS profile `hackathon`, us-east-1, app `bol`, using the `aws-amplify` skill (`backend-environments.md`, `core-env.md`, `integration-custom.md`, `deployment-rollback.md`) and [COST.md](COST.md).
+
+## 1. What can pause on the Basic plan, and what it does to the site
+
+| Allowance (per month) | When it runs out or goes idle | Effect on the live site |
+|---|---|---|
+| Hosting compute: 5 vCPU-hours, 400 GB-hours | The compute resource pauses until the next billing cycle. Overage is not billed on Basic. | `/api/*` stops answering. The static site, `/`, `/demo` and the offline PWA keep working because they are served from the CDN and make no backend call. Sign-in, scans, voices and reports fail. |
+| Database: 100 BCU-hours per backend | The backend pauses. `backend resume` is refused until 1 Feb (UTC) or an upgrade. | Same as above, plus saved boards unreachable (data is kept). |
+| Database storage: 1 GB per backend | The backend pauses on every plan. | Same as above. Resume is refused until the branch is under the limit. |
+| 7 days with no backend use | The free plan pauses the whole backend. `backend resume` brings it back. | Same as above until someone resumes it. The first signed-in judge would hit it. |
+| Data transfer 100 GB, 1 million requests | The affected resource pauses. | Site unreachable. Not a realistic risk for a judging panel. |
+
+Two things matter most:
+
+- **The 7-day idle pause is the realistic risk.** Judges will visit in bursts, with quiet gaps. The Sunday bridge call (`POST /api/cron/weekly`) runs `runForEveryChild`, which queries the database, so it counts as use. But it runs every 7 days, which is right on the limit.
+- **`/demo` cannot pause.** It is static and makes no backend or AI call, so the pass/fail "reachable" check holds even if the backend sleeps. Only the signed-in app degrades.
+
+## 2. Usage today
+
+From `aws amplifygen3 app get --app bol` on 23 Dec 2026, 10:50 IST:
+
+| Resource | Used | Allowance |
+|---|---|---|
+| BCU-hours this month | 0.43 | 100 |
+| Backend status | READY, last used 23 Dec 10:25 | n/a |
+| Max capacity | 1 BCU, 1 day backup retention | n/a |
+
+Not available through the CLI: hosting vCPU-hours, data transfer, request count, and the account's selected plan. Check them in the Amplify console (Billing, Usage). The verify scripts and Lighthouse runs on 23 Dec used a few hundred requests and well under 1 vCPU-hour, so there is plenty of headroom. The 100 BCU-hour allowance would last the whole judging window even at several hours of active use a day (1 BCU = about 1 hour per hour of activity, and the backend sleeps after 5 idle minutes).
+
+## 3. Standing up a Gen 3 production environment
+
+The app already has an empty `production` environment slot (`aws amplifygen3 env get --env production` shows no deployment, permissions `Scoped`). Basic allows 2 environments and 2 backends per app, so this fits without an upgrade. It gets its own database and branch; nothing is copied from preview.
+
+1. **Media bucket.** Create `bol-gen3-media-prod-686112930486` with Block Public Access on, SSE-S3 and the same CORS as the preview bucket. Cost: cents per month.
+2. **Least-privilege role.** The wildcard session policy in AGENT_TOOLKIT 9.2 comes from preview running in `full` permissions mode on a role with `PowerUserAccess`. The skill's "role first" pattern replaces that. Write `bol-production-amplify` with only what the server code calls: S3 get/put/delete on the production media bucket prefix, `rekognition:DetectLabels`, `bedrock:InvokeModel` for the Nova Lite model id, `polly:SynthesizeSpeech`, and `amplifygen3:Connect` for the production backend. Trust `amplifygen3.amazonaws.com` for this account, app `bol` and environment `production`. Then `aws amplifygen3 env edit --role-arn <role> --env production --role-permissions-mode full`. Needs your go-ahead, because it creates IAM.
+3. **Secrets.** `aws amplifygen3 var set` with `--secret` in `-e production` for `BRIDGE_SECRET` (new random value), `LINK_CLIENT_ID`, `LINK_CLIENT_SECRET` (new) and `MEDIA_BUCKET`, `BEDROCK_REGION` as plain variables. Secrets cannot be read back from preview, so they are generated fresh.
+4. **Deploy.** `aws amplifygen3 deploy -e production` after lint, typecheck, tests and build pass. It applies the 10 migrations to an empty database. Then re-run the verify scripts against the new URL and check `/`, `/demo`, `/app/board` and `/privacy` return 200.
+5. **Bridge.** Update the `bol-bridge-preview` stack parameters (or deploy a second stack) so the Sunday schedule calls the production URL with the production `BRIDGE_SECRET`.
+6. **Remove the wildcard.** Preview can stay in `full` mode for development, or be moved to the same role.
+
+Cost: Amplify Basic $0, S3 and the role cents, bridge about $0.0001 a month, AI calls about $0.0015 per scene capped by the daily quotas (COST.md). Total well under $1 a month at demo volume.
+Effort and risk: about an hour, plus a fresh empty database (no test boards or accounts) and a new URL that must be changed in the README, the article and the YouTube description before the deadline.
+
+## 4. Should the submission URL stay on preview?
+
+**Stay on preview.** The submitted URL, README, article and video all point to `https://preview-hyw5--bol.amplify.app`, and it is verified (76/76 checks, Lighthouse accessibility 100). Moving would change four public places, empty the database, and add risk for no judging benefit. Preview is not a time-limited environment; it keeps serving as long as the app exists. The one real gap is the wildcard role, which only matters if someone gets code execution in the compute, and the compute has no upload of arbitrary code.
+
+Move to production only if you want the least-privilege role in place before judging. If you do, do it before 10 Jan so the links are updated well ahead of the 15 Jan deadline.
+
+## 5. Monitoring
+
+| What | How | Cost |
+|---|---|---|
+| Spend alert | An AWS Budget named `bol-5usd`, $5 a month, email at 80% actual and 100% forecast. An account-wide $30 budget (`My Monthly Cost Budget`) exists already; a second budget is within the two free ones. | $0 |
+| Is `/demo` up | An uptime check on `https://preview-hyw5--bol.amplify.app/demo` every 5 minutes with email on failure: Route 53 health checks on the CloudFront hostname (about $0.50 a month plus HTTPS), or a free external monitor such as UptimeRobot. | $0 to $0.50 |
+| Keeps the backend awake | The same monitor (or a second one) calls a backend route once a day so the 7-day idle pause never triggers. There is no public health route today; adding `GET /api/health` that runs `select 1` through the Data API is a 5-line change and a preview deploy. | $0 |
+| Resume if it pauses | `aws amplifygen3 backend resume --app bol -e preview`, then `app get` until `READY`. | $0 |
+
+## 6. Smallest safe option, waiting for your approval
+
+1. Create the $5 budget (free).
+2. Set up a free external uptime monitor for `/demo` (you create the account; I give you the URL and interval).
+3. Add `GET /api/health` (`select 1`) and deploy it to preview after the checks pass, then point a daily monitor at it, so the backend is never idle for 7 days.
+4. Leave the submission URL on preview. Skip the production environment unless you want the least-privilege role; the steps are in section 3 and need a separate yes (IAM, new bucket, new URL).
+
+Say "approve 1 to 3" (or any subset) and I will do it. Nothing has been created yet.
