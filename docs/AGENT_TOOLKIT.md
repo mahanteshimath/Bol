@@ -465,5 +465,4 @@ The hackathon asks for the new AWS Amplify (`aws amplifygen3`, launched 30 Nov 2
 - `npm run lint`, `npm run typecheck`, `npm test` (77 tests) and `npm run build` pass.
 - Preview deployment `o6alr7rdth` succeeded (0 migrations applied, 10 skipped), and `/`, `/demo`, `/app/board` and `/privacy` all returned 200.
 
-
-- **Alexa bridge locked to the skill** (23 Dec 2026). Redeployed ol-bridge-preview with AlexaSkillId=amzn1.ask.skill.a6078d81-9f7b-4837-ba16-8fbc7b8236ed (UsePreviousValue for ApiUrl and BridgeSecret). The update only created AlexaInvoke; status UPDATE_COMPLETE. The bridge policy allows lexa-connectedhome.amazon.com only with that EventSourceToken. ApiUrl is https://preview-hyw5--bol.amplify.app/api; / and /demo return 200. The skill's Default endpoint in the Alexa console must still be set to the BridgeArn by hand.
+- **Alexa bridge locked to the skill** (23 Dec 2026). Redeployed `bol-bridge-preview` with AlexaSkillId=amzn1.ask.skill.a6078d81-9f7b-4837-ba16-8fbc7b8236ed (UsePreviousValue for ApiUrl and BridgeSecret). The update only created AlexaInvoke; status UPDATE_COMPLETE. The bridge policy allows `alexa-connectedhome.amazon.com` only with that EventSourceToken. ApiUrl is https://preview-hyw5--bol.amplify.app/api; / and /demo return 200. The skill's Default endpoint in the Alexa console must still be set to the BridgeArn by hand.
