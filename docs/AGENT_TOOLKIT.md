@@ -367,3 +367,17 @@ The hackathon asks for the new AWS Amplify (`aws amplifygen3`, launched 30 Nov 2
 - The account's Gen 3 integration list is empty, and the latest deployment record has a wildcard runtime session policy. The preview compute role needs least-privilege permissions before production; no IAM changes were made.
 - The `infra/bridge.yaml` stack is not deployed. It creates AWS Lambda/EventBridge resources outside the Amplify Basic plan, and the request requires approval before chargeable resources are created. Alexa developer-console configuration is also intentionally unchanged.
 - The deployed isolation, card-making, voice, report and share checks were not run in this continuation: they create and delete preview test users/data, and the AI checks call separately billed AWS services. Approval is needed before those operations.
+
+### 9.3 Architecture documents rewritten for Gen 3
+
+**Skill references used:** the aws-amplify skill's Gen 3 detection rules (`amplify.jsonc` means Gen 3, `aws amplifygen3` is the only CLI). The Gen 3 wording was taken from the repo's own `amplify.jsonc`, migrations and `functions/bol` code rather than from new reference reads.
+
+**What changed**
+
+- `docs/ARCHITECTURE.md` was rewritten so it describes Gen 3 only: hosting, Better Auth, PostgreSQL with RLS, the Data API, the single Node.js 24 compute API, the bridge Lambda (pending) and `amplifygen3` deploys. The old Gen 2 step history (Cognito, AppSync, DynamoDB, `ampx`, Lambda resolvers) was removed; `docs/GEN3_MIGRATION.md` keeps the Gen 2 to Gen 3 map.
+- Corrected the deletion and sharing descriptions to match the code (`/api/account/delete`, JWT `email_verified` claim).
+- `docs/architecture/bol-architecture.drawio` and its PNG and SVG exports were redrawn for Gen 3.
+
+**Verified**
+
+- The .drawio parses as XML and was exported with the draw.io desktop CLI; the PNG was checked by eye. Route names, quotas and file paths in the text were checked against `functions/bol/src` and `src/lib/api.ts`.
