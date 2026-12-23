@@ -63,7 +63,7 @@ Move to production only if you want a separate database and URL before judging. 
 ## 6. Smallest safe option (status on 23 Dec 2026)
 
 1. **Done:** Created the filtered `$5` AWS Budget `bol-5usd` (`$0/month`, `AWS Amplify` + `Amazon Rekognition` + `Amazon Simple Storage Service`, gross spend excluding credits/refunds, alerting `mahanteshimath@gmail.com` at >80% actual and >100% forecast; currently `$1.28` actual / `$1.32` forecast).
-2. **Waiting for cost choice:** Set up the 15-minute `/demo` uptime monitor (+ optional once-daily `/api/health` keep-awake) — see option costs in section 7.
+2. **Done:** Deployed stack `bol-uptime-preview` ([infra/uptime.yaml](../infra/uptime.yaml), Option B: `$0.00/month` within the 10-alarm free tier — 5 alarms total in the account; `$0.10/month` if alarms ever exceed 10). Runs one Node 22 Lambda (`bol-uptime-preview-Check-B3Vye3hx8T2b`) on two EventBridge Scheduler schedules: `/demo` every 15 minutes (0 BCU) and `/api/health` once a day (~1.3 BCU-hours/month, preventing the 7-day idle pause). Alarm `bol-uptime-preview-down` watches the built-in `AWS/Lambda` `Errors` metric (`Period: 900`, `Threshold: 1`) and notifies SNS topic `bol-uptime-preview-AlertTopic-KoDFoTMOenQg` (`mahanteshimath@gmail.com` — confirm the SNS email once).
 3. **Done:** Added `GET /api/health` (`functions/bol/src/app.ts`, runs a lightweight Data API `ai_quota` query with `cache-control: no-store`, returns `200 {"ok":true}`) and deployed to preview (`v6dwl1jhlj`).
 4. Leave the submission URL on preview. Skip the production environment unless you want a separate database; the steps are in section 3 and need a separate yes (IAM, new bucket, new URL).
 
