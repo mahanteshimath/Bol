@@ -1,15 +1,15 @@
 # Snap a scene: accuracy benchmark
 
-How often does one photo of a real Indian home turn into the right cards, named correctly in Hindi and Kannada? And does the self-check catch the wrong ones? This page answers that with 30 scenes and native-speaker review. Every number here comes from a script in this repo and a CSV you can open.
+How often does one photo of a real Indian home turn into the right cards, named correctly in Hindi and Kannada? And does the self-check catch the wrong ones? This page answers that with multi-object home scenes and native-speaker review. The target was 30 Indian scenes; 12 CC0 scenes are committed so far (see below). Every number here comes from a script in this repo and a CSV you can open.
 
 ## Status
 
-| Step                                                    | State                                                                                      |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Photo set: 30 scenes, 6 rooms × 5, sources and licences | [bench/SOURCES.md](../bench/SOURCES.md)                                                    |
-| Run against the live API (`scripts/bench-cards.ts`)     | **Not run yet.** Waiting for the owner's OK on cost: about **$0.13** for 30 scenes (below) |
-| Native-speaker review (`bench/review.csv`)              | Waiting for the run                                                                        |
-| Manual baseline (6 cards by hand vs one snap)           | Protocol below; **times not recorded yet**                                                 |
+| Step                                                                                                         | State                                                                                                                         |
+| ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| Photo set: **12 CC0 scenes so far** (target 30; only 1 is Indian; no bathroom, toy corner or puja shelf yet) | [bench/SOURCES.md](../bench/SOURCES.md)                                                                                       |
+| Run against the live API (`scripts/bench-cards.ts`)                                                          | **Not run yet.** Waiting for the owner's OK on cost: about **$0.05** for the 12 scenes now (`--dry`), **$0.13** at 30 (below) |
+| Native-speaker review (`bench/review.csv`)                                                                   | Waiting for the run                                                                                                           |
+| Manual baseline (6 cards by hand vs one snap)                                                                | Protocol below; **times not recorded yet**                                                                                    |
 
 ## Method
 

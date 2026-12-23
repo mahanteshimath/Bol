@@ -1,0 +1,74 @@
+[
+  {
+    "file": "breakfast-table.jpg",
+    "category": "breakfast-table",
+    "source": "https://commons.wikimedia.org/wiki/File:Breakfast_table_with_pancakes_(Unsplash).jpg",
+    "licence": "CC0"
+  },
+  {
+    "file": "kitchen-table.jpg",
+    "category": "kitchen",
+    "source": "https://commons.wikimedia.org/wiki/File:Kitchen_table_(Unsplash).jpg",
+    "licence": "CC0"
+  },
+  {
+    "file": "kitchen-counter.jpg",
+    "category": "kitchen",
+    "source": "https://commons.wikimedia.org/wiki/File:Blue_white_kitchen_interior_(Unsplash).jpg",
+    "licence": "CC0"
+  },
+  {
+    "file": "chefs-station.jpg",
+    "category": "kitchen",
+    "source": "https://commons.wikimedia.org/wiki/File:Chef's_Station_(Unsplash).jpg",
+    "licence": "CC0"
+  },
+  {
+    "file": "coffee-table.jpg",
+    "category": "breakfast-table",
+    "source": "https://commons.wikimedia.org/wiki/File:Coffee_and_recipe_on_a_table_(Unsplash).jpg",
+    "licence": "CC0"
+  },
+  {
+    "file": "fruit-table.jpg",
+    "category": "breakfast-table",
+    "source": "https://commons.wikimedia.org/wiki/File:Healthy_Fruit_(Unsplash).jpg",
+    "licence": "CC0"
+  },
+  {
+    "file": "dining-table.jpg",
+    "category": "breakfast-table",
+    "source": "https://commons.wikimedia.org/wiki/File:Dining_with_a_view_(Unsplash).jpg",
+    "licence": "CC0"
+  },
+  {
+    "file": "karnataka-thali.jpg",
+    "category": "breakfast-table",
+    "source": "https://commons.wikimedia.org/wiki/File:A_Non_Vegetarian_Thali_in_Karnataka.jpg",
+    "licence": "CC0"
+  },
+  {
+    "file": "study-desk-1.jpg",
+    "category": "school-bag",
+    "source": "https://commons.wikimedia.org/wiki/File:Desk-laptop-notebook-pen_(23958719819).jpg",
+    "licence": "CC0"
+  },
+  {
+    "file": "study-desk-2.jpg",
+    "category": "school-bag",
+    "source": "https://commons.wikimedia.org/wiki/File:Coffee-desk-laptop-notebook_(24244320481).jpg",
+    "licence": "CC0"
+  },
+  {
+    "file": "school-supplies.jpg",
+    "category": "school-bag",
+    "source": "https://commons.wikimedia.org/wiki/File:School_Supplies.jpg",
+    "licence": "CC0"
+  },
+  {
+    "file": "living-room.jpg",
+    "category": "living-room",
+    "source": "https://commons.wikimedia.org/wiki/File:Furnished_living_room._(Unsplash).jpg",
+    "licence": "CC0"
+  }
+]
