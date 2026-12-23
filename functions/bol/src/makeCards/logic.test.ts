@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { cropJpeg, decodeJpeg } from './crop';
 import {
   agrees,
+  checkScript,
   iou,
   MAX_CARDS,
   parseReply,
@@ -181,6 +182,19 @@ describe('self-check', () => {
       async () => undefined,
     );
     expect(out.map((x) => x.doubtful)).toEqual([true, true]);
+  });
+
+  it('uses the English word on English boards and flags home words in the wrong script', () => {
+    const c = cand(0, [], 0);
+    const word = (labelLocal: string) => ({ ...card(c, 'laddu'), labelLocal, doubtful: false });
+    expect(checkScript([word('ਲੱਡੂ')], 'en')[0]).toMatchObject({
+      labelLocal: 'laddu',
+      doubtful: false,
+    });
+    expect(checkScript([word('aggarbati')], 'hi')[0].doubtful).toBe(true);
+    expect(checkScript([word('லட்டு')], 'kn')[0].doubtful).toBe(true);
+    expect(checkScript([word('ಲಡ್ಡು')], 'kn')[0].doubtful).toBe(false);
+    expect(checkScript([word('लाडू')], 'mr')[0].doubtful).toBe(false);
   });
 });
 

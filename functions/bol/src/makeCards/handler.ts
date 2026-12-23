@@ -5,6 +5,7 @@ import { adjustQuota, db, must, UUID } from '../shared/backend';
 import { MAX_PER_DAY, NOVA_MODEL_ID } from './config';
 import { cropJpeg, decodeJpeg } from './crop';
 import {
+  checkScript,
   parseReply,
   parseVerdicts,
   pickCandidates,
@@ -148,13 +149,14 @@ export async function makeCards(uid: string, args: Partial<Args>): Promise<Resul
 
     const suggested = toSuggestions(candidates, named);
     const c = Date.now();
-    const cards = await selfCheck(suggested, candidates, (idx, labels) =>
+    const checked = await selfCheck(suggested, candidates, (idx, labels) =>
       checkCrops(
         uid,
         idx.map((i) => crops[i]),
         labels,
       ),
     );
+    const cards = checkScript(checked, language);
     timing.check = Date.now() - c;
     // Only counts and timings are logged, never image data.
     console.log(

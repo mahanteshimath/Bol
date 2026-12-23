@@ -41,3 +41,5 @@ brag-output/check.json
 
 .secrets/
 /amplify.local.json
+
+scripts/measure-photos/*.jpg

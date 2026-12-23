@@ -155,6 +155,28 @@ export function parseVerdicts(text: string, count: number): boolean[] {
   return Array.from({ length: count }, (_, i) => yes.has(i + 1));
 }
 
+const SCRIPTS: Record<string, RegExp> = {
+  kn: /[\u0C80-\u0CFF]/,
+  hi: /[\u0900-\u097F]/,
+  mr: /[\u0900-\u097F]/,
+  ta: /[\u0B80-\u0BFF]/,
+  te: /[\u0C00-\u0C7F]/,
+};
+
+/**
+ * Free script check after the self-check: an English board's home word is the English word; any
+ * other language's word must be in that language's script, or the card is flagged (Nova sometimes
+ * answers in Latin letters or another Indian script).
+ */
+export const checkScript = (cards: readonly Suggestion[], language: string): Suggestion[] =>
+  cards.map((s) =>
+    language === 'en'
+      ? { ...s, labelLocal: s.label }
+      : SCRIPTS[language] && !SCRIPTS[language].test(s.labelLocal)
+        ? { ...s, doubtful: true }
+        : s,
+  );
+
 /**
  * Second check: cards the free check can't trust go to `verify` (one short Nova yes/no call over
  * their crops). `verify` returns undefined when it couldn't run (quota spent, call failed): those
