@@ -1,0 +1,111 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  Bol on Amplify Gen 3: the two things the app's compute can't receive by itself.
+  A Sunday 20:00 IST schedule for the weekly report, and the Lambda an Alexa Smart Home
+  skill must invoke. Both just forward to the Bol API with the shared bridge secret.
+
+Parameters:
+  ApiUrl:
+    Type: String
+    Description: The app's API base, e.g. https://preview-hyw5--bol.amplify.app/api
+    AllowedPattern: '^https://.+/api$'
+  BridgeSecret:
+    Type: String
+    NoEcho: true
+    MinLength: 32
+    Description: Same value as the environment's BRIDGE_SECRET (aws amplifygen3 var set --secret).
+  AlexaSkillId:
+    Type: String
+    Default: ''
+    Description: Optional. The Smart Home skill ID (amzn1.ask.skill...) allowed to invoke the bridge.
+
+Conditions:
+  HasSkill: !Not [!Equals [!Ref AlexaSkillId, '']]
+
+Resources:
+  BridgeRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+
+  Bridge:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: nodejs22.x
+      Handler: index.handler
+      Role: !GetAtt BridgeRole.Arn
+      Timeout: 300
+      MemorySize: 128
+      Environment:
+        Variables:
+          API_URL: !Ref ApiUrl
+          BRIDGE_SECRET: !Ref BridgeSecret
+      Code:
+        ZipFile: |
+          // Alexa sends { directive }; the schedule sends {}.
+          exports.handler = async (event) => {
+            const alexa = Boolean(event && event.directive);
+            const path = alexa ? '/alexa/directive' : '/cron/weekly';
+            const res = await fetch(process.env.API_URL + path, {
+              method: 'POST',
+              headers: { 'content-type': 'application/json', 'x-bol-bridge': process.env.BRIDGE_SECRET },
+              body: JSON.stringify(alexa ? event : {}),
+            });
+            const text = await res.text();
+            if (!res.ok) throw new Error(`${path} answered ${res.status}: ${text.slice(0, 200)}`);
+            return JSON.parse(text);
+          };
+
+  SchedulerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: scheduler.amazonaws.com }
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals: { 'aws:SourceAccount': !Ref AWS::AccountId }
+      Policies:
+        - PolicyName: invoke-bridge
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: lambda:InvokeFunction
+                Resource: !GetAtt Bridge.Arn
+
+  Weekly:
+    Type: AWS::Scheduler::Schedule
+    Properties:
+      Description: Bol weekly report, Sunday 20:00 India time
+      ScheduleExpression: cron(0 20 ? * SUN *)
+      ScheduleExpressionTimezone: Asia/Kolkata
+      FlexibleTimeWindow: { Mode: 'OFF' }
+      Target:
+        Arn: !GetAtt Bridge.Arn
+        RoleArn: !GetAtt SchedulerRole.Arn
+        Input: '{}'
+        RetryPolicy: { MaximumRetryAttempts: 0 }
+
+  AlexaInvoke:
+    Type: AWS::Lambda::Permission
+    Condition: HasSkill
+    Properties:
+      FunctionName: !Ref Bridge
+      Action: lambda:InvokeFunction
+      Principal: alexa-connectedhome.amazon.com
+      EventSourceToken: !Ref AlexaSkillId
+
+Outputs:
+  BridgeArn:
+    Description: Paste into the Alexa skill's Smart Home endpoint (Default endpoint).
+    Value: !GetAtt Bridge.Arn
