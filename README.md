@@ -166,7 +166,7 @@ The `scripts/verify-*.ts` checks create and delete temporary preview users and d
 
 - Live checks against the Gen 3 preview, 23 Dec 2026: `verify-isolation` 19/19, `verify-makecards` 11/11, `verify-speak` 8/8, `verify-report` 19/19 (including the Sunday bridge run) and `verify-share` 19/19. Each script creates and deletes its own test users.
 
-- Accuracy run on 20 CC0 photos of Indian homes against the preview (`scripts/measure-cards.ts`, sources in `scripts/measure-photos/sources.json`): 20 cards suggested, 1 flagged "check this word", 2.7 s a photo on average. Results and review are in [docs/MEASUREMENTS.md](docs/MEASUREMENTS.md).
+- Accuracy run on 20 CC0 photos of Indian homes against the preview (`scripts/measure-cards.ts`): 20 cards suggested, 1 flagged "check this word", 2.7 s a photo on average (11/20 English labels verified against the photos; native-speaker review is pending). A 12-photo multi-object home-scene set is staged in `scripts/measure-photos/sources.json` for the next run. See [docs/MEASUREMENTS.md](docs/MEASUREMENTS.md).
 
 - Tap targets are at least 48 px, and every card has a screen-reader label in both languages. axe (WCAG 2.1 AA) finds no issues on the signed-in pages.
 

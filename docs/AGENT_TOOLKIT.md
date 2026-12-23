@@ -444,3 +444,24 @@ The hackathon asks for the new AWS Amplify (`aws amplifygen3`, launched 30 Nov 2
 - Preview deployments `be0nsk4hi9` and then `tfyd84009b` (active) succeeded, and `/`, `/demo`, `/app/board` and `/privacy` returned 200 on 23 Dec 2026.
 - The IAM state was read with `aws iam list-attached-role-policies` and `list-role-policies`.
 - The backend was not pinged to keep it warm.
+
+## Step 12: Script-check fix, honest measurement review, and multi-object scenes staged
+
+**Skill references used:** `SKILL.md` (critical rules: preview deploy allowed, chargeable runs wait for a yes) and `references/deployment-deploy.md` (`aws amplifygen3 deploy -e preview`).
+
+**What changed**
+
+- **Honest measurement review** (`318681c`). Cleared every `Native speaker correct? (y/n)` cell in `docs/MEASUREMENTS.md` (only a human native speaker may fill them). Reviewed every `English correct? (y/n)` cell against each photo: photo 7 (idli named "sandwich") and 8 other mismatches (tea kettles named "steel pot", puttu named "dough", ghila pitha/laru named "biscuit", unniyappam named "laddu", iron tawa named "steel plate", kuvalai named "bucket") are marked `n`; 11/20 are marked `y`.
+- **Script detection fix** (`318681c`). Updated `checkScript` in `functions/bol/src/makeCards/logic.ts` to use Unicode script properties (`\p{Script=Latin|Kannada|Devanagari|Tamil|Telugu}`) via `inScript()`, requiring at least one letter and that every letter in `labelLocal` belongs to the board language's script. This catches Latin-in-Hindi (`aggarbati`, photo 8), Punjabi/Gurmukhi-in-English (`ਲੱਡੂ`, photo 15 — still normalising `labelLocal` to `label` while setting `doubtful: true`), Punjabi-in-Hindi, and mixed scripts (`steel पॉट`). Added unit tests in `logic.test.ts` covering both cases.
+- **Multi-object scene set staged.** Relaxed `scripts/measure-cards.ts` to accept 10–20 photos and downloaded 12 CC0 multi-object home scenes from Wikimedia Commons (breakfast table, kitchen table/counter, chef's station, coffee table, fruit table, dining table, Karnataka thali, 2 study desks, school supplies, living room) into `scripts/measure-photos/` with sources recorded in `scripts/measure-photos/sources.json`.
+- **README updated.** `README.md` Quality now states native-speaker review is pending and notes the 12-photo multi-object set staged for the next run.
+
+**Waiting for your go-ahead (not run)**
+
+- Running `scripts/measure-cards.ts` on the 12 staged CC0 multi-object home scenes against preview (`o6alr7rdth`): estimated cost **~$0.02** (12 × Rekognition `DetectLabels` $0.012 + 12 × Nova Lite naming ~$0.003 + up to 12 × Nova Lite self-check ~$0.0012 + S3 <$0.0001).
+
+**Verified**
+
+- `npm run lint`, `npm run typecheck`, `npm test` (77 tests) and `npm run build` pass.
+- Preview deployment `o6alr7rdth` succeeded (0 migrations applied, 10 skipped), and `/`, `/demo`, `/app/board` and `/privacy` all returned 200.
+
