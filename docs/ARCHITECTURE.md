@@ -4,6 +4,8 @@ Bol runs on **AWS Amplify Gen 3** (the new AWS Amplify, `aws amplifygen3` CLI, c
 
 Layout: React + Vite in `src/`, the Hono API in `functions/bol/`, SQL migrations and access rules in `migrations/`. [BACKEND.md](BACKEND.md) has the data model, access rules and platform limits. The README has the [service summary](../README.md#how-it-works). The picture is in [architecture/bol-architecture.drawio](architecture/bol-architecture.drawio) (PNG and SVG exports beside it).
 
+![Bol architecture on AWS Amplify Gen 3](architecture/bol-architecture.drawio.png)
+
 ```mermaid
 flowchart LR
   P[Parent] --> UI[React + Vite PWA]

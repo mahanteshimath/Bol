@@ -62,6 +62,8 @@ Card words can be in Kannada, Hindi, English, Tamil, Telugu or Marathi. Bol inst
 
 ## How it works
 
+[![Bol architecture on AWS Amplify Gen 3: React PWA, Better Auth, PostgreSQL with Data API, Node.js 24 compute API, S3, Rekognition, Bedrock Nova Lite, Polly](docs/architecture/bol-architecture.drawio.png)](docs/architecture/bol-architecture.drawio.svg)
+
 ```mermaid
 flowchart LR
   P[Parent or therapist] --> UI[React + Vite PWA]

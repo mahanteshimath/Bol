@@ -376,7 +376,7 @@ The hackathon asks for the new AWS Amplify (`aws amplifygen3`, launched 30 Nov 2
 
 - `docs/ARCHITECTURE.md` was rewritten so it describes Gen 3 only: hosting, Better Auth, PostgreSQL with RLS, the Data API, the single Node.js 24 compute API, the bridge Lambda (pending) and `amplifygen3` deploys. The old step history was removed.
 - Corrected the deletion and sharing descriptions to match the code (`/api/account/delete`, JWT `email_verified` claim).
-- `docs/architecture/bol-architecture.drawio` and its PNG and SVG exports were redrawn for Gen 3.
+- `docs/architecture/bol-architecture.drawio` and its PNG and SVG exports were redrawn for Gen 3, and the PNG is now embedded in the README and `docs/ARCHITECTURE.md`.
 
 **Verified**
 

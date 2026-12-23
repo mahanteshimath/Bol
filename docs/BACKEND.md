@@ -2,7 +2,7 @@
 
 Bol's backend is one AWS Amplify Gen 3 app, driven by the `aws amplifygen3` CLI: static hosting, a managed PostgreSQL 17 database, Better Auth, and a PostgREST-compatible Data API. Schema and access rules are SQL migrations in `migrations/`. The Vite SPA and the `/api` endpoints deploy together through `@aws-amplifygen3/adapter-nodejs`; the server is a Node.js 24 Hono app in `functions/bol/`.
 
-Preview: https://preview-hyw5--bol.amplify.app. Its hosting, Better Auth backend, database and compute API are live. The separate bridge for the Sunday schedule and Alexa Smart Home is not deployed yet.
+Preview: https://preview-hyw5--bol.amplify.app. Its hosting, Better Auth backend, database and compute API are live. The separate bridge for the Sunday schedule and Alexa Smart Home is not deployed yet. See the [architecture diagram](architecture/bol-architecture.drawio.png) and [ARCHITECTURE.md](ARCHITECTURE.md).
 
 Sources: the AWS Agent Toolkit **aws-amplify** skill and its `references/*.md` (listed per step in [AGENT_TOOLKIT.md](AGENT_TOOLKIT.md)), plus the [Amplify guide for AI agents](https://docs.aws.amazon.com/amplify/latest/userguide/deploy-with-ai-agents.md).
 
