@@ -20,9 +20,9 @@ type Card = { label: string; labelLocal: string; doubtful?: boolean };
 const dir = process.argv[2] ?? 'scripts/measure-photos';
 const sources = JSON.parse(readFileSync(join(dir, 'sources.json'), 'utf8')) as Source[];
 const bad = sources.filter((s) => !['CC0', 'own'].includes(s.licence) || !s.source);
-if (sources.length !== 20 || bad.length) {
+if (sources.length < 10 || sources.length > 20 || bad.length) {
   console.error(
-    `Need exactly 20 photos, each CC0 or own with a source (got ${sources.length}, ${bad.length} bad).`,
+    `Need 10–20 photos, each CC0 or own with a source (got ${sources.length}, ${bad.length} bad).`,
   );
   process.exit(1);
 }

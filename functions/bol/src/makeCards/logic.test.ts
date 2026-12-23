@@ -184,17 +184,31 @@ describe('self-check', () => {
     expect(out.map((x) => x.doubtful)).toEqual([true, true]);
   });
 
-  it('uses the English word on English boards and flags home words in the wrong script', () => {
+  it('flags home words not in the board language script, including Latin-in-Hindi and Punjabi-in-English', () => {
     const c = cand(0, [], 0);
-    const word = (labelLocal: string) => ({ ...card(c, 'laddu'), labelLocal, doubtful: false });
-    expect(checkScript([word('ਲੱਡੂ')], 'en')[0]).toMatchObject({
-      labelLocal: 'laddu',
+    const word = (label: string, labelLocal: string) => ({
+      ...card(c, label),
+      labelLocal,
       doubtful: false,
     });
-    expect(checkScript([word('aggarbati')], 'hi')[0].doubtful).toBe(true);
-    expect(checkScript([word('லட்டு')], 'kn')[0].doubtful).toBe(true);
-    expect(checkScript([word('ಲಡ್ಡು')], 'kn')[0].doubtful).toBe(false);
-    expect(checkScript([word('लाडू')], 'mr')[0].doubtful).toBe(false);
+    // Photo 8: Hindi board with Latin letters ("aggarbati")
+    expect(checkScript([word('incense stick', 'aggarbati')], 'hi')[0].doubtful).toBe(true);
+    // Photo 15: English board with Punjabi/Gurmukhi script ("ਲੱਡੂ")
+    expect(checkScript([word('laddu', 'ਲੱਡੂ')], 'en')[0]).toMatchObject({
+      labelLocal: 'laddu',
+      doubtful: true,
+    });
+    // Punjabi script on a Hindi board, and mixed Latin + Devanagari
+    expect(checkScript([word('laddu', 'ਲੱਡੂ')], 'hi')[0].doubtful).toBe(true);
+    expect(checkScript([word('steel pot', 'steel पॉट')], 'hi')[0].doubtful).toBe(true);
+    // Valid scripts stay unflagged
+    expect(checkScript([word('pillow', 'pillow')], 'en')[0]).toMatchObject({
+      labelLocal: 'pillow',
+      doubtful: false,
+    });
+    expect(checkScript([word('laddu', 'ಲಡ್ಡು')], 'kn')[0].doubtful).toBe(false);
+    expect(checkScript([word('laddu', 'लाडू')], 'mr')[0].doubtful).toBe(false);
+    expect(checkScript([word('laddu', 'லட்டு')], 'kn')[0].doubtful).toBe(true);
   });
 });
 

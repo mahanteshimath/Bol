@@ -156,26 +156,34 @@ export function parseVerdicts(text: string, count: number): boolean[] {
 }
 
 const SCRIPTS: Record<string, RegExp> = {
-  kn: /[\u0C80-\u0CFF]/,
-  hi: /[\u0900-\u097F]/,
-  mr: /[\u0900-\u097F]/,
-  ta: /[\u0B80-\u0BFF]/,
-  te: /[\u0C00-\u0C7F]/,
+  en: /\p{Script=Latin}/u,
+  kn: /\p{Script=Kannada}/u,
+  hi: /\p{Script=Devanagari}/u,
+  mr: /\p{Script=Devanagari}/u,
+  ta: /\p{Script=Tamil}/u,
+  te: /\p{Script=Telugu}/u,
 };
+const LETTER = /\p{L}/gu;
+
+/** True when `word` has at least one letter and every letter belongs to `language`'s script. */
+export function inScript(word: string, language: string) {
+  const script = SCRIPTS[language];
+  if (!script) return true;
+  const letters = word.match(LETTER);
+  return !!letters && letters.every((ch) => script.test(ch));
+}
 
 /**
- * Free script check after the self-check: an English board's home word is the English word; any
- * other language's word must be in that language's script, or the card is flagged (Nova sometimes
- * answers in Latin letters or another Indian script).
+ * Free script check after the self-check: a card whose home-language word is not in the board
+ * language's script is flagged (e.g. Hindi in Latin letters, Punjabi script on an English/Hindi
+ * board, or mixed scripts). English boards still normalise `labelLocal` to the English `label`.
  */
 export const checkScript = (cards: readonly Suggestion[], language: string): Suggestion[] =>
-  cards.map((s) =>
-    language === 'en'
-      ? { ...s, labelLocal: s.label }
-      : SCRIPTS[language] && !SCRIPTS[language].test(s.labelLocal)
-        ? { ...s, doubtful: true }
-        : s,
-  );
+  cards.map((s) => {
+    const wrong = !inScript(s.labelLocal || (language === 'en' ? s.label : ''), language);
+    const out = language === 'en' ? { ...s, labelLocal: s.label } : s;
+    return wrong ? { ...out, doubtful: true } : out;
+  });
 
 /**
  * Second check: cards the free check can't trust go to `verify` (one short Nova yes/no call over

@@ -35,23 +35,23 @@ The two right-hand columns of the card table are for a native speaker of the chi
 
 | Photo | English | Home language | Self-check | English correct? (y/n) | Native speaker correct? (y/n) |
 |---|---|---|---|---|---|
-| 1 | egg | ಅಂಡ |  | y | y |
-| 2 | steel pot | स्टील पॉट |  | y | y |
-| 3 | pot | घड |  | y | y |
-| 5 | dough | மாவு |  | y | y |
-| 6 | biscuit | बिस्कुट |  | y | y |
-| 7 | sandwich | ಸ್ಯಾಂಡ್‌ವಿಚ್‌ | check this word | y | y |
-| 8 | incense stick | aggarbati |  | y | y |
-| 9 | pillow | pillow |  | y | y |
-| 10 | dosa | தோசை |  | y | y |
-| 11 | laddu | லட்டு |  | y | y |
-| 12 | statue | मूर्ति |  | y | y |
-| 13 | cylinder | సిలిండర్ |  | y | y |
-| 13 | pipe | పైప్ |  | y | y |
-| 14 | steel pot | स्टील पॉट |  | y | y |
-| 15 | laddu | ਲੱਡੂ |  | y | y |
-| 16 | steel plate | स्टील प्लेट |  | y | y |
-| 17 | basket | ಬಸ್ಕೆಟ್ |  | y | y |
-| 18 | biscuit | बिस्कुट |  | y | y |
-| 19 | pot | பாண்டம் |  | y | y |
-| 20 | bucket | బకెట్ |  | y | y |
+| 1 | egg | ಅಂಡ |  | y |  |
+| 2 | steel pot | स्टील पॉट |  | n |  |
+| 3 | pot | घड |  | y |  |
+| 5 | dough | மாவு |  | n |  |
+| 6 | biscuit | बिस्कुट |  | n |  |
+| 7 | sandwich | ಸ್ಯಾಂಡ್‌ವಿಚ್‌ | check this word | n |  |
+| 8 | incense stick | aggarbati |  | y |  |
+| 9 | pillow | pillow |  | y |  |
+| 10 | dosa | தோசை |  | y |  |
+| 11 | laddu | லட்டு |  | n |  |
+| 12 | statue | मूर्ति |  | y |  |
+| 13 | cylinder | సిలిండర్ |  | y |  |
+| 13 | pipe | పైప్ |  | y |  |
+| 14 | steel pot | स्टील पॉट |  | n |  |
+| 15 | laddu | ਲੱਡੂ |  | y |  |
+| 16 | steel plate | स्टील प्लेट |  | n |  |
+| 17 | basket | ಬಸ್ಕೆಟ್ |  | y |  |
+| 18 | biscuit | बिस्कुट |  | n |  |
+| 19 | pot | பாண்டம் |  | y |  |
+| 20 | bucket | బకెట్ |  | n |  |
