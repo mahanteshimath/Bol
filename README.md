@@ -6,7 +6,7 @@
 
 Bol is a communication tool for families. It is not therapy and does not diagnose anything.
 
-[![Watch the Bol demo on YouTube](https://img.youtube.com/vi/e6NxN6u9kC8/hqdefault.jpg)](https://youtu.be/e6NxN6u9kC8)
+[![Watch the Bol demo on YouTube](https://img.youtube.com/vi/MyR8aWg50Jg/hqdefault.jpg)](https://youtu.be/MyR8aWg50Jg)
 
 <p>
   <img src="docs/proof/demo-board.png" width="250" alt="A Hindi board: the sentence strip reads 'मुझे चाहिए पानी केला' above a grid of picture cards">
@@ -18,7 +18,7 @@ Bol is a communication tool for families. It is not therapy and does not diagnos
 | ------------------ | --------------------------------------------------------------------------------------- |
 | Live app (Amplify Gen 3 preview) | https://preview-hyw5--bol.amplify.app                                  |
 | Live demo (no account) | https://preview-hyw5--bol.amplify.app/demo                                          |
-| Demo video         | https://youtu.be/e6NxN6u9kC8 (under 3 minutes, with voiceover)                          |
+| Demo video         | https://youtu.be/MyR8aWg50Jg (under 3 minutes, with voiceover)                          |
 | How it was built   | [docs/AGENT_TOOLKIT.md](docs/AGENT_TOOLKIT.md), step by step with the AWS Agent Toolkit |
 | Architecture, cost | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/COST.md](docs/COST.md)              |
 
