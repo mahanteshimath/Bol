@@ -21,7 +21,7 @@ flowchart LR
   API --> REK[Rekognition]
   API --> BED[Bedrock Nova Lite]
   API --> POL[Polly]
-  EV[EventBridge Scheduler / Alexa] -.-> BR[Bridge Lambda<br/>Alexa skill pending]
+  EV[EventBridge Scheduler / Alexa] -.-> BR[Bridge Lambda<br/>Sunday report + Alexa]
   BR -.-> API
 ```
 
@@ -29,16 +29,16 @@ The `/api` endpoints run in Amplify Gen 3's single Node.js 24 compute function, 
 
 ## Gen 3 building blocks
 
-| Concern | Gen 3 piece | Where |
-|---|---|---|
-| Hosting | Amplify Gen 3 hosting, `*.amplify.app`, `preview` and `production` environments, SPA fallback and client routes | `amplify.jsonc` |
-| Sign-in | Better Auth, email + password, email verification required | `amplify.jsonc` `backend.auth`, `src/lib/backend.ts` |
-| Roles | `public.profiles.role` (`parent` / `therapist`), upserted on first sign-in | `migrations/…_profiles.sql` |
-| Data | PostgreSQL tables with RLS, called through the Data API | `migrations/`, `src/lib/api.ts` |
-| Server logic | Hono API in the compute function: `/api/make-cards`, `/speak`, `/report`, `/shared`, `/media/*`, `/account/delete`, `/alexa/*`, `/oauth/*`, `/cron/weekly` | `functions/bol/src/app.ts` |
-| Quotas | `ai_quota` table, one atomic upsert per use | `functions/bol/src/shared/backend.ts` |
-| Media | Private S3 bucket, keys `media/{userId}/`, presigned URLs from `/api/media/sign` | `functions/bol/src/app.ts` |
-| Schedule | EventBridge Scheduler → bridge Lambda → `/api/cron/weekly` | `infra/bridge.yaml` |
+| Concern      | Gen 3 piece                                                                                                                                                | Where                                                |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Hosting      | Amplify Gen 3 hosting, `*.amplify.app`, `preview` and `production` environments, SPA fallback and client routes                                            | `amplify.jsonc`                                      |
+| Sign-in      | Better Auth, email + password, email verification required                                                                                                 | `amplify.jsonc` `backend.auth`, `src/lib/backend.ts` |
+| Roles        | `public.profiles.role` (`parent` / `therapist`), upserted on first sign-in                                                                                 | `migrations/…_profiles.sql`                          |
+| Data         | PostgreSQL tables with RLS, called through the Data API                                                                                                    | `migrations/`, `src/lib/api.ts`                      |
+| Server logic | Hono API in the compute function: `/api/make-cards`, `/speak`, `/report`, `/shared`, `/media/*`, `/account/delete`, `/alexa/*`, `/oauth/*`, `/cron/weekly` | `functions/bol/src/app.ts`                           |
+| Quotas       | `ai_quota` table, one atomic upsert per use                                                                                                                | `functions/bol/src/shared/backend.ts`                |
+| Media        | Private S3 bucket, keys `media/{userId}/`, presigned URLs from `/api/media/sign`                                                                           | `functions/bol/src/app.ts`                           |
+| Schedule     | EventBridge Scheduler → bridge Lambda → `/api/cron/weekly`                                                                                                 | `infra/bridge.yaml`                                  |
 
 The API reaches the Data API two ways: as the user (it forwards the browser's Better Auth JWT, so RLS applies exactly as in the app) and as `service_role` (SigV4) for server-only tables and cross-owner work, where every query filters by owner explicitly. The API verifies tokens against the backend's JWKS.
 
@@ -74,7 +74,7 @@ The API reaches the Data API two ways: as the user (it forwards the browser's Be
 - Owner-only RLS on every normal table; child references are checked so nobody can attach a card to another parent's child. Server-only tables have RLS on and no grants to `anon` or `authenticated`.
 - Schema changes are new files in `migrations/`; an applied migration is never edited (`aws amplifygen3` checksums them). Full columns and policies: [BACKEND.md](BACKEND.md#2-data-model-postgres-public-schema).
 - Core words: 8 fixed cards (`src/lib/grid.ts`) seeded in the child's home language, in their own row outside the board grid. Resizing the grid never moves cards and refuses to shrink below a placed card.
-- `scripts/verify-isolation.ts` proves one parent can't see or change another parent's rows or files. On 23 Dec 2026 it passed 19/19 against the Gen 3 preview. `verify-makecards` (11/11), `verify-speak` (8/8), `verify-report` (19/19, including a real Sunday bridge run) and `verify-share` (19/19) also passed. Lighthouse mobile scored `/` 88–89 and `/demo` 86–89 for performance, with 100 for accessibility, best practices and SEO on both pages (three runs each).
+- `scripts/verify-isolation.ts` proves one parent can't see or change another parent's rows or files. On 23 Dec 2026 it passed 19/19 against the Gen 3 preview. `verify-makecards` (11/11), `verify-speak` (8/8), `verify-report` (19/19, including a real Sunday bridge run) and `verify-share` (19/19) also passed. Lighthouse mobile scored `/` 89 and `/demo` 86–88 for performance, with 100 for accessibility, best practices and SEO on both pages (three runs each).
 
 ### Device copy, speaking, PWA
 

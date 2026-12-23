@@ -16,14 +16,14 @@ Read the story behind it on AWS Builder Center: [Bol: a talking board built from
   <img src="docs/proof/demo-report.png" width="250" alt="A weekly report: taps, new words and two-word sentences against last week, with bar charts">
 </p>
 
-|                    |                                                                                         |
-| ------------------ | --------------------------------------------------------------------------------------- |
-| Live app (Amplify Gen 3 preview) | https://preview-hyw5--bol.amplify.app                                  |
-| Live demo (no account) | https://preview-hyw5--bol.amplify.app/demo                                          |
-| Demo video         | https://youtu.be/hat6-OETeHM (under 3 minutes, with voiceover)                          |
-| Article            | [AWS Builder Center](https://builder.aws.com/project/3NpCaU0BkBWOrAAc4w9Hexb6gpg/bol-a-talking-board-built-from-a-childs-own-world) |
-| How it was built   | [docs/AGENT_TOOLKIT.md](docs/AGENT_TOOLKIT.md), step by step with the AWS Agent Toolkit |
-| Architecture, cost | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/COST.md](docs/COST.md)              |
+|                                  |                                                                                                                                     |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Live app (Amplify Gen 3 preview) | https://preview-hyw5--bol.amplify.app                                                                                               |
+| Live demo (no account)           | https://preview-hyw5--bol.amplify.app/demo                                                                                          |
+| Demo video                       | https://youtu.be/hat6-OETeHM (under 3 minutes, with voiceover)                                                                      |
+| Article                          | [AWS Builder Center](https://builder.aws.com/project/3NpCaU0BkBWOrAAc4w9Hexb6gpg/bol-a-talking-board-built-from-a-childs-own-world) |
+| How it was built                 | [docs/AGENT_TOOLKIT.md](docs/AGENT_TOOLKIT.md), step by step with the AWS Agent Toolkit                                             |
+| Architecture, cost               | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/COST.md](docs/COST.md)                                                          |
 
 ## The problem
 
@@ -80,17 +80,17 @@ flowchart LR
   T[Therapist] -->|verified email, active 90-day share| API
   BR[Bridge Lambda] --> API
   EV[EventBridge Scheduler<br/>Sunday 20:00 IST] --> BR
-  AX[Alexa directives<br/>skill pending] -.-> BR
+  AX[Alexa directives<br/>needs console skill] -.-> BR
 ```
 
-Amplify Gen 3 provides the website, Better Auth, PostgreSQL and the Data API. Bol's Node.js 24 compute serves its API; it calls AWS AI services and signs private S3 media URLs after checking the caller. The external bridge (`infra/bridge.yaml`, deployed as the `bol-bridge-preview` stack) runs the Sunday report on an EventBridge Scheduler schedule. It will also forward Alexa Smart Home directives once the Alexa skill is configured, which is still pending ([docs/ALEXA.md](docs/ALEXA.md)).
+Amplify Gen 3 provides the website, Better Auth, PostgreSQL and the Data API. Bol's Node.js 24 compute serves its API; it calls AWS AI services and signs private S3 media URLs after checking the caller. The external bridge (`infra/bridge.yaml`, deployed as the `bol-bridge-preview` stack) runs the Sunday report on an EventBridge Scheduler schedule. It already forwards Alexa Smart Home directives to `/api/alexa/directive`; the doorbell rings once the Smart Home skill is created in the Alexa developer console ([docs/ALEXA.md](docs/ALEXA.md)). Card suggestions get a second AI check, and doubtful ones are marked "Check this word" for the parent.
 
-| Service | Bol uses it for |
-| --- | --- |
-| AWS Amplify Gen 3 | Hosting, Node.js compute, Better Auth, PostgreSQL and the Data API |
-| PostgreSQL RLS | Owner-only tables, share metadata, and server-only quota/Alexa tables |
-| Amazon S3 | Private photos and recordings, accessed with short-lived presigned URLs |
-| Rekognition, Bedrock Nova Lite, Polly | Scene cards, coach notes, and fallback speech |
+| Service                               | Bol uses it for                                                                                |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| AWS Amplify Gen 3                     | Hosting, Node.js compute, Better Auth, PostgreSQL and the Data API                             |
+| PostgreSQL RLS                        | Owner-only tables, share metadata, and server-only quota/Alexa tables                          |
+| Amazon S3                             | Private photos and recordings, accessed with short-lived presigned URLs                        |
+| Rekognition, Bedrock Nova Lite, Polly | Scene cards, coach notes, and fallback speech                                                  |
 | EventBridge Scheduler + bridge Lambda | Sunday report schedule (live on preview); Alexa Smart Home forwarding once the skill is set up |
 
 More detail, including the three main flows and the design decisions, is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
@@ -142,8 +142,8 @@ The `scripts/verify-*.ts` checks create and delete temporary preview users and d
 
 ### Settings you might change
 
-| What                                     | Where                                                   | Default                 |
-| ---------------------------------------- | ------------------------------------------------------- | ----------------------- |
+| What                                     | Where                                                            | Default                 |
+| ---------------------------------------- | ---------------------------------------------------------------- | ----------------------- |
 | Bedrock model                            | `NOVA_MODEL_ID` in `functions/bol/src/makeCards/config.ts`       | `amazon.nova-lite-v1:0` |
 | Scans per parent per day                 | `MAX_PER_DAY` in `functions/bol/src/makeCards/config.ts`         | 30                      |
 | Computer-voice words per parent per day  | `MAX_PER_DAY` in `functions/bol/src/speakFallback/handler.ts`    | 300                     |
@@ -153,16 +153,16 @@ The `scripts/verify-*.ts` checks create and delete temporary preview users and d
 
 ## Quality
 
-- `npm run lint`, `npm run typecheck`, `npm test` (71 unit tests) and `npm run build` run in [CI](.github/workflows/ci.yml) on every push. The demo browser test passes on a 412 × 915 viewport against the Gen 3 preview and fails on any request that leaves the site.
+- `npm run lint`, `npm run typecheck`, `npm test` (76 unit tests) and `npm run build` run in [CI](.github/workflows/ci.yml) on every push. The demo browser test passes on a 412 × 915 viewport against the Gen 3 preview and fails on any request that leaves the site.
 - `BoardGrid.test.tsx` and `grid.test.ts` fail if a card ever moves: on tap, on glow, on resize or when a card is added.
-- Lighthouse 12 (mobile), three runs per page on the Gen 3 preview, 23 Dec 2026:
+- Lighthouse 12 (mobile), three runs per page on the current Gen 3 preview build, 23 Dec 2026:
 
   | Page    | Performance | Accessibility | Best practices | SEO |
   | ------- | ----------- | ------------- | -------------- | --- |
-  | `/`     | 88–89       | 100           | 100            | 100 |
-  | `/demo` | 86–89       | 100           | 100            | 100 |
+  | `/`     | 89, 89, 89  | 100           | 100            | 100 |
+  | `/demo` | 86, 88, 87  | 100           | 100            | 100 |
 
-  Layout shift is 0 on both pages and LCP is 1.7–2.1 s. Performance moves a few points between runs with network timing; the ranges are from three runs each.
+  Layout shift is 0 on both pages; LCP is 1.85–1.86 s on `/` and 2.0–2.5 s on `/demo`. Performance moves a few points between runs with network timing; the ranges are from three runs each.
 
 - Live checks against the Gen 3 preview, 23 Dec 2026: `verify-isolation` 19/19, `verify-makecards` 11/11, `verify-speak` 8/8, `verify-report` 19/19 (including the Sunday bridge run) and `verify-share` 19/19. Each script creates and deletes its own test users.
 

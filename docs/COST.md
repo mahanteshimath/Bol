@@ -8,7 +8,7 @@ The backend uses 0.5 BCU while awake, scales with load, and goes to sleep after 
 
 ## Other AWS services
 
-The Basic plan covers Amplify only. Bol's S3 bucket, Rekognition, Bedrock Nova Lite and Polly are separate AWS services billed at their own rates. The bridge Lambda and EventBridge schedule in `infra/bridge.yaml` are also outside the Amplify plan. They are deployed for preview as the `bol-bridge-preview` stack. One 128 MB invocation of 1–4 s a week is about $0.0001 a month, Scheduler's first 14 million invocations a month are free, and the logs are a few KB, so the bridge rounds to $0.00 a month. Alexa forwarding is not active until the skill is set up ([ALEXA.md](ALEXA.md)).
+The Basic plan covers Amplify only. Bol's S3 bucket, Rekognition, Bedrock Nova Lite and Polly are separate AWS services billed at their own rates. The bridge Lambda and EventBridge schedule in `infra/bridge.yaml` are also outside the Amplify plan. They are deployed for preview as the `bol-bridge-preview` stack. One 128 MB invocation of 1–4 s a week is about $0.0001 a month, Scheduler's first 14 million invocations a month are free, and the logs are a few KB, so the bridge rounds to $0.00 a month. The bridge also forwards Alexa directives; they start once the Smart Home skill exists ([ALEXA.md](ALEXA.md)) and cost the same fraction of a cent per press.
 
 | Service                    | Price                                                        | Bol uses it for                                 |
 | -------------------------- | ------------------------------------------------------------ | ----------------------------------------------- |
@@ -19,13 +19,14 @@ The Basic plan covers Amplify only. Bol's S3 bucket, Rekognition, Bedrock Nova L
 
 ## What one action costs
 
-| Action                       | Calls behind it                                                                               | Cost                         |
-| ---------------------------- | --------------------------------------------------------------------------------------------- | ---------------------------- |
-| **Snap a scene** (4–6 cards) | 1 Rekognition image ($0.0010), Nova about 2,200 in / 550 out tokens ($0.00026), a few S3 PUTs | **about $0.0015**            |
-| **Polly voice for one card** | about 10 characters ($0.00016); made once per card, then saved to S3 and on the phone         | **$0.00016**                 |
-| **Weekly report**            | Nova about 1,000 in / 100 out tokens                                                          | **about $0.0001**            |
-| **A day of taps**            | taps queue on the phone and merge into one `usage_days` row every 60 s while online           | inside the Amplify allowance |
-| **Opening the demo**         | about 1 MB of static files; no backend or AI call at all                                      | inside the Amplify allowance |
+| Action                                   | Calls behind it                                                                                        | Cost                         |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------- |
+| **Snap a scene** (4–6 cards)             | 1 Rekognition image ($0.0010), Nova about 2,200 in / 550 out tokens ($0.00026), a few S3 PUTs          | **about $0.0015**            |
+| **Self-check** (when a card is doubtful) | 1 more Nova call with small crops, about 1,000 in / 30 out tokens; counts as a scan in the daily limit | **about $0.0001**            |
+| **Polly voice for one card**             | about 10 characters ($0.00016); made once per card, then saved to S3 and on the phone                  | **$0.00016**                 |
+| **Weekly report**                        | Nova about 1,000 in / 100 out tokens                                                                   | **about $0.0001**            |
+| **A day of taps**                        | taps queue on the phone and merge into one `usage_days` row every 60 s while online                    | inside the Amplify allowance |
+| **Opening the demo**                     | about 1 MB of static files; no backend or AI call at all                                               | inside the Amplify allowance |
 
 Nova token counts come from ten real scans (1,725–3,178 input and 167–555 output tokens).
 
