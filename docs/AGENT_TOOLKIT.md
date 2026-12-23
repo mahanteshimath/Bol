@@ -539,3 +539,17 @@ The brief called this "Step 11", but Steps 11 and 12 already exist, so it is log
 - Bench completed 12/12 scenes, 0 errors, both languages; cards per photo unchanged (2.08 Hindi, 2.00 Kannada).
 - Gloss call count and tokens read with `aws amplifygen3 logs get -e preview --filter glossTokens`: 25 of 25 scene calls in the run made it.
 - `npm test` 86 passed, lint/typecheck pass; `verify-makecards` 12/12 on `batzp9wyj1`.
+
+### 14.C Real before/after image for the article
+
+**What and why.** The article needs one honest before/after picture. The existing `docs/proof/before-after.png` (commit `c7f6231`) didn't fit this brief: both halves were the routed app board with Hindi labels, it wasn't a phone view, and it was 905 KB. So a new one was made, and `docs/proof/*` were left as they were.
+
+- `scripts/capture-before-after.ts` (rewritten): the left side is a generic 3×4 grid of Twemoji symbols (CC-BY 4.0) with English-only labels, drawn at a 412 px phone width. The right side is a real Playwright run of the live preview `/demo` at a 412×915 phone viewport: `/demo/snap` → "Find the things in this photo" → "Add 4 cards" → "Open the board". Nothing is routed or mocked. The screenshot runs from the sentence bar down to the last photo card, and sharp composites both sides into a 1600×900 palette PNG with the titles and the caption strip.
+- Output: `docs/illustrations/bol-before-after.png`.
+
+**Verified**
+
+- 1600×900 PNG, 103 KB (limit 600 KB), checked with `sharp().metadata()`.
+- Inspected visually: the right side shows the Hindi core board plus the four crops from the CC0 breakfast photo (पैनकेक, जग, हॉट चॉकलेट, काँटा).
+- Ran with `NODE_OPTIONS=--use-system-ca`, because the corporate proxy's certificate isn't in Node's own store.
+- `npm run lint` and `npm run typecheck` pass.
