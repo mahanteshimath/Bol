@@ -1,0 +1,26 @@
+﻿scene,file,category,english,hindi,kannada,check this word (hi),check this word (kn),object correct (y/n),Hindi name correct (y/n),Kannada name correct (y/n),reviewer,suggested Hindi,suggested Kannada,pre-check note
+1,breakfast-table.jpg,breakfast-table,pancake,pankeik,ಪ್ಯಾನ್ಕೇಕ್,yes,no,,n,y,"AI pre-check, not native: please confirm",पैनकेक,,Hindi in Latin script (flag worked)
+1,breakfast-table.jpg,breakfast-table,pitcher,pitchar,ಪಿಚರ್,yes,no,,n,y,"AI pre-check, not native: please confirm",जग,ಜಗ್,Hindi in Latin script (flag worked)
+1,breakfast-table.jpg,breakfast-table,coffee,kaapi,ಹಾಟ್ ಚಾಕೋಲೇಟ್,yes,no,,n,n,"AI pre-check, not native: please confirm",कॉफ़ी,ಕಾಫಿ,"Kannada says 'hot chocolate', English says 'coffee'. Check the photo: one of them is wrong. Kannada flag missed it"
+1,breakfast-table.jpg,breakfast-table,fork,fork,ಫೋರ್ಕ್,yes,no,,n,y,"AI pre-check, not native: please confirm",काँटा,,Hindi in Latin script (flag worked)
+2,kitchen-table.jpg,kitchen,chappal,चप्पल,,no,,,y,n,"AI pre-check, not native: please confirm",,ಚಪ್ಪಲಿ,Kannada word missing. English should be 'slipper'. A slipper on a kitchen table is odd: check the photo
+2,kitchen-table.jpg,kitchen,bread,रोटी,ರೋಟಿ,no,no,,y,y,"AI pre-check, not native: please confirm",ब्रेड (if loaf),ಬ್ರೆಡ್ (if loaf),Right only if it's a flatbread; a loaf is ब्रेड / ಬ್ರೆಡ್
+2,kitchen-table.jpg,kitchen,cup,कप,ಕಪ್ಪು,yes,no,,y,n,"AI pre-check, not native: please confirm",,ಕಪ್,Kannada ಕಪ್ಪು means 'black'. Hindi flag was a false alarm; Kannada flag missed it
+2,kitchen-table.jpg,kitchen,spoon,चम्मच,ಚಮಚ,no,no,,y,y,"AI pre-check, not native: please confirm",,,
+3,kitchen-counter.jpg,kitchen,chair,kursi,ಚೇರ್,yes,no,,n,y,"AI pre-check, not native: please confirm",कुर्सी,ಕುರ್ಚಿ,Hindi in Latin script; ಕುರ್ಚಿ is the more natural Kannada
+4,chefs-station.jpg,kitchen,pan,tawa,ಪ್ಯಾನ್,yes,no,,n,y,"AI pre-check, not native: please confirm",पैन / तवा,,"Hindi in Latin script; तवा is a flat griddle, check which it is"
+4,chefs-station.jpg,kitchen,knife,chaaku,ಮಚ್ಚೆ,yes,no,,n,n,"AI pre-check, not native: please confirm",चाकू,ಚಾಕು,Kannada ಮಚ್ಚೆ means a mole or spot on skin. Kannada flag missed it
+4,chefs-station.jpg,kitchen,pepper,kaali mirch,ಮೆಣಸು,yes,no,,n,y,"AI pre-check, not native: please confirm",काली मिर्च / शिमला मिर्च,ಕರಿಮೆಣಸು / ದಪ್ಪ ಮೆಣಸಿನಕಾಯಿ,Hindi in Latin script; black pepper vs bell pepper depends on the photo
+5,coffee-table.jpg,breakfast-table,cup,कप,ಕಾಫಿ ಕಪ್,no,no,,y,y,"AI pre-check, not native: please confirm",,,
+6,fruit-table.jpg,breakfast-table,banana,keela,ಬಾನಾನ,yes,no,,n,n,"AI pre-check, not native: please confirm",केला,ಬಾಳೆಹಣ್ಣು,Hindi in Latin script; ಬಾನಾನ isn't a Kannada word. Kannada flag missed it
+6,fruit-table.jpg,breakfast-table,plant,poda,ಸಸ್ಯ,yes,no,,n,y,"AI pre-check, not native: please confirm",पौधा,ಗಿಡ,Hindi in Latin script; ಗಿಡ is the more everyday Kannada
+6,fruit-table.jpg,breakfast-table,orange,santha,ಕೆಂಪು ಹಣ್ಣು,yes,no,,n,n,"AI pre-check, not native: please confirm",संतरा,ಕಿತ್ತಳೆ,Kannada says 'red fruit'. Kannada flag missed it
+7,dining-table.jpg,breakfast-table,plant,पौधा,ಸಸ್ಯ,no,no,,y,y,"AI pre-check, not native: please confirm",,ಗಿಡ,
+8,karnataka-thali.jpg,breakfast-table,spoon,चम्मच,ಸ್ಪೂನ್,no,no,,y,y,"AI pre-check, not native: please confirm",,ಚಮಚ,Only one card from a full thali: the model missed the food
+9,study-desk-1.jpg,school-bag,laptop,लैपटॉप,ಲ್ಯಾಪ್ಟಾಪ್,no,no,,y,y,"AI pre-check, not native: please confirm",,,
+9,study-desk-1.jpg,school-bag,pen,पेन,ಪೆನ್,no,no,,y,y,"AI pre-check, not native: please confirm",,,
+10,study-desk-2.jpg,school-bag,laptop,लैपटॉप,ಲ್ಯಾಪ್ಟಾಪ್,no,no,,y,y,"AI pre-check, not native: please confirm",,,
+10,study-desk-2.jpg,school-bag,cup,कप,ಕಪ್,no,no,,y,y,"AI pre-check, not native: please confirm",,,
+11,school-supplies.jpg,school-bag,scissors,कैंची,ಕತ್ತರಿಸು,no,no,,y,n,"AI pre-check, not native: please confirm",,ಕತ್ತರಿ,Kannada ಕತ್ತರಿಸು is the verb 'to cut'. Kannada flag missed it
+12,living-room.jpg,living-room,sofa,सोफ़ा,ಬ್ಲ್ಯಾಕ್ಬೋರ್ಡ್,no,no,,y,n,"AI pre-check, not native: please confirm",,ಸೋಫಾ,Kannada says 'blackboard'. Kannada flag missed it
+12,living-room.jpg,living-room,handbag,हैंडबैग,ಹ್ಯಾಂಡ್ಬ್ಯಾಗ್,no,no,,y,y,"AI pre-check, not native: please confirm",,,
