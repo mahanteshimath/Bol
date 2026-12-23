@@ -480,11 +480,12 @@ The brief called this "Step 11", but Steps 11 and 12 already exist, so it is log
 - **Alexa hand steps** (`f526630`, `e96fbd0`). `docs/ALEXA.md` gives the numbered console steps and the secrets to set. `scripts/verify-alexa.ts` checks the OAuth redirect allow-list, signs in, presses HELP twice (`{}`, then `TOO_SOON`) and asks a human to confirm the chime.
 - **Headroom** (`ced8c8b`). `docs/PRODUCTION.md` §7 covers Basic-plan headroom, uptime options and a filtered $5 budget.
 - **Before/after image** (`c7f6231`). `scripts/capture-before-after.ts` screenshots the live `/demo` twice: once with Twemoji stock icons and once with the real photo crops. Output: `docs/proof/before-after.png` (1600×900) and `docs/proof/cover.png` (1200×630).
-- **Benchmark doc** (`139e896`). `docs/BENCHMARK.md` has the method, the cost estimate, score placeholders and the manual-timing protocol. Private photos in `bench/photos/mine/` are git-ignored.
+- **Benchmark doc** (`139e896`, `1c6c364`). `docs/BENCHMARK.md` has the method, the cost estimate, score placeholders and the manual-timing protocol. Private photos in `bench/photos/mine/` are git-ignored. Twelve CC0 multi-object scenes are committed in `bench/photos/cc0/` with `bench/SOURCES.md`.
+- **12-scene live benchmark run** (2026-12-23, approved at ~$0.05). Ran `scripts/bench-cards.ts` against `https://preview-hyw5--bol.amplify.app/api` (24 `/api/make-cards` calls across Hindi and Kannada + 12 Rekognition `DetectLabels` calls; throwaway account and media deleted on completion). Result: 12 scenes, 0 errors, 25 cards (2.1/scene), median 6.4 s / p90 9.4 s upload-to-suggestions, 12/25 Hindi cards flagged "Check this word" (11 caught by `checkScript` for romanised Latin output), 0/24 Kannada cards flagged. Wrote `bench/results/raw.json`, `bench/results/scenes.csv`, `bench/review.csv` (empty review columns ready for native speakers) and updated `docs/BENCHMARK.md` via `scripts/bench-score.ts`.
 
 **Departures and why**
 
-- **Benchmark not run.** It costs money (about $0.13), so it waits for the owner's OK (rule 3).
+- **12 CC0 scenes instead of 30 Indian scenes.** Owner chose option 2 (use the 12 staged CC0 scenes first; add private Indian home photos in `bench/photos/mine/` later). Only 1 of the 12 (`karnataka-thali.jpg`) is Indian; bathroom, toy corner and puja shelf are not covered yet.
 - **Manual vs snap times not scripted.** A script can't honestly time a person cropping, typing and recording. The protocol in `BENCHMARK.md` needs a human with a stopwatch.
 - **Before/after provenance.** The "breakfast" photo is a CC0 Wikimedia Commons image, not a real child's table, and "Arjun" is the demo persona. The demo's Hindi words were written by hand (`scripts/build-demo-assets.ts`); the boxes and English words came from real Rekognition and Nova output. The stock side uses Twemoji (CC-BY 4.0) and needs attribution.
 - **No uptime check or budget created.** Both are new AWS resources, so they need a yes. An unfiltered $5 budget would fire at once: the account's other workloads (Bedrock Kimi K3.1 ≈ $224 in December) are not Bol's.
@@ -494,3 +495,4 @@ The brief called this "Step 11", but Steps 11 and 12 already exist, so it is log
 
 - `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` pass. No app code changed, so no deploy was needed. `/`, `/demo`, `/app/board` and `/privacy` on preview return 200.
 - The images were inspected visually. The OAuth probes were checked live: the Alexa redirect gives 302 and a foreign redirect gives 400.
+- `scripts/bench-cards.ts` completed 12/12 scenes with 0 errors and cleaned up its throwaway user and S3 media; `scripts/bench-score.ts` updated `docs/BENCHMARK.md`.

@@ -4,12 +4,12 @@ How often does one photo of a real Indian home turn into the right cards, named 
 
 ## Status
 
-| Step                                                                                                         | State                                                                                                                         |
-| ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| Photo set: **12 CC0 scenes so far** (target 30; only 1 is Indian; no bathroom, toy corner or puja shelf yet) | [bench/SOURCES.md](../bench/SOURCES.md)                                                                                       |
-| Run against the live API (`scripts/bench-cards.ts`)                                                          | **Not run yet.** Waiting for the owner's OK on cost: about **$0.05** for the 12 scenes now (`--dry`), **$0.13** at 30 (below) |
-| Native-speaker review (`bench/review.csv`)                                                                   | Waiting for the run                                                                                                           |
-| Manual baseline (6 cards by hand vs one snap)                                                                | Protocol below; **times not recorded yet**                                                                                    |
+| Step                                                                                                         | State                                                                                                                                             |
+| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Photo set: **12 CC0 scenes so far** (target 30; only 1 is Indian; no bathroom, toy corner or puja shelf yet) | [bench/SOURCES.md](../bench/SOURCES.md)                                                                                                           |
+| Run against the live API (`scripts/bench-cards.ts`)                                                          | **Done (2026-12-23) on 12 CC0 scenes** against preview (`≈ $0.05`). 25 cards suggested, 0 errors, median 6.4 s / p90 9.4 s.                       |
+| Native-speaker review (`bench/review.csv`)                                                                   | **Ready for review** — 25 rows with empty review columns in [bench/review.csv](../bench/review.csv). Run `npx tsx scripts/bench-score.ts` after. |
+| Manual baseline (6 cards by hand vs one snap)                                                                | Protocol below; **times not recorded yet**                                                                                                        |
 
 ## Method
 
@@ -38,12 +38,21 @@ How often does one photo of a real Indian home turn into the right cards, named 
 ## Results
 
 <!-- score -->
+| Measure | Result |
+|---|---|
+| Scenes run | 12 |
+| Cards suggested | 25 (2.1 a scene) |
+| Object correct | not reviewed yet |
+| Hindi name correct | not reviewed yet |
+| Kannada name correct | not reviewed yet |
+| Self-check on wrong Hindi cards | not reviewed yet |
+| Self-check on wrong Kannada cards | not reviewed yet |
+| Seconds, upload to suggestions | median 6.4, p90 9.4 |
 
-Not run yet. After the run, `scripts/bench-score.ts` replaces this block with: cards suggested per scene, % object correct, % Hindi and Kannada names correct, self-check caught / missed / false alarms per language, and median and p90 seconds per scene.
-
+Scored 2026-12-23 by `scripts/bench-score.ts`.
 <!-- /score -->
 
-Raw data, once the run is done: [bench/results/scenes.csv](../bench/results/scenes.csv) (one row per scene: labels Rekognition found, cards, names, flags, seconds), [bench/results/raw.json](../bench/results/raw.json), and the review sheet [bench/review.csv](../bench/review.csv).
+Raw data: [bench/results/scenes.csv](../bench/results/scenes.csv) (one row per scene: labels Rekognition found, cards, names, flags, seconds), [bench/results/raw.json](../bench/results/raw.json), and the review sheet [bench/review.csv](../bench/review.csv).
 
 ## Manual baseline: 6 cards by hand vs one snap
 
