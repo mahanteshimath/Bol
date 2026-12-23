@@ -2,7 +2,7 @@ Meet Bol (बोल, "speak"): a talking board built from your own world. For a 
 
 Snap the breakfast table → Rekognition + Nova Lite turn it into Hindi/English cards in the next free spaces. Nothing else moves. Record words in Amma's voice, get a Sunday report for the therapist, works offline, in 6 Indian languages.
 
-New for elderly and paralysed users: big tiles, a quick-needs row, one-switch scanning, hands-free dwell for head-mouse or eye-gaze, and a HELP button that rings every Alexa Echo in the house with one click to connect.
+New for elderly and paralysed users: big tiles, a quick-needs row, one-switch scanning, hands-free dwell for head-mouse or eye-gaze, and a HELP button. Alexa speaking each sentence works today with a Voice Monkey token; ringing every Echo for HELP is coming next.
 
 Runs on AWS Amplify Gen 3 (hosting, Better Auth, Postgres) plus Bedrock, Rekognition and Polly.
 

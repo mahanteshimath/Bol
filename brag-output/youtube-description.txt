@@ -1,0 +1,14 @@
+#AWSAmplifyCompetition
+My entry for the AWS Amplify Your Ideas Competition (Personal Expression).
+
+Bol (बोल, "speak") is a talking board built from your own world, for a nonverbal child, a grandparent, anyone. Snap a photo of the breakfast table and Amazon Rekognition plus Bedrock Nova Lite turn it into picture cards in your home language. Record words in Amma's voice, use big tiles, one-switch scanning or hands-free dwell, get a weekly report (on demand, and every Sunday) to share read-only with a therapist, and use it offline in six Indian languages.
+
+Runs on AWS Amplify Gen 3 (Basic plan, $0) with Better Auth, Postgres, a Node.js 24 API, Rekognition, Bedrock and Polly.
+
+Live demo (no account): https://preview-hyw5--bol.amplify.app/demo
+Code (MIT): https://github.com/mahanteshimath/Bol
+Article: https://builder.aws.com/project/3NpCaU0BkBWOrAAc4w9Hexb6gpg/bol-a-talking-board-built-from-a-childs-own-world
+
+Credits: card pictures are Twemoji by Twitter/X, CC-BY 4.0. Music and voice-over are original (generated), sound effects are CC0 (Kenney), the breakfast photo is CC0.
+
+#AAC #Accessibility #AWS #Bedrock #BuildOnAWS

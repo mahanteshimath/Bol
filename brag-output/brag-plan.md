@@ -1,13 +1,13 @@
 # Bol — brag plan
 
-**Tone:** polished / app-store, with the creative direction "warm, real family story". **Format:** landscape 1920×1080 at 30 fps. **Voice:** on (Kokoro `af_heart`). **Length:** 2:52.5. The user asked for under 3 minutes covering all features, which overrides brag's 15–25 s default.
+**Tone:** polished / app-store, with the creative direction "warm, real family story". **Format:** landscape 1920×1080 at 30 fps. **Voice:** on (Kokoro `af_heart`). **Length:** 2:53.8. The user asked for under 3 minutes covering all features, which overrides brag's 15–25 s default.
 
 ## Rubric
 1. **What it is:** a talking board (AAC) for nonverbal children, and for elderly or paralysed adults (big tiles, quick needs, switch scanning, dwell, HELP to Alexa), built from a photo of the person's own world.
 2. **Who it's for:** parents like Priya in Bengaluru, whose son Arjun is 6, autistic and nonverbal.
 3. **The wow:** one photo becomes 4–8 picture cards in the home language, and those cards speak in Amma's own voice.
 4. **Real UI:** the live `/demo`, recorded with Playwright. Signed-in screens are recreated from the app's real copy and colours.
-5. **Claims:** about $0.0015 per scene, about $2/month for 10 families, Lighthouse accessibility 100, tap targets 48px+, works offline, 6 languages.
+5. **Claims** (each checked against `docs/COST.md` and the Gen 3 Lighthouse runs of 23 Dec 2026): Amplify Basic plan $0, about $0.0015 per scene, daily quotas cap the worst case near $2.80 per family a month, Lighthouse accessibility 100, tap targets 48px+, works offline, 6 languages, weekly report run by the deployed EventBridge Scheduler bridge. Alexa is described as "coming next" because the skill is not published.
 6. **Hook:** "Arjun is six. He knows exactly what he wants. He just can't say it."
 7. **Proof:** a real tap → real Polly audio, and a real snap → 4 cards that land without anything else moving.
 8. **Stack:** Amplify Gen 3, Better Auth, PostgreSQL, Node.js 24 API, S3, Rekognition, Bedrock Nova Lite, Polly.
@@ -16,7 +16,7 @@
 ## Storyboard (duration flexes to VO)
 | # | Scene | Visual | SFX |
 |---|---|---|---|
-| 1 | hook | Big type over the breakfast scene photo | soft riser |
+| 1 | hook | Big type over the breakfast scene photo, then a competition card "AWS Amplify Your Ideas Competition · Personal Expression" (spoken, vo01b) | soft riser |
 | 2 | problem | Old way: cards added one at a time, generic clip-art | — |
 | 3 | landing | Clip 01: landing → Try the demo | tap |
 | 4 | sentence | Clip 02: I want + water + banana → Speak, with real Polly audio | Polly words |
@@ -25,15 +25,30 @@
 | 7 | grid | Recreated board: cards never move, time-of-day amber glow, category colours | — |
 | 7a | access | Clip 05: carer ticks big tiles, quick needs, HELP, sets scan; jump-cut to rows scanning, two switch presses pick पानी, Speak; on-screen PRESS switch | click per press, Polly water |
 | 7b | dwell | Clip 06: pointer rests on दर्द, दवा, Speak, then HELP; alarm | click per pick, Hindi sentence, siren |
-| 7c | alexa | Graphic: Connect Alexa → Connected, HELP rings Echo in Kitchen/Bedroom/Living room, Voice Monkey token, sentence bubbles | click, doorbell chime |
+| 7c | alexa | Graphic: Connect Alexa (marked "Coming next"), HELP rings Echo in Kitchen/Bedroom/Living room, Voice Monkey token, sentence bubbles | click, doorbell chime |
 | 8 | report | Clip 04: weekly report (214, +22%, words) plus a share card (therapist, 90 days, read-only) | — |
 | 9 | everywhere | Offline badge, PWA install, 6 language chips | pop |
 | 10 | safe | Child lock "hold for 3 seconds", Delete everything, privacy | — |
-| 11 | aws | Architecture strip, $0.0015/scene, ~$2/month, a11y 100 | pops |
-| 12 | outro | Bol mark + tagline + URL | riser hit |
+| 11 | aws | Architecture strip, $0.0015/scene, ≤$2.80 per family a month, a11y 100 | pops |
+| 12 | outro | Bol mark + tagline + competition name (spoken again) + URL | riser hit |
 
 ## Voiceover script
-The lines live in `vo-synth.py` (run `python brag-output/vo-synth.py [id ...]` to regenerate WAVs). Order: vo01–vo07, vo13a/b (access), vo14a/b (dwell), vo15 (alexa), vo08–vo12. "Bol" is spoken as Hindi बोल /bˈoːl/ by splicing phonemes; espeak's English default is /bˈɑːl/.
+The lines live in `vo-synth.py` (run `python brag-output/vo-synth.py [id ...]` to regenerate WAVs). Order: vo01, vo01b (competition line), vo02–vo07, vo13a/b (access), vo14a/b (dwell), vo15 (alexa), vo08–vo12. "Bol" is spoken as Hindi बोल /bˈoːl/ by splicing phonemes; espeak's English default is /bˈɑːl/.
 
-## Music cue guidance
-Happy-beats bed (see `assets/music/cues/`), ducked to about 0.13 under the voice. It enters at a strong bar and fades out under the outro card. Cues are timing guidance only; the voice is the clock.
+## Music
+The earlier bed came from the brag skill's bundled "Happy Beats / Business Moves" track (ende.app). Its licence could not be confirmed as royalty-free, so it was removed. The current bed is generated from scratch by `music-synth.py` (a sine pad and plucked arpeggio over C-G-Am-F at 96 bpm, no samples), so it is original. It sits at volume 0.13 under the voice and fades out under the outro.
+
+## Asset sources and licences
+| Asset | Source | Licence |
+|---|---|---|
+| Music bed | `music-synth.py` (original, generated by code) | Own work, MIT with the repo |
+| Voice-over | Kokoro TTS, voice `af_heart` (`vo-synth.py`) | Model Apache-2.0 |
+| Polly clips (water, banana, pancake, hot chocolate, "I want", Hindi pain medicine) | The app's own Amazon Polly output | AWS service output |
+| UI sound effects (clicks, card slides, drops, impact) | Kenney audio packs (kenney.nl) | CC0 |
+| Siren and doorbell chime | Synthesised with code in an earlier session | Own work |
+| Card pictures | Twemoji, converted to WebP | CC-BY 4.0, credited in the app footer and the video description |
+| Breakfast scene photo | Unsplash/Wikimedia photo | CC0 |
+| Bol mark (`icon.svg`) | Own work | MIT |
+| Screen recordings | Playwright captures of the live `/demo` and the app's own UI | Own work |
+| Fonts | Nunito (Google Fonts); system Nirmala UI for Indic scripts | OFL / system font, not redistributed |
+| Third-party logos and trademarks | None used | n/a |
