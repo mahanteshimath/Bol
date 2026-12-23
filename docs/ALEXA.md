@@ -23,7 +23,7 @@ The token stays in this browser's local storage and is not synced to the backend
 
 The skill is a Smart Home skill with a single endpoint, the **Bol Help** doorbell. Account-linking OAuth endpoints and the directive handler are in the Bol API (`functions/bol/src/alexa/`). When the app calls `POST /api/alexa/help`, the API sends a `DoorbellPress` event to the Alexa Event Gateway. Presses are limited to one every 30 seconds per account.
 
-A separate Lambda bridge is required because Alexa Smart Home needs a Lambda ARN; the template is [infra/bridge.yaml](../infra/bridge.yaml). The bridge and its weekly EventBridge schedule are deployed for preview as the CloudFormation stack `bol-bridge-preview` (23 Dec 2026), and the Sunday report runs through it. Alexa HELP is still **not** active: the Smart Home skill below has not been created, the stack has no `AlexaSkillId` yet, and the preview lacks the Alexa Send Events credentials (`ALEXA_CLIENT_ID` and `ALEXA_CLIENT_SECRET`).
+A separate Lambda bridge is required because Alexa Smart Home needs a Lambda ARN; the template is [infra/bridge.yaml](../infra/bridge.yaml). The bridge and its weekly EventBridge schedule are deployed for preview as the CloudFormation stack `bol-bridge-preview` (23 Dec 2026), and the Sunday report runs through it. Alexa HELP is still **not** active. The stack's `AlexaSkillId` is set to `amzn1.ask.skill.a6078d81-9f7b-4837-ba16-8fbc7b8236ed`, a skill from the earlier Gen 2 build, so only that skill may invoke the bridge. The preview also lacks the Alexa Send Events credentials (`ALEXA_CLIENT_ID` and `ALEXA_CLIENT_SECRET`).
 
 To set it up, create a **development Smart Home skill** named "Bol Help" (not _Custom_: if the console asks for an invocation name, it is the wrong type) and use the following:
 
@@ -40,18 +40,22 @@ Once linked, the caregiver taps **Connect Alexa**, signs in with their Bol accou
 
 These need the Alexa developer console and your Amazon developer account, so they can't be scripted from this repo.
 
-1. Go to <https://developer.amazon.com/alexa/console/ask> and choose **Create Skill**. Name it `Bol Help`, choose the **Smart Home** experience/model, choose **Provision your own** hosting, and create it. Copy the **Skill ID** (`amzn1.ask.skill.…`).
+1. Go to <https://developer.amazon.com/alexa/console/ask>. If skill `amzn1.ask.skill.a6078d81-…` is still listed and is a Smart Home skill, reuse it: open it, skip step 3, and redo steps 4–6, because its endpoint and secrets belong to the old build. Otherwise choose **Create Skill**: name it `Bol Help`, choose the **Smart Home** experience/model and **Provision your own** hosting, and create it. Add the locales your Echo uses (_English (IN)_, and _Hindi (IN)_ if wanted, next to _English (US)_). Copy the **Skill ID** (`amzn1.ask.skill.…`).
 2. Get the bridge ARN:
    `aws cloudformation describe-stacks --stack-name bol-bridge-preview --region us-east-1 --profile hackathon --query "Stacks[0].Outputs[?OutputKey=='BridgeArn'].OutputValue" --output text`
 3. Let only this skill invoke the bridge by redeploying the stack with the skill ID. `UsePreviousValue` keeps the secret, which must stay equal to the environment's `BRIDGE_SECRET`:
    `aws cloudformation update-stack --stack-name bol-bridge-preview --use-previous-template --capabilities CAPABILITY_IAM --region us-east-1 --profile hackathon --parameters ParameterKey=ApiUrl,UsePreviousValue=true ParameterKey=BridgeSecret,UsePreviousValue=true ParameterKey=AlexaSkillId,ParameterValue=amzn1.ask.skill.YOUR-ID`
-4. In the skill's **Smart Home** page, paste the bridge ARN as the **Default endpoint** (North America) and save.
+4. In the skill's **Smart Home** page, paste the bridge ARN as the **Default endpoint**. If you added an India locale, also tick **Europe and India** and paste the same ARN there, then save. Amazon recommends a Lambda in eu-west-1 for those locales. The bridge is in us-east-1, which Alexa can still call; it only adds a little latency to discovery. The doorbell chime itself is sent by the API, not the bridge.
 5. Under **Account Linking**, choose _Auth Code Grant_. Set the Authorization URI to `https://preview-hyw5--bol.amplify.app/api/oauth/authorize` and the Access Token URI to `https://preview-hyw5--bol.amplify.app/api/oauth/token`. Set the Client ID to `alexa-bol`. Amplify secrets can't be read back, so pick a new random client secret, store it with `aws amplifygen3 var set LINK_CLIENT_SECRET --secret -e preview`, and paste the same value as the Client Secret. Use _HTTP Basic_ authentication (the API also accepts form credentials) and any scope, for example `bol` (the API doesn't check it). Save, then copy the three **Alexa Redirect URLs** shown; the API already accepts Alexa's redirect hosts.
 6. Under **Permissions**, turn on **Send Alexa Events** and copy its Client ID and Client Secret. Store them as preview secrets without echoing them:
    `aws amplifygen3 var set ALEXA_CLIENT_ID --secret -e preview` and `aws amplifygen3 var set ALEXA_CLIENT_SECRET --secret -e preview`
 7. Optional, for the in-app **Connect Alexa** button: `aws amplifygen3 var set VITE_ALEXA_SKILL_URL -e preview` with the skill's Dev-tab link.
 8. Redeploy preview so the new variables take effect: `aws amplifygen3 deploy -e preview`. Then, in the Alexa app on the same Amazon account, go to _Skills → Your Skills → Dev_, enable **Bol Help**, sign in with a Bol account, discover devices, and turn on doorbell announcements.
 9. Test: Settings → Alexa → **Test HELP chime**. Every Echo should chime within a few seconds.
+10. Run the end-to-end check near the Echo, with the Bol account that linked the skill. It checks the OAuth redirect rules, presses HELP (expects `{}`), presses again (expects `TOO_SOON`), and asks whether you heard the chime. It creates and deletes nothing:
+    `BOL_EMAIL=… BOL_PASSWORD=… BOL_API_URL=https://preview-hyw5--bol.amplify.app/api npx tsx scripts/verify-alexa.ts` (plus `AMPLIFY_BACKEND_URL` and `AMPLIFY_BACKEND_PUBLISHABLE_KEY`, as for the other verify scripts).
+
+Secrets this sets on the preview: `ALEXA_CLIENT_ID` and `ALEXA_CLIENT_SECRET` (step 6), `LINK_CLIENT_SECRET` only if you pick a new one (step 5), and optionally the plain variable `VITE_ALEXA_SKILL_URL` (step 7). `LINK_CLIENT_ID` (`alexa-bol`) and `BRIDGE_SECRET` are already set.
 
 ### Troubleshooting
 
