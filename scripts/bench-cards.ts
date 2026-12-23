@@ -5,6 +5,7 @@
  *
  *   npx tsx scripts/bench-cards.ts --dry    validate sources and print the cost estimate, no AWS calls
  *   npx tsx scripts/bench-cards.ts          run it (same environment as scripts/verify-*.ts, see lib.ts)
+ *   npx tsx scripts/bench-cards.ts --tag v2 write raw-v2.json, scenes-v2.csv and review-v2.csv instead, keeping the last run
  *
  * Each folder holds JPEGs (under 6 MB) and sources.json:
  *   [{ "file": "breakfast-table-1.jpg", "category": "breakfast-table", "source": "URL or 'own photo'", "licence": "CC0" | "Public domain" | "own" }]
@@ -26,6 +27,9 @@ type Card = { box: Box; label: string; labelLocal: string; doubtful?: boolean };
 type Run = { seconds: number; error?: string; cards: Card[] };
 
 const LICENCES = ['CC0', 'Public domain', 'own'];
+const tag = process.argv.includes('--tag')
+  ? `-${process.argv[process.argv.indexOf('--tag') + 1]}`
+  : '';
 const DIRS = ['bench/photos/mine', 'bench/photos/cc0'];
 const photos = DIRS.filter((d) => existsSync(join(d, 'sources.json'))).flatMap((dir) =>
   (JSON.parse(readFileSync(join(dir, 'sources.json'), 'utf8')) as Source[]).map((s) => ({
@@ -116,11 +120,11 @@ await removeUsers();
 
 mkdirSync('bench/results', { recursive: true });
 writeFileSync(
-  'bench/results/raw.json',
+  `bench/results/raw${tag}.json`,
   JSON.stringify({ date: new Date().toISOString(), api: process.env.BOL_API_URL, scenes }, null, 1),
 );
 writeFileSync(
-  'bench/results/scenes.csv',
+  `bench/results/scenes${tag}.csv`,
   csv([
     [
       'scene',
@@ -194,8 +198,8 @@ const old = existsSync('bench/review.csv')
   ? parseCsv(readFileSync('bench/review.csv', 'utf8'))
   : [];
 const answered = old.some((r) => REVIEW_COLUMNS.some((c) => r[c]?.trim()));
-const out = answered ? 'bench/review.new.csv' : 'bench/review.csv';
+const out = tag ? `bench/review${tag}.csv` : answered ? 'bench/review.new.csv' : 'bench/review.csv';
 writeFileSync(out, csv([header, ...rows]));
 console.log(
-  `Wrote bench/results/raw.json, bench/results/scenes.csv and ${out} (${rows.length} cards).`,
+  `Wrote bench/results/raw${tag}.json, bench/results/scenes${tag}.csv and ${out} (${rows.length} cards).`,
 );

@@ -162,8 +162,10 @@ const canon = (text: string) =>
     .map((w) => CANON.get(stem(w)) ?? w)
     .join(' ');
 
-/** An English gloss of the home word means the card's English label ("tumbler" ~ "cup", "black" ≁ "cup"). */
-export const sameThing = (gloss: string, label: string) => agrees(canon(gloss), [canon(label)]);
+/** An English gloss of the home word means the card's English label ("tumbler" ~ "cup", "hand bag" ~ "handbag", "black" ≁ "cup"). */
+export const sameThing = (gloss: string, label: string) =>
+  agrees(canon(gloss), [canon(label)]) ||
+  canon(gloss).replace(/ /g, '') === canon(label).replace(/ /g, '');
 
 /** `{"glosses":["glass","black"]}` → ['glass', 'black']; undefined when the reply doesn't fit `count`. */
 export function parseGlosses(text: string, count: number): string[] | undefined {

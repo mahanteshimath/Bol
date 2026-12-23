@@ -1,0 +1,1043 @@
+{
+ "date": "2026-12-23T17:14:12.727Z",
+ "api": "https://preview-hyw5--bol.amplify.app/api",
+ "scenes": [
+  {
+   "file": "breakfast-table.jpg",
+   "category": "breakfast-table",
+   "source": "https://commons.wikimedia.org/wiki/File:Breakfast_table_with_pancakes_(Unsplash).jpg",
+   "licence": "CC0",
+   "path": "bench\\photos\\cc0\\breakfast-table.jpg",
+   "labels": [
+    "Brunch",
+    "Food",
+    "Bread",
+    "Dessert",
+    "Beverage",
+    "Coffee",
+    "Coffee Cup",
+    "Plate",
+    "Cutlery",
+    "Fork"
+   ],
+   "candidates": [
+    "Plate",
+    "Coffee Cup",
+    "Bread",
+    "Coffee Cup",
+    "Coffee Cup",
+    "Fork"
+   ],
+   "hi": {
+    "seconds": 11.829,
+    "cards": [
+     {
+      "box": {
+       "left": 0.13555049896240234,
+       "top": 0.46209844946861267,
+       "width": 0.4681728780269623,
+       "height": 0.5379015207290649
+      },
+      "label": "pancake",
+      "labelLocal": "pankeik",
+      "category": "things",
+      "confidence": 0.95,
+      "doubtful": true
+     },
+     {
+      "box": {
+       "left": 0.23624269664287567,
+       "top": 0.00002458572453178931,
+       "width": 0.34309303760528564,
+       "height": 0.4144638478755951
+      },
+      "label": "pitcher",
+      "labelLocal": "pitchar",
+      "category": "things",
+      "confidence": 0.9,
+      "doubtful": true
+     },
+     {
+      "box": {
+       "left": 0.5821221470832825,
+       "top": 0.4797353744506836,
+       "width": 0.2235075980424881,
+       "height": 0.3110460042953491
+      },
+      "label": "coffee",
+      "labelLocal": "kaapi",
+      "category": "things",
+      "confidence": 0.9,
+      "doubtful": true
+     },
+     {
+      "box": {
+       "left": 0.0006128057138994336,
+       "top": 0.004303807858377695,
+       "width": 0.2261001169681549,
+       "height": 0.1945694535970688
+      },
+      "label": "fork",
+      "labelLocal": "fork",
+      "category": "things",
+      "confidence": 0.85,
+      "doubtful": true
+     }
+    ]
+   },
+   "kn": {
+    "seconds": 5.045,
+    "cards": [
+     {
+      "box": {
+       "left": 0.13555049896240234,
+       "top": 0.46209844946861267,
+       "width": 0.4681728780269623,
+       "height": 0.5379015207290649
+      },
+      "label": "pancake",
+      "labelLocal": "ಪ್ಯಾನ್‌ಕೇಕ್",
+      "category": "things",
+      "confidence": 0.95,
+      "doubtful": false
+     },
+     {
+      "box": {
+       "left": 0.23624269664287567,
+       "top": 0.00002458572453178931,
+       "width": 0.34309303760528564,
+       "height": 0.4144638478755951
+      },
+      "label": "pitcher",
+      "labelLocal": "ಪಿಚರ್",
+      "category": "things",
+      "confidence": 0.9,
+      "doubtful": true
+     },
+     {
+      "box": {
+       "left": 0.5821221470832825,
+       "top": 0.4797353744506836,
+       "width": 0.2235075980424881,
+       "height": 0.3110460042953491
+      },
+      "label": "hot chocolate",
+      "labelLocal": "ಹಾಟ್ ಚಾಕೋಲೇಟ್",
+      "category": "things",
+      "confidence": 0.9,
+      "doubtful": false
+     },
+     {
+      "box": {
+       "left": 0.0006128057138994336,
+       "top": 0.004303807858377695,
+       "width": 0.2261001169681549,
+       "height": 0.1945694535970688
+      },
+      "label": "fork",
+      "labelLocal": "ಫೋರ್ಕ್",
+      "category": "things",
+      "confidence": 0.85,
+      "doubtful": false
+     }
+    ]
+   }
+  },
+  {
+   "file": "kitchen-table.jpg",
+   "category": "kitchen",
+   "source": "https://commons.wikimedia.org/wiki/File:Kitchen_table_(Unsplash).jpg",
+   "licence": "CC0",
+   "path": "bench\\photos\\cc0\\kitchen-table.jpg",
+   "labels": [
+    "Cutlery",
+    "Spoon",
+    "Mason Jar",
+    "Bread",
+    "Food",
+    "Cup",
+    "Plate"
+   ],
+   "candidates": [
+    "Plate",
+    "Bread",
+    "Cup",
+    "Spoon"
+   ],
+   "hi": {
+    "seconds": 8.109,
+    "cards": [
+     {
+      "box": {
+       "left": 0.7100409269332886,
+       "top": 0.3339269459247589,
+       "width": 0.2896246910095215,
+       "height": 0.4758383631706238
+      },
+      "label": "chappal",
+      "labelLocal": "चप्पल",
+      "category": "things",
+      "confidence": 0.95,
+      "doubtful": false
+     },
+     {
+      "box": {
+       "left": 0.00023294283892028034,
+       "top": 0.4085046052932739,
+       "width": 0.15049779415130615,
+       "height": 0.4853961169719696
+      },
+      "label": "bread",
+      "labelLocal": "रोटी",
+      "category": "things",
+      "confidence": 0.95,
+      "doubtful": false
+     },
+     {
+      "box": {
+       "left": 0.4460793137550354,
+       "top": 0.22121849656105042,
+       "width": 0.19971628487110138,
+       "height": 0.3355299234390259
+      },
+      "label": "cup",
+      "labelLocal": "कप",
+      "category": "things",
+      "confidence": 0.9,
+      "doubtful": true
+     },
+     {
+      "box": {
+       "left": 0.5257399678230286,
+       "top": 0.5477138757705688,
+       "width": 0.1892152726650238,
+       "height": 0.19017595052719116
+      },
+      "label": "spoon",
+      "labelLocal": "चम्मच",
+      "category": "things",
+      "confidence": 0.95,
+      "doubtful": false
+     }
+    ]
+   },
+   "kn": {
+    "seconds": 3.628,
+    "cards": [
+     {
+      "box": {
+       "left": 0.00023294283892028034,
+       "top": 0.4085046052932739,
+       "width": 0.15049779415130615,
+       "height": 0.4853961169719696
+      },
+      "label": "bread",
+      "labelLocal": "ರೋಟಿ",
+      "category": "things",
+      "confidence": 0.95,
+      "doubtful": false
+     },
+     {
+      "box": {
+       "left": 0.4460793137550354,
+       "top": 0.22121849656105042,
+       "width": 0.19971628487110138,
+       "height": 0.3355299234390259
+      },
+      "label": "cup",
+      "labelLocal": "ಕಪ್ಪು",
+      "category": "things",
+      "confidence": 0.9,
+      "doubtful": true
+     },
+     {
+      "box": {
+       "left": 0.5257399678230286,
+       "top": 0.5477138757705688,
+       "width": 0.1892152726650238,
+       "height": 0.19017595052719116
+      },
+      "label": "spoon",
+      "labelLocal": "ಚಮಚ",
+      "category": "things",
+      "confidence": 0.95,
+      "doubtful": false
+     }
+    ]
+   }
+  },
+  {
+   "file": "kitchen-counter.jpg",
+   "category": "kitchen",
+   "source": "https://commons.wikimedia.org/wiki/File:Blue_white_kitchen_interior_(Unsplash).jpg",
+   "licence": "CC0",
+   "path": "bench\\photos\\cc0\\kitchen-counter.jpg",
+   "labels": [
+    "Indoors",
+    "Interior Design",
+    "Kitchen",
+    "Kitchen Island",
+    "Chair",
+    "Furniture",
+    "Home Decor"
+   ],
+   "candidates": [
+    "Chair",
+    "Chair",
+    "Chair"
+   ],
+   "hi": {
+    "seconds": 7.595,
+    "cards": [
+     {
+      "box": {
+       "left": 0.5644791126251221,
+       "top": 0.851738691329956,
+       "width": 0.11645112186670303,
+       "height": 0.1482514590024948
+      },
+      "label": "chair",
+      "labelLocal": "kursi",
+      "category": "things",
+      "confidence": 0.95,
+      "doubtful": true
+     }
+    ]
+   },
+   "kn": {
+    "seconds": 2.728,
+    "cards": [
+     {
+      "box": {
+       "left": 0.5644791126251221,
+       "top": 0.851738691329956,
+       "width": 0.11645112186670303,
+       "height": 0.1482514590024948
+      },
+      "label": "chair",
+      "labelLocal": "ಚೇರ್",
+      "category": "things",
+      "confidence": 0.95,
+      "doubtful": true
+     }
+    ]
+   }
+  },
+  {
+   "file": "chefs-station.jpg",
+   "category": "kitchen",
+   "source": "https://commons.wikimedia.org/wiki/File:Chef's_Station_(Unsplash).jpg",
+   "licence": "CC0",
+   "path": "bench\\photos\\cc0\\chefs-station.jpg",
+   "labels": [
+    "Blade",
+    "Knife",
+    "Weapon",
+    "Cookware",
+    "Plate",
+    "Skillet",
+    "Beverage",
+    "Coffee",
+    "Coffee Cup",
+    "Food",
+    "Chopping Board"
+   ],
+   "candidates": [
+    "Plate",
+    "Knife",
+    "Plate"
+   ],
+   "hi": {
+    "seconds": 7.787,
+    "cards": [
+     {
+      "box": {
+       "left": 0.37842682003974915,
+       "top": 0.5854870676994324,
+       "width": 0.2425609827041626,
+       "height": 0.3877700865268707
+      },
+      "label": "pan",
+      "labelLocal": "tawa",
+      "category": "things",
+      "confidence": 0.95,
+      "doubtful": true
+     },
+     {
+      "box": {
+       "left": 0.7559443116188049,
+       "top": 0.5187726616859436,
+       "width": 0.11261896789073944,
+       "height": 0.3692052662372589
+      },
+      "label": "knife",
+      "labelLocal": "chaaku",
+      "category": "things",
+      "confidence": 0.95,
+      "doubtful": true
+     },
+     {
+      "box": {
+       "left": 0.6181920170783997,
+       "top": 0.3727896511554718,
+       "width": 0.09010462462902069,
+       "height": 0.13862033188343048
+      },
+      "label": "pepper",
+      "labelLocal": "kaali mirch",
+      "category": "things",
+      "confidence": 0.9,
+      "doubtful": true
+     }
+    ]
+   },
+   "kn": {
+    "seconds": 3.203,
+    "cards": [
+     {
+      "box": {
+       "left": 0.37842682003974915,
+       "top": 0.5854870676994324,
+       "width": 0.2425609827041626,
+       "height": 0.3877700865268707
+      },
+      "label": "pan",
+      "labelLocal": "ಪ್ಯಾನ್",
+      "category": "things",
+      "confidence": 0.95,
+      "doubtful": true
+     },
+     {
+      "box": {
+       "left": 0.7559443116188049,
+       "top": 0.5187726616859436,
+       "width": 0.11261896789073944,
+       "height": 0.3692052662372589
+      },
+      "label": "knife",
+      "labelLocal": "ಮಚ್ಚೆ",
+      "category": "things",
+      "confidence": 0.95,
+      "doubtful": true
+     },
+     {
+      "box": {
+       "left": 0.6181920170783997,
+       "top": 0.3727896511554718,
+       "width": 0.09010462462902069,
+       "height": 0.13862033188343048
+      },
+      "label": "pepper",
+      "labelLocal": "ಮೆಣಸು",
+      "category": "things",
+      "confidence": 0.9,
+      "doubtful": false
+     }
+    ]
+   }
+  },
+  {
+   "file": "coffee-table.jpg",
+   "category": "breakfast-table",
+   "source": "https://commons.wikimedia.org/wiki/File:Coffee_and_recipe_on_a_table_(Unsplash).jpg",
+   "licence": "CC0",
+   "path": "bench\\photos\\cc0\\coffee-table.jpg",
+   "labels": [
+    "Beverage",
+    "Coffee",
+    "Coffee Cup",
+    "Cup",
+    "Text",
+    "Latte Art"
+   ],
+   "candidates": [
+    "Coffee Cup"
+   ],
+   "hi": {
+    "seconds": 6.357,
+    "cards": [
+     {
+      "box": {
+       "left": 0.26919645071029663,
+       "top": 0.33107292652130127,
+       "width": 0.3210408687591553,
+       "height": 0.5727322697639465
+      },
+      "label": "cup",
+      "labelLocal": "कप",
+      "category": "things",
+      "confidence": 0.95,
+      "doubtful": false
+     }
+    ]
+   },
+   "kn": {
+    "seconds": 2.461,
+    "cards": [
+     {
+      "box": {
+       "left": 0.26919645071029663,
+       "top": 0.33107292652130127,
+       "width": 0.3210408687591553,
+       "height": 0.5727322697639465
+      },
+      "label": "coffee cup",
+      "labelLocal": "ಕಾಫಿ ಕಪ್",
+      "category": "things",
+      "confidence": 0.95,
+      "doubtful": false
+     }
+    ]
+   }
+  },
+  {
+   "file": "fruit-table.jpg",
+   "category": "breakfast-table",
+   "source": "https://commons.wikimedia.org/wiki/File:Healthy_Fruit_(Unsplash).jpg",
+   "licence": "CC0",
+   "path": "bench\\photos\\cc0\\fruit-table.jpg",
+   "labels": [
+    "Banana",
+    "Food",
+    "Fruit",
+    "Plant",
+    "Produce",
+    "Citrus Fruit",
+    "Orange"
+   ],
+   "candidates": [
+    "Banana",
+    "Plant",
+    "Orange",
+    "Orange",
+    "Orange",
+    "Orange",
+    "Orange",
+    "Orange"
+   ],
+   "hi": {
+    "seconds": 8.813,
+    "cards": [
+     {
+      "box": {
+       "left": 0.4164048135280609,
+       "top": 0.0007820319733582437,
+       "width": 0.42719221115112305,
+       "height": 0.4581139087677002
+      },
+      "label": "banana",
+      "labelLocal": "keela",
+      "category": "things",
+      "confidence": 0.95,
+      "doubtful": true
+     },
+     {
+      "box": {
+       "left": 0.2510552704334259,
+       "top": 0.5619580149650574,
+       "width": 0.2709881663322449,
+       "height": 0.4127456247806549
+      },
+      "label": "plant",
+      "labelLocal": "poda",
+      "category": "things",
+      "confidence": 0.9,
+      "doubtful": true
+     },
+     {
+      "box": {
+       "left": 0.7543812990188599,
+       "top": 0.6590198874473572,
+       "width": 0.12077923119068146,
+       "height": 0.1724068820476532
+      },
+      "label": "orange",
+      "labelLocal": "sambug",
+      "category": "things",
+      "confidence": 0.95,
+      "doubtful": true
+     }
+    ]
+   },
+   "kn": {
+    "seconds": 5.776,
+    "cards": [
+     {
+      "box": {
+       "left": 0.4164048135280609,
+       "top": 0.0007820319733582437,
+       "width": 0.42719221115112305,
+       "height": 0.4581139087677002
+      },
+      "label": "banana",
+      "labelLocal": "ಬಾನಾನ",
+      "category": "things",
+      "confidence": 0.95,
+      "doubtful": true
+     },
+     {
+      "box": {
+       "left": 0.2510552704334259,
+       "top": 0.5619580149650574,
+       "width": 0.2709881663322449,
+       "height": 0.4127456247806549
+      },
+      "label": "plant",
+      "labelLocal": "ಸಸ್ಯ",
+      "category": "things",
+      "confidence": 0.9,
+      "doubtful": false
+     },
+     {
+      "box": {
+       "left": 0.7543812990188599,
+       "top": 0.6590198874473572,
+       "width": 0.12077923119068146,
+       "height": 0.1724068820476532
+      },
+      "label": "orange",
+      "labelLocal": "ಕೆಂಪು ಹಣ್ಣು",
+      "category": "things",
+      "confidence": 0.95,
+      "doubtful": true
+     }
+    ]
+   }
+  },
+  {
+   "file": "dining-table.jpg",
+   "category": "breakfast-table",
+   "source": "https://commons.wikimedia.org/wiki/File:Dining_with_a_view_(Unsplash).jpg",
+   "licence": "CC0",
+   "path": "bench\\photos\\cc0\\dining-table.jpg",
+   "labels": [
+    "Plant",
+    "Window",
+    "Furniture",
+    "Table",
+    "Tabletop",
+    "Architecture",
+    "Building",
+    "Cityscape",
+    "Urban",
+    "Home Decor",
+    "Windowsill",
+    "Art",
+    "Painting"
+   ],
+   "candidates": [
+    "Plant"
+   ],
+   "hi": {
+    "seconds": 6.943,
+    "cards": [
+     {
+      "box": {
+       "left": 0.4158760607242584,
+       "top": 0.676762044429779,
+       "width": 0.1913178414106369,
+       "height": 0.19616885483264923
+      },
+      "label": "plant",
+      "labelLocal": "पौधा",
+      "category": "things",
+      "confidence": 0.95,
+      "doubtful": false
+     }
+    ]
+   },
+   "kn": {
+    "seconds": 2.54,
+    "cards": [
+     {
+      "box": {
+       "left": 0.4158760607242584,
+       "top": 0.676762044429779,
+       "width": 0.1913178414106369,
+       "height": 0.19616885483264923
+      },
+      "label": "plant",
+      "labelLocal": "ಸಸ್ಯ",
+      "category": "things",
+      "confidence": 0.95,
+      "doubtful": false
+     }
+    ]
+   }
+  },
+  {
+   "file": "karnataka-thali.jpg",
+   "category": "breakfast-table",
+   "source": "https://commons.wikimedia.org/wiki/File:A_Non_Vegetarian_Thali_in_Karnataka.jpg",
+   "licence": "CC0",
+   "path": "bench\\photos\\cc0\\karnataka-thali.jpg",
+   "labels": [
+    "Food",
+    "Food Presentation",
+    "Cutlery",
+    "Spoon",
+    "Plate",
+    "Meat",
+    "Mutton"
+   ],
+   "candidates": [
+    "Spoon"
+   ],
+   "hi": {
+    "seconds": 6.772,
+    "cards": [
+     {
+      "box": {
+       "left": 0.24152278900146484,
+       "top": 0.6750577092170715,
+       "width": 0.36748385429382324,
+       "height": 0.32494229078292847
+      },
+      "label": "spoon",
+      "labelLocal": "चम्मच",
+      "category": "things",
+      "confidence": 0.95,
+      "doubtful": false
+     }
+    ]
+   },
+   "kn": {
+    "seconds": 2.511,
+    "cards": [
+     {
+      "box": {
+       "left": 0.24152278900146484,
+       "top": 0.6750577092170715,
+       "width": 0.36748385429382324,
+       "height": 0.32494229078292847
+      },
+      "label": "spoon",
+      "labelLocal": "ಸ್ಪೂನ್",
+      "category": "things",
+      "confidence": 0.95,
+      "doubtful": true
+     }
+    ]
+   }
+  },
+  {
+   "file": "study-desk-1.jpg",
+   "category": "school-bag",
+   "source": "https://commons.wikimedia.org/wiki/File:Desk-laptop-notebook-pen_(23958719819).jpg",
+   "licence": "CC0",
+   "path": "bench\\photos\\cc0\\study-desk-1.jpg",
+   "labels": [
+    "Pen",
+    "Computer",
+    "Electronics",
+    "Laptop",
+    "Pc",
+    "Text",
+    "Phone",
+    "Mobile Phone"
+   ],
+   "candidates": [
+    "Laptop",
+    "Pen"
+   ],
+   "hi": {
+    "seconds": 6.745,
+    "cards": [
+     {
+      "box": {
+       "left": 0.004301808774471283,
+       "top": 0.0025068281684070826,
+       "width": 0.8487321734428406,
+       "height": 0.6592435240745544
+      },
+      "label": "laptop",
+      "labelLocal": "लैपटॉप",
+      "category": "things",
+      "confidence": 0.95,
+      "doubtful": false
+     },
+     {
+      "box": {
+       "left": 0.006235389970242977,
+       "top": 0.2691125273704529,
+       "width": 0.25150734186172485,
+       "height": 0.4067354202270508
+      },
+      "label": "pen",
+      "labelLocal": "पेन",
+      "category": "things",
+      "confidence": 0.95,
+      "doubtful": false
+     }
+    ]
+   },
+   "kn": {
+    "seconds": 2.337,
+    "cards": [
+     {
+      "box": {
+       "left": 0.004301808774471283,
+       "top": 0.0025068281684070826,
+       "width": 0.8487321734428406,
+       "height": 0.6592435240745544
+      },
+      "label": "laptop",
+      "labelLocal": "ಲ್ಯಾಪ್‌ಟಾಪ್",
+      "category": "things",
+      "confidence": 0.95,
+      "doubtful": false
+     },
+     {
+      "box": {
+       "left": 0.006235389970242977,
+       "top": 0.2691125273704529,
+       "width": 0.25150734186172485,
+       "height": 0.4067354202270508
+      },
+      "label": "pen",
+      "labelLocal": "ಪೆನ್",
+      "category": "things",
+      "confidence": 0.95,
+      "doubtful": false
+     }
+    ]
+   }
+  },
+  {
+   "file": "study-desk-2.jpg",
+   "category": "school-bag",
+   "source": "https://commons.wikimedia.org/wiki/File:Coffee-desk-laptop-notebook_(24244320481).jpg",
+   "licence": "CC0",
+   "path": "bench\\photos\\cc0\\study-desk-2.jpg",
+   "labels": [
+    "Computer",
+    "Electronics",
+    "Laptop",
+    "Pc",
+    "Computer Hardware",
+    "Hardware",
+    "Monitor",
+    "Screen",
+    "Daisy",
+    "Flower",
+    "Plant",
+    "Computer Keyboard",
+    "Furniture",
+    "Table",
+    "Cup",
+    "Jar",
+    "Disposable Cup"
+   ],
+   "candidates": [
+    "Laptop",
+    "Disposable Cup"
+   ],
+   "hi": {
+    "seconds": 6.49,
+    "cards": [
+     {
+      "box": {
+       "left": 0.01729840599000454,
+       "top": 0.1728278547525406,
+       "width": 0.6323116421699524,
+       "height": 0.7240017652511597
+      },
+      "label": "laptop",
+      "labelLocal": "लैपटॉप",
+      "category": "things",
+      "confidence": 0.95,
+      "doubtful": false
+     },
+     {
+      "box": {
+       "left": 0.07431892305612564,
+       "top": 0.29683035612106323,
+       "width": 0.11319044977426529,
+       "height": 0.26941680908203125
+      },
+      "label": "cup",
+      "labelLocal": "कप",
+      "category": "things",
+      "confidence": 0.95,
+      "doubtful": false
+     }
+    ]
+   },
+   "kn": {
+    "seconds": 3.305,
+    "cards": [
+     {
+      "box": {
+       "left": 0.01729840599000454,
+       "top": 0.1728278547525406,
+       "width": 0.6323116421699524,
+       "height": 0.7240017652511597
+      },
+      "label": "laptop",
+      "labelLocal": "ಲ್ಯಾಪ್‌ಟಾಪ್",
+      "category": "things",
+      "confidence": 0.95,
+      "doubtful": false
+     },
+     {
+      "box": {
+       "left": 0.07431892305612564,
+       "top": 0.29683035612106323,
+       "width": 0.11319044977426529,
+       "height": 0.26941680908203125
+      },
+      "label": "cup",
+      "labelLocal": "ಕಪ್ಪು",
+      "category": "things",
+      "confidence": 0.95,
+      "doubtful": true
+     }
+    ]
+   }
+  },
+  {
+   "file": "school-supplies.jpg",
+   "category": "school-bag",
+   "source": "https://commons.wikimedia.org/wiki/File:School_Supplies.jpg",
+   "licence": "CC0",
+   "path": "bench\\photos\\cc0\\school-supplies.jpg",
+   "labels": [
+    "Scissors",
+    "Tape",
+    "Text"
+   ],
+   "candidates": [
+    "Scissors"
+   ],
+   "hi": {
+    "seconds": 6.357,
+    "cards": [
+     {
+      "box": {
+       "left": 0.544487714767456,
+       "top": 0.019960684701800346,
+       "width": 0.43895381689071655,
+       "height": 0.17990145087242126
+      },
+      "label": "scissors",
+      "labelLocal": "कैंची",
+      "category": "things",
+      "confidence": 0.95,
+      "doubtful": false
+     }
+    ]
+   },
+   "kn": {
+    "seconds": 2.523,
+    "cards": [
+     {
+      "box": {
+       "left": 0.544487714767456,
+       "top": 0.019960684701800346,
+       "width": 0.43895381689071655,
+       "height": 0.17990145087242126
+      },
+      "label": "scissors",
+      "labelLocal": "ಕತ್ತರಿಸು",
+      "category": "things",
+      "confidence": 0.95,
+      "doubtful": true
+     }
+    ]
+   }
+  },
+  {
+   "file": "living-room.jpg",
+   "category": "living-room",
+   "source": "https://commons.wikimedia.org/wiki/File:Furnished_living_room._(Unsplash).jpg",
+   "licence": "CC0",
+   "path": "bench\\photos\\cc0\\living-room.jpg",
+   "labels": [
+    "Home Decor",
+    "Architecture",
+    "Building",
+    "Furniture",
+    "Indoors",
+    "Living Room",
+    "Room",
+    "Couch",
+    "Interior Design",
+    "Table",
+    "Rug",
+    "Accessories",
+    "Bag",
+    "Handbag",
+    "Lamp",
+    "Coffee Table",
+    "Blackboard"
+   ],
+   "candidates": [
+    "Blackboard",
+    "Handbag",
+    "Handbag"
+   ],
+   "hi": {
+    "seconds": 7.383,
+    "cards": [
+     {
+      "box": {
+       "left": 0.3099100887775421,
+       "top": 0.33283889293670654,
+       "width": 0.25070542097091675,
+       "height": 0.26701217889785767
+      },
+      "label": "sofa",
+      "labelLocal": "सोफ़ा",
+      "category": "things",
+      "confidence": 0.95,
+      "doubtful": false
+     },
+     {
+      "box": {
+       "left": 0.21213558316230774,
+       "top": 0.40289372205734253,
+       "width": 0.0930483341217041,
+       "height": 0.14221198856830597
+      },
+      "label": "handbag",
+      "labelLocal": "हैंडबैग",
+      "category": "things",
+      "confidence": 0.9,
+      "doubtful": false
+     }
+    ]
+   },
+   "kn": {
+    "seconds": 4.486,
+    "cards": [
+     {
+      "box": {
+       "left": 0.3099100887775421,
+       "top": 0.33283889293670654,
+       "width": 0.25070542097091675,
+       "height": 0.26701217889785767
+      },
+      "label": "blackboard",
+      "labelLocal": "ಬ್ಲ್ಯಾಕ್‌ಬೋರ್ಡ್",
+      "category": "things",
+      "confidence": 0.9,
+      "doubtful": false
+     },
+     {
+      "box": {
+       "left": 0.21213558316230774,
+       "top": 0.40289372205734253,
+       "width": 0.0930483341217041,
+       "height": 0.14221198856830597
+      },
+      "label": "handbag",
+      "labelLocal": "ಹ್ಯಾಂಡ್‌ಬ್ಯಾಗ್",
+      "category": "things",
+      "confidence": 0.85,
+      "doubtful": false
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -277,6 +277,7 @@ describe('backTranslateCheck', () => {
     expect(sameThing('tumbler', 'cup')).toBe(true);
     expect(sameThing('slippers', 'chappal')).toBe(true);
     expect(sameThing('couch', 'sofa')).toBe(true);
+    expect(sameThing('hand bag', 'handbag')).toBe(true); // Nova's real gloss of ಹ್ಯಾಂಡ್‌ಬ್ಯಾಗ್
     expect(sameThing('black', 'cup')).toBe(false);
     expect(sameThing('to cut', 'scissors')).toBe(false);
     expect(sameThing('unknown', 'banana')).toBe(false);

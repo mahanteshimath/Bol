@@ -522,3 +522,20 @@ The brief called this "Step 11", but Steps 11 and 12 already exist, so it is log
 - `aws amplifygen3 deploy -e preview` → deployment `advdy6addj` succeeded (0 migrations applied, 10 skipped; backend `/health` 200; site 200).
 - `npx tsx scripts/verify-makecards.ts bench\photos\cc0\kitchen-table.jpg` against preview: **12/12 checks passed** (the script has 12 checks now, not 11). The kitchen scene came back bread/ರೋಟಿ, cup/ಕಪ್ಪು, spoon/ಚಮಚ, with 1 card flagged. The 30/31-call quota checks still pass.
 - Environment for the scripts: `AMPLIFY_BACKEND_URL`/`AMPLIFY_BACKEND_PUBLISHABLE_KEY` read from `aws amplifygen3 backend info -e preview` into the shell only, `BOL_API_URL=https://preview-hyw5--bol.amplify.app/api`, `AWS_REGION=us-east-1` (the refreshed `aws login` profile had no region, so admin signing failed until it was set).
+
+### 14.B Re-measure honestly
+
+**What and why.** Re-run the 12-scene benchmark with the new check and report the real numbers against the AI pre-check, without touching `bench/review.csv` (waiting for native speakers).
+
+- `scripts/bench-cards.ts`: new `--tag v2` option writes `bench/results/raw-v2.json`, `bench/results/scenes-v2.csv` and `bench/review-v2.csv` instead of the untagged files.
+- First run (deployment `advdy6addj`): Kannada wrong-meaning flagged 6 of 7, but 5 of 17 correct cards falsely flagged. Probing the gloss call showed two causes: Nova glossed compounds as "hand bag"/"black board" (no match for "handbag"/"blackboard"), and some loanwords came back wrong or "unknown" (ಪ್ಯಾನ್→pen, ಪಿಚರ್→picture, ಚೇರ್/ಸ್ಪೂನ್→unknown). A loanword-aware gloss prompt gave the same answers, so it was not kept.
+- `sameThing()` now also matches with spaces removed (test added). Redeployed to preview as `batzp9wyj1` and re-ran `npx tsx scripts/bench-cards.ts --tag v2`.
+- `bench/SELFCHECK_V2.md`: before/after table per language, with what was caught, missed and falsely flagged. The reference is stated as an AI pre-check, not native-speaker verified; no native-speaker column was filled.
+
+**Result.** Kannada wrong-meaning cards flagged went from 0 of 7 to 5 of 7, with 4 of 16 correct cards now falsely flagged; Hindi unchanged (11 of 11 wrong-script, 1 of 14 false flags). The extra call costs $0.000011 a scene (avg 92 in / 23 out tokens, from the function log) and takes one scan from `ai_quota`.
+
+**Verified**
+
+- Bench completed 12/12 scenes, 0 errors, both languages; cards per photo unchanged (2.08 Hindi, 2.00 Kannada).
+- Gloss call count and tokens read with `aws amplifygen3 logs get -e preview --filter glossTokens`: 25 of 25 scene calls in the run made it.
+- `npm test` 86 passed, lint/typecheck pass; `verify-makecards` 12/12 on `batzp9wyj1`.
