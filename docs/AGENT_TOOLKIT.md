@@ -344,3 +344,26 @@ The hackathon asks for the new AWS Amplify (`aws amplifygen3`, launched 30 Nov 2
 
 **Verified**
 - `aws --version` gives 2.44.6, `aws amplifygen3 app list` succeeds, and `git branch` shows `gen3`.
+
+### 9.2 Preview recovery, verification and documentation
+
+**Skill references used:** `references/getting-started.md` (AWS credentials and app lookup), `references/deployment-deploy.md` (preview deploy checks), `references/core-env.md` (environment state), `references/integration-overview.md` and `references/integration-custom.md` (integration status and role permissions), `references/backend-sdk-client.md` (client/Data API behavior), and `references/backend-available.md` (unsupported schedule target). Also checked AWS's [deploy-with-ai-agents guide](https://docs.aws.amazon.com/amplify/latest/userguide/deploy-with-ai-agents.md) and [Amplify pricing page](https://aws.amazon.com/amplify/pricing/).
+
+**What changed**
+
+- Recovered the branch as `gen3`; the latest code commit is `98decd6`. The live Gen 2 `main` branch and app were not touched.
+- Confirmed with AWS profile `hackathon` in `us-east-1` that app `bol` and its `preview` environment exist, the backend is `READY`, and the active preview deployment `1ii9x9cof8` succeeded. Its latest deployment applied the foreign-key index migration; the prior migrations were already applied. The URL printed by AWS is https://preview-hyw5--bol.amplify.app.
+- Updated the README with the Gen 3 preview URL, setup, preview deploy and verification commands; updated the architecture, cost and Alexa docs; corrected migration details for the compute adapter and pending bridge.
+- Confirmed the media bucket exists, has all four S3 Block Public Access settings enabled and SSE-S3 encryption. The deployment has its media bucket name, `BRIDGE_SECRET`, and account-linking OAuth credentials configured; Alexa's Send Events credentials (`ALEXA_CLIENT_ID` / `ALEXA_CLIENT_SECRET`) are absent.
+
+**Verified**
+
+- `npm run lint`, `npm run typecheck`, `npm test` (11 files, 71 tests) and `npm run build` all pass.
+- Playwright on the deployed preview passed `the demo works logged out and makes no backend or AI calls` (1/1). HTTP smoke checks returned 200 for `/`, `/demo`, `/app/board` and `/privacy`; unauthenticated API requests were rejected with 401.
+- The AWS pricing page confirms Basic is $0/month, pauses resources at monthly allowances and includes 100 BCU-hours and 1 GB database storage per backend; the backend sleeps after five idle minutes. The CLI does not show the account's selected plan, so that must be checked in the Amplify plan console.
+
+**Where work is paused and why**
+
+- The account's Gen 3 integration list is empty, and the latest deployment record has a wildcard runtime session policy. The preview compute role needs least-privilege permissions before production; no IAM changes were made.
+- The `infra/bridge.yaml` stack is not deployed. It creates AWS Lambda/EventBridge resources outside the Amplify Basic plan, and the request requires approval before chargeable resources are created. Alexa developer-console configuration is also intentionally unchanged.
+- The deployed isolation, card-making, voice, report and share checks were not run in this continuation: they create and delete preview test users/data, and the AI checks call separately billed AWS services. Approval is needed before those operations.

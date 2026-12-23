@@ -16,10 +16,11 @@ Bol is a communication tool for families. It is not therapy and does not diagnos
 
 |                    |                                                                                         |
 | ------------------ | --------------------------------------------------------------------------------------- |
-| Live app           | https://main.d1p260uo23rdz7.amplifyapp.com                                              |
-| Demo (no sign-up)  | https://main.d1p260uo23rdz7.amplifyapp.com/demo                                         |
+| Gen 3 preview      | https://preview-hyw5--bol.amplify.app                                                   |
+| Gen 3 demo         | https://preview-hyw5--bol.amplify.app/demo                                              |
+| Published Gen 2 app (unchanged) | https://main.d1p260uo23rdz7.amplifyapp.com                                  |
+| Gen 2 demo (unchanged) | https://main.d1p260uo23rdz7.amplifyapp.com/demo                                      |
 | Demo video         | https://youtu.be/e6NxN6u9kC8 (under 3 minutes, with voiceover)                          |
-| Article            | _TODO: link_                                                                            |
 | How it was built   | [docs/AGENT_TOOLKIT.md](docs/AGENT_TOOLKIT.md), step by step with the AWS Agent Toolkit |
 | Architecture, cost | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/COST.md](docs/COST.md)              |
 
@@ -63,26 +64,81 @@ Card words can be in Kannada, Hindi, English, Tamil, Telugu or Marathi. Bol inst
 
 ## How it works
 
-![Bol AWS architecture: React PWA, Amplify Hosting, Cognito, AppSync, DynamoDB, S3, five Lambdas, Rekognition, Bedrock Nova Lite, Polly, EventBridge, Alexa HELP doorbell](docs/architecture/bol-architecture.drawio.png)
+```mermaid
+flowchart LR
+  P[Parent or therapist] --> UI[React + Vite PWA]
+  UI -->|auth and owner-scoped data| GEN3[AWS Amplify Gen 3<br/>Better Auth + PostgreSQL + Data API / RLS]
+  UI -->|authenticated API calls| API[Node.js 24 compute<br/>Hono API at /api]
+  UI <-->|offline board, media and queued taps| IDB[(IndexedDB)]
+  API -->|S3 presigned URLs| S3[(Private media bucket)]
+  API --> REK[Amazon Rekognition]
+  API --> BED[Amazon Bedrock<br/>Nova Lite]
+  API --> POL[Amazon Polly]
+  T[Therapist] -->|verified email, active 90-day share| API
+  BR[Bridge Lambda<br/>not deployed yet] --> API
+  EV[EventBridge schedule / Alexa directives] -.-> BR
+```
 
-The source is [docs/architecture/bol-architecture.drawio](docs/architecture/bol-architecture.drawio). The PNG and [SVG](docs/architecture/bol-architecture.drawio.svg) also contain the diagram, so you can open either one in [draw.io](https://app.diagrams.net) and edit it.
+Amplify Gen 3 provides the website, Better Auth, PostgreSQL and the Data API. Bol's Node.js 24 compute serves its API; it calls AWS AI services and signs private S3 media URLs after checking the caller. The external bridge is only for the scheduled report and Alexa Smart Home directives; those integrations are not active until the bridge is deployed and Alexa is configured. The original Gen 2 app remains live and unchanged.
 
-| AWS service               | What Bol uses it for                                                                                 | Why                                                                                                   |
-| ------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Amplify Gen 2 + Hosting   | The whole backend is TypeScript in `amplify/`; every push to `main` deploys the backend and the site | One repo; one command for a private sandbox; a push deploys everything                                |
-| Cognito                   | Email sign-in; groups `parents` and `therapists`; an identity pool for S3                            | Verified email is what proves a therapist is who a parent shared with                                 |
-| AppSync                   | GraphQL API with owner-only rules on every model, plus five Lambda-backed operations                 | Authorisation is declared next to the schema, so no endpoint can forget it                            |
-| DynamoDB                  | App data (on-demand), plus `AiQuota` and `AlexaLink`, private tables only the Lambdas can touch      | Pay per request; one conditional write makes the daily limit atomic                                   |
-| S3                        | Card photos, recordings and scene photos under `media/{identityId}/`                                 | The browser uploads directly with its own identity; no public links                                   |
-| Lambda                    | `makeCards`, `speakFallback`, `weeklyReport`, `sharedAccess`, `alexa`, post-confirmation             | Every AI call and every cross-user read happens server-side, after an owner check and a quota check   |
-| Rekognition               | `DetectLabels` finds objects and their boxes in a scene                                              | Reliable boxes for everyday objects, $0.001 a photo                                                   |
-| Bedrock: Amazon Nova Lite | Names each crop in the home language (one call per scene) and writes the weekly note                 | Multimodal, multilingual and cheap ($0.06 per million input tokens); no prompts kept or used to train |
-| Polly (neural, Kajal)     | A computer voice for a card until the parent records one                                             | Indian English and Hindi neural voice; the MP3 is cached on the phone, so each word is made once      |
-| EventBridge               | Runs the weekly report on Sunday at 20:00 IST                                                        | Built into `defineFunction({ schedule })`                                                             |
+| Service | Bol uses it for |
+| --- | --- |
+| AWS Amplify Gen 3 | Hosting, Node.js compute, Better Auth, PostgreSQL and the Data API |
+| PostgreSQL RLS | Owner-only tables, share metadata, and server-only quota/Alexa tables |
+| Amazon S3 | Private photos and recordings, accessed with short-lived presigned URLs |
+| Rekognition, Bedrock Nova Lite, Polly | Scene cards, coach notes, and fallback speech |
+| EventBridge + bridge Lambda (pending) | Sunday report schedule and Alexa Smart Home request forwarding |
 
 More detail, including the three main flows and the design decisions, is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## Run it yourself
+## Gen 3 preview setup
+
+The migration is on branch `gen3`. The commands below assume a checkout of that branch. The published Gen 2 app and its AWS resources remain on `main` and are intentionally untouched.
+
+### Requirements
+
+- Node.js 24 or later and npm.
+- The latest AWS CLI v2, with credentials for the account and `us-east-1`.
+- Docker or Finch only when using the local Amplify backend.
+
+### Deploy to preview
+
+```powershell
+npm ci
+$env:AWS_PROFILE = "your-profile"
+aws amplifygen3 app list --region us-east-1
+npm run build
+aws amplifygen3 deploy --region us-east-1
+```
+
+`deploy` targets `preview` by default. It applies the SQL migrations and prints the URL. Do not deploy to `production` or change the Gen 2 `main` branch as part of this migration.
+
+The SPA fallback and client route rewrites are already in `amplify.jsonc`; unlike the old Gen 2 Hosting setup, no console rewrite rule is needed. Add a route there if a new client-side path needs direct navigation.
+
+### Run locally
+
+```powershell
+aws amplifygen3 local run
+```
+
+This starts the local backend and the Vite dev server. For API-only development, `.env.example` documents the local environment values for `npm run dev` and `npm run api`; never commit `.env.local` or `.secrets/`.
+
+### Verify
+
+```powershell
+npm run lint
+npm run typecheck
+npm test
+npm run build
+$env:PW_BASE_URL = "https://preview-hyw5--bol.amplify.app"
+npm run test:e2e -- --grep "demo works logged out"
+```
+
+The `scripts/verify-*.ts` checks create and delete temporary preview users and data. Some checks call Rekognition, Bedrock or Polly and can incur separate AWS charges; run them only after approving those operations. The weekly schedule and Alexa Smart Home relay also need the bridge in `infra/bridge.yaml`, which has not been deployed.
+
+## Legacy Gen 2 setup (historical)
+
+The following instructions apply only to the original Gen 2 backend, not to the `gen3` branch.
 
 The commands are for bash (Git Bash or WSL on Windows). In PowerShell, set a variable with `$env:AWS_PROFILE='you'` instead of `AWS_PROFILE=you`.
 
@@ -217,9 +273,9 @@ If anything named `amplify-<APP_ID>-main-branch-…` is still listed in CloudFor
 
 ## Quality
 
-- `npm run lint`, `npm run typecheck`, `npm test` (62 unit tests) and `npm run build` run in [CI](.github/workflows/ci.yml) on every push. `npx playwright test` runs the demo on a 412 × 915 phone screen and fails on any request that leaves the site.
+- `npm run lint`, `npm run typecheck`, `npm test` (71 unit tests) and `npm run build` run in [CI](.github/workflows/ci.yml) on every push. The demo browser test passes on a 412 × 915 viewport against the Gen 3 preview and fails on any request that leaves the site.
 - `BoardGrid.test.tsx` and `grid.test.ts` fail if a card ever moves: on tap, on glow, on resize or when a card is added.
-- Lighthouse (mobile) on the live URL:
+- Lighthouse (mobile) on the published Gen 2 URL (Gen 3 preview has not been measured):
 
   | Page    | Performance | Accessibility | Best practices | SEO |
   | ------- | ----------- | ------------- | -------------- | --- |
@@ -232,11 +288,11 @@ If anything named `amplify-<APP_ID>-main-branch-…` is still listed in CloudFor
 
 ## Cost
 
-A scanned scene costs about **$0.0015**, a computer-voice word about **$0.00016** and a weekly report about **$0.0001**. Running Bol for 10 families costs about **$2 a month**, and for 100 families about **$9 a month**. The daily limits cap the worst case. The details are in [docs/COST.md](docs/COST.md).
+Amplify Gen 3's Basic plan is $0/month within its allowances. S3, Rekognition, Bedrock, Polly, and the optional bridge Lambda/EventBridge schedule are separate AWS services and may incur charges. The old $2/$9 family estimates were for Gen 2 and should not be used for Gen 3. See [docs/COST.md](docs/COST.md).
 
 ## Privacy
 
-The app's [privacy page](https://main.d1p260uo23rdz7.amplifyapp.com/privacy) says this in plain words for parents:
+The Gen 3 preview's [privacy page](https://preview-hyw5--bol.amplify.app/privacy) says this in plain words for parents:
 
 - Every row is owner-only. Photos and recordings sit under the parent's own S3 prefix, with no public links. Only a therapist the parent shares with can see that one board and its latest report, read-only, for 90 days.
 - The AI services see only what they need: a scene photo (Rekognition, Nova Lite), a single word (Polly), and the week's tap counts, top words, first name and age (Nova Lite). The demo calls none of them.

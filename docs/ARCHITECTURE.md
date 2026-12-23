@@ -1,37 +1,55 @@
 # Architecture
 
-Amplify Gen 2 app: React + Vite frontend in `src/`, TypeScript backend in `amplify/`. The README has the [AWS services table](../README.md#how-it-works); this page explains the main flows, the decisions behind them, and then each build step in order.
+The current migration runs on AWS Amplify Gen 3: React + Vite in `src/`, a Node.js 24 compute API in `functions/bol/`, Better Auth, PostgreSQL and the Data API. The Gen 2 app on `main` remains live and unchanged. The README has the [current service summary](../README.md#how-it-works); [GEN3_MIGRATION.md](GEN3_MIGRATION.md) maps every Gen 2 resource to its replacement.
 
-![Bol AWS architecture](architecture/bol-architecture.drawio.png)
+```mermaid
+flowchart LR
+  P[Parent] --> UI[React + Vite PWA]
+  T[Therapist] -->|verified email, active share| API
+  UI -->|auth and owner-scoped rows| AUTH[Better Auth + Data API]
+  AUTH --> PG[(PostgreSQL + RLS)]
+  UI -->|signed-in API calls| API[Node.js 24 compute<br/>Hono at /api]
+  UI <-->|offline board, media, queued taps| IDB[(IndexedDB)]
+  API -->|short-lived URLs| S3[(Private S3 media)]
+  API --> REK[Rekognition]
+  API --> BED[Bedrock Nova Lite]
+  API --> POL[Polly]
+  EV[EventBridge / Alexa] -.-> BR[Bridge Lambda<br/>pending deployment]
+  BR -.-> API
+```
 
-The editable source is [bol-architecture.drawio](architecture/bol-architecture.drawio). Open it in draw.io and re-export the PNG and SVG with `-e` so they keep the diagram data.
+The app's `/api` endpoints run in Amplify's Node.js compute. The separate Lambda in `infra/bridge.yaml` is only a target for EventBridge Scheduler and Alexa Smart Home; it forwards those requests to the compute API. That bridge is not deployed yet, so the weekly automatic report and Alexa Smart Home flow are not active in this preview.
 
-The Alexa path at the bottom of the diagram (the `alexa` Lambda, the `AlexaLink` table, the Bol Help skill and Voice Monkey) is described in [ALEXA.md](ALEXA.md).
+The current Gen 3 Alexa account-linking and pending bridge setup are described in [ALEXA.md](ALEXA.md).
 
 ## The three main flows
 
-**Scene → board.** The phone shrinks the photo to a JPEG and uploads it to `media/{identityId}/scenes/`. It then calls the `makeCards` mutation. The Lambda checks the child is the caller's, the photo is the caller's, and spends one unit of the daily quota. Rekognition finds labelled boxes, the Lambda filters and merges them and crops each one, and Nova Lite names all the crops in one call. The parent reviews the suggestions, and the browser crops the saved cards from the same photo. The Lambda never returns image data. (Step 4)
+**Scene → board.** The phone shrinks the photo to a JPEG and uploads it using a short-lived URL for `media/{userId}/scenes/`. It calls `POST /api/make-cards` with its Better Auth token. The compute API checks ownership, spends quota through one atomic Postgres operation, uses Rekognition for boxes and Nova Lite for names, then returns suggestions. The parent reviews them; the browser crops saved cards from the same photo.
 
 **Offline board and sync.** The board, its photos and its recordings are copied into IndexedDB, and recordings are decoded into memory when the board opens, so a tap speaks with no network. Taps and sentences queue on the phone and merge into that day's `UsageDay` row every 60 seconds, on reconnect and on reopen. They leave the queue only after the row is saved. Child mode sits outside the sign-in screen, so an expired token offline never shows a login page. (Step 3)
 
-**Weekly report.** On Sunday at 20:00 IST (or when the parent taps Generate now, 3 a day), `weeklyReport` reads the week's `UsageDay` and `Card` rows. It computes the numbers with `src/lib/stats.ts`, the same file the browser uses, asks Nova Lite for a short note, checks the note against the prompt's own rules, and saves one `Report` row. The numbers never depend on the AI. If no note passes the check, the report is saved without one. (Step 6)
+**Weekly report.** The parent can generate up to three reports a day with `POST /api/report`. The API reads usage and cards using its server-only Data API client, computes numbers with the same `src/lib/stats.ts` used by the browser, asks Nova Lite for a short note, validates it and saves a report. The Sunday schedule forwards to the same API through the bridge Lambda; it remains pending deployment. Numbers never depend on the AI, and a note that fails validation is omitted.
 
 ## Design decisions
 
 - **Cards never move.** A child who can't read finds "water" by where it is. Nothing reorders, sorts or reflows the grid: not a tap, not glow, not a resize (a size that would push a card off is disabled), not a new card (it takes the next free cell). Frequent cards glow in place instead. `BoardGrid.test.tsx` and `grid.test.ts` guard this.
 - **Rekognition for boxes, Nova for words.** Rekognition gives pixel boxes for everyday objects for $0.001 a photo, but its labels are generic English ("Cutlery"). Nova Lite sees each crop and names it in the family's language ("चम्मच"), which no Rekognition label can do. The split also keeps the expensive call small: one Nova request per scene, with only the crops.
-- **The browser never calls an AI service.** Every Rekognition, Bedrock and Polly call is in a Lambda behind an authenticated mutation. The Lambda checks ownership from the database (not the request) and spends a daily quota with one conditional DynamoDB write. `AiQuota` is a plain table that no client can read or reset. A failed call is refunded.
+- **The browser never calls an AI service.** Rekognition, Bedrock and Polly calls are in the server API. It verifies the caller's signed token and checks ownership in the database; atomic daily quotas live in the server-only `ai_quota` table. A failed call is refunded.
 - **The demo makes no AI or backend calls.** `/demo` is static files generated once by `scripts/build-demo-assets.ts`, and `e2e/demo.spec.ts` fails if it requests anything outside its own origin. A judge, or a curious parent, can't run up a bill or see anyone's data.
-- **Owner-only data.** Every model has owner authorisation, and every file sits under the uploader's own `media/{identityId}/` prefix. A therapist never reads the parent's tables. `sharedAccess` re-checks the share, the verified email and the expiry on every request, and returns a read-only bundle with 15-minute photo links.
+- **Owner-only data.** PostgreSQL RLS restricts normal tables to `auth.uid()`, and media keys are scoped to `media/{userId}/`. The API checks active shares, verified email and expiry on every therapist request, then returns a read-only bundle with 15-minute photo links. The API's server-only database client bypasses RLS, so its queries explicitly filter by owner.
 - **The parent's voice, not a clone.** Recordings are the parent's own 3-second clips. Polly is a stopgap for cards with no recording. A recording always replaces a Polly one, and the therapist view never carries the recordings.
 - **Plain numbers first, AI note second.** Everything a parent or therapist might act on (taps, words, sentences) is computed in code and unit-tested. The model only writes three sentences (under 70 words, no clinical terms) about those numbers, and a note that fails the checks is dropped rather than shown.
 
-## Step 1
+## Gen 2 implementation history
+
+The sections below describe how the original Gen 2 app was built. They are retained as historical context; the current Gen 3 equivalents are in [GEN3_MIGRATION.md](GEN3_MIGRATION.md).
+
+### Step 1
 
 - Auth: Cognito email login, groups `parents` and `therapists`. A post-confirmation Lambda adds every new user to `parents`.
 - Hosting: Amplify Hosting, `amplify.yml` runs `ampx pipeline-deploy` then `vite build`.
 
-## Step 2
+### Step 2
 
 - Data (AppSync + DynamoDB, owner auth on every model): `Child`, `Board`, `Card`, `UsageDay`, `Report`, `Share`. Every child-scoped model has a `childId` secondary index, so a board loads in one query.
 - `AiQuota`: a plain DynamoDB table (TTL) defined in CDK, not a data model, so no client can read or reset its own quota. Only Lambdas get access.
@@ -42,7 +60,7 @@ The Alexa path at the bottom of the diagram (the `alexa` Lambda, the `AlexaLink`
 
 Scene-to-board flow and weekly report are documented as they are built.
 
-## Step 3
+### Step 3
 
 - **Child mode** (`/app/board`) is outside the sign-in screen. Amplify keeps tokens but throws once the access token expires with no network, so wrapping it in the Authenticator would show a sign-in page offline after about an hour. It reads the board from IndexedDB, then syncs.
 - **Device copy** (`src/lib/db.ts`, Dexie): `boards` (child, board, cards snapshot), `blobs` (card photos and recordings by S3 path), `events` (usage not yet synced). Sign-out clears all of it.
@@ -51,7 +69,7 @@ Scene-to-board flow and weekly report are documented as they are built.
 - **Adding cards** (`/app/edit`): photo → square crop → WebP ≤ 200 KB in the browser (`cropToCard`, reused for scene cards in Step 4) → S3 `media/{identityId}/images/` → next free cell. Voices are recorded press-and-hold (max 3 s) and uploaded to `media/{identityId}/audio/`.
 - **PWA**: `vite-plugin-pwa` precaches the app shell; the installed app opens at `/app/board`.
 
-## Step 4
+### Step 4
 
 Snap a scene turns one photo into suggested cards. The browser never talks to Rekognition or Bedrock; it calls one authenticated GraphQL mutation, `makeCards(imageKey, mode, childId)`, backed by a Lambda in `amplify/functions/makeCards`.
 
@@ -66,7 +84,7 @@ The parent reviews the suggestions on `/app/snap` (tick, rename, recolour, draw 
 
 The Bedrock model ID lives in one constant, `NOVA_MODEL_ID` in `amplify/functions/makeCards/config.ts`. The function sits in the `data` resource group so it shares a stack with the tables it reads.
 
-## Step 5
+### Step 5
 
 **Computer voice for cards with no recording.** `speakFallback(cardId)` is an authenticated mutation backed by `amplify/functions/speakFallback`.
 
@@ -80,7 +98,7 @@ The Bedrock model ID lives in one constant, `NOVA_MODEL_ID` in `amplify/function
 
 `ReportView` draws a week (numbers, two charts, the coach note) with plain CSS bars. The demo feeds it sample data; the real report page uses it too (Step 6).
 
-## Step 6
+### Step 6
 
 **Numbers.** `src/lib/stats.ts` is pure and shared: the browser and the Lambda import the same file. `weekStats` turns `UsageDay` rows (taps per card per hour) into the week's totals; `glowCardIds` picks the cards for the current hour. `docs/ai-prompts/coach-note.md` holds the prompt.
 
@@ -97,7 +115,7 @@ Building a report: query the child's `UsageDay` and `Card` rows through their in
 
 **Permissions.** The function can read Child, Card and UsageDay (plus a `Query` grant on their indexes, which `grantReadData` does not cover), write Report and AiQuota, and invoke the Nova model.
 
-## Step 7
+### Step 7
 
 **Sharing with a therapist.** A parent shares one child with one email address for 90 days (`/app/settings`). That writes a `Share` row (`childId`, `therapistEmail` lowercased, `expiresAt`, `active`, `owner`). The parent can read and delete their own shares; the `owner` field can't be changed, so nobody can hand a share to another owner.
 
@@ -117,7 +135,7 @@ The therapist never reads the parent's tables. `shared(shareId?)` is one authent
 
 **Errors and speed.** An `ErrorBoundary` around the app shows "Something went wrong. Your board is safe on this device." with a Reload button. Every signed-in page is its own chunk, and Amplify is configured by the first signed-in module that needs it (`api.ts`, `media.ts`, `AppLayout`), so the landing page and the demo never download it. Card voices decode with an `OfflineAudioContext`; the real `AudioContext` (which can block a slow phone for a second) opens on the first tap.
 
-## Step 8
+### Step 8
 
 **CI.** `.github/workflows/ci.yml` runs `npm ci`, lint, typecheck and the unit tests on every push and pull request, on the Node version in `.nvmrc`. It never talks to AWS: it writes a one-line stand-in `amplify_outputs.json`, because the real one is generated per deployment and never committed. Every Lambda reads its settings from `process.env` rather than the generated `$amplify/env/*` modules, so the backend type-checks on a clean clone.
 

@@ -7,7 +7,7 @@ Bol talks to Echo devices in two ways. Use either or both.
 | What happens | HELP on the board rings a doorbell chime ("Someone is at Bol Help") on every Echo | The Echo says each finished sentence, plus a horn and "name needs help" on HELP |
 | Who sets it up | You, once, in the Alexa developer console | Each caregiver, in two minutes, at voicemonkey.io |
 | In the app | Settings → Alexa → **Connect Alexa** | Settings → Alexa → paste token and device |
-| Runs on | AWS: the `alexa` Lambda, Cognito, a DynamoDB table | Voice Monkey's free tier, called from the phone |
+| Runs on | Gen 3 API plus a bridge Lambda (not deployed yet) | Voice Monkey's free tier, called from the phone |
 
 The demo never calls either one. In the demo, HELP plays only the alarm on the phone.
 
@@ -19,7 +19,20 @@ The demo never calls either one. In the demo, HELP plays only the alarm on the p
 
 The token stays in this browser's local storage and is not synced to the backend.
 
-## The Bol Alexa skill
+## Gen 3 Bol Help skill
+
+The Gen 3 account-linking OAuth endpoints and directive handler are in the Bol API. A separate Lambda bridge is required because Alexa Smart Home needs a Lambda ARN; the template is [infra/bridge.yaml](../infra/bridge.yaml). The bridge and its weekly EventBridge schedule have **not** been deployed, so Alexa HELP and automatic weekly reports are not active in the Gen 3 preview. The current preview also lacks the Alexa Send Events credentials (`ALEXA_CLIENT_ID` and `ALEXA_CLIENT_SECRET`).
+
+Do not edit the existing Gen 2 skill or its configuration. When ready, create a **new development Smart Home skill** named "Bol Help (Gen 3)" and use the following:
+
+1. **Account linking:** use the preview API's authorization endpoint `https://preview-hyw5--bol.amplify.app/api/oauth/authorize` and token endpoint `https://preview-hyw5--bol.amplify.app/api/oauth/token`. Configure Authorization Code Grant and Refresh Token. Set the client ID to the Gen 3 environment's `LINK_CLIENT_ID` and the client secret to its `LINK_CLIENT_SECRET`; do not put the secret in source control or a command line.
+2. **Alexa events:** enable **Send Alexa Events** for the new skill and set its LWA client ID and secret as Gen 3 environment secrets `ALEXA_CLIENT_ID` and `ALEXA_CLIENT_SECRET`. These are separate from the account-linking credentials.
+3. **Smart Home endpoint:** deploy the bridge stack only after approving the AWS resource cost. Pass the new skill ID to the stack and use its `BridgeArn` output as the skill's endpoint. The bridge forwards directives to `/api/alexa/directive` with a shared secret.
+4. **App link:** after creating the new dev skill, configure `VITE_ALEXA_SKILL_URL` for the preview build so Settings can show the account-linking link. Then link a test account from the Alexa app and test HELP.
+
+The Gen 3 OAuth server accepts only Alexa's redirect hosts, issues one-time authorization codes, stores token hashes in the server-only `alexa_links` table and limits HELP presses to one every 30 seconds. The phone alarm continues to work without Alexa.
+
+## Gen 2 Bol Help skill (historical)
 
 The skill is a Smart Home skill with a single endpoint, the **Bol Help** doorbell. The `alexa` Lambda ([amplify/functions/alexa/](../amplify/functions/alexa/)) handles account linking, discovery and state. When the app calls the `alexaHelp` mutation, the same Lambda sends a `DoorbellPress` event to the Alexa Event Gateway. Presses are limited to one every 30 seconds per account.
 

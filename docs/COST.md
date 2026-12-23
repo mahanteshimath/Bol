@@ -1,10 +1,20 @@
 # Cost
 
-Monthly estimates for running your own copy of Bol in **us-east-1**. Prices are on-demand list prices from the AWS Price List API (December 2026), before any free tier or credits. Usage figures are measured on this project wherever possible.
+## Amplify Gen 3 Basic plan
 
-**Short version:** about **$1 a month** for the demo alone, about **$2** with 10 families and about **$9** with 100. No Bol resource bills by the hour, so idle costs nothing. The daily quotas cap the worst case at about **$2.80 per family per month**.
+AWS's current [Amplify pricing page](https://aws.amazon.com/amplify/pricing/) lists Basic at **$0/month**. It includes up to 25 apps, 2 environments per app, 2 backends, 10 backend branches total, 5 vCPU-hours and 400 GB-hours for hosting compute, 100 BCU-hours and 1 GB of database storage per backend, 100 GB data transfer and 1 million requests. When a Basic allowance is reached, the affected resource pauses until the next billing cycle; overages are not charged on Basic.
 
-## Prices used
+The backend uses 0.5 BCU while awake, scales with load, and goes to sleep after five minutes without traffic. Sleeping uses 0 BCU; the next request wakes it. The current CLI app details do not expose which plan the AWS account is on, so verify Basic in the Amplify plan console before any production action.
+
+## Other AWS services
+
+The Basic plan covers Amplify only. Bol's S3 bucket, Rekognition, Bedrock Nova Lite and Polly are separate AWS services and are billed at their own rates. The optional bridge Lambda and EventBridge schedule in `infra/bridge.yaml` are also outside the Amplify plan. The bridge has not been deployed, and its weekly schedule and Alexa forwarding are not active in the preview.
+
+The old daily limits remain: 30 scene scans, 300 Polly voices and 3 on-demand reports per user per day. They limit usage but do not make those calls free. The earlier tests for make-cards, voice and reports call billable services and create then remove preview test data; run them only after approval.
+
+The following action prices and family scenarios are **historical Gen 2 estimates**, not the cost of the Gen 3 hosting or backend plan.
+
+## Gen 2 reference prices (historical)
 
 | Service                    | Price                                                        | Bol uses it for                                 |
 | -------------------------- | ------------------------------------------------------------ | ----------------------------------------------- |
@@ -55,7 +65,7 @@ Notes:
 - **CloudWatch Logs** from the Lambdas are a few MB a month (cents).
 - A personal `ampx sandbox` is a second full backend. It costs nothing while idle, but delete it when you are done (`npx ampx sandbox delete`).
 
-## Free tier
+## Gen 2 free-tier notes (historical)
 
 AWS accounts created on or after 15 July 2025 get up to $200 in credits (a 6-month free plan); older accounts keep the 12-month free offers (Polly, Rekognition and AppSync each have one). The always-free allowances above apply to both. With either, a hackathon-sized copy of Bol costs nothing.
 
