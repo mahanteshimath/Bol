@@ -24,7 +24,7 @@ LINES = {
     "vo08": "Every Sunday, a weekly report: two hundred fourteen messages, up twenty two percent, eleven new words. Share it with a therapist, read only, for ninety days.",
     "vo09": "It works offline, installs like an app, and speaks six languages, from Kannada to Marathi.",
     "vo10": "Lock the board so nothing changes by accident. A carer holds three seconds to unlock. One tap deletes everything.",
-    "vo11": "Under the hood: Amplify, Cognito, AppSync, DynamoDB, Lambda, Rekognition, Bedrock, Polly, and an Alexa skill. About two dollars a month for ten families. Accessibility score: one hundred.",
+    "vo11": "Under the hood: Amplify Gen 3 with Better Auth and Postgres, Lambda, Rekognition, Bedrock, Polly, and an Alexa skill. About two dollars a month for ten families. Accessibility score: one hundred.",
     "vo12": "Bol. A voice built from your own world. For a child, a grandparent, anyone. Try the demo today.",
 }
 
