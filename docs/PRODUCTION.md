@@ -60,14 +60,12 @@ Move to production only if you want a separate database and URL before judging. 
 | Keeps the backend awake | The same monitor (or a second one) calls a backend route once a day so the 7-day idle pause never triggers. There is no public health route today; adding `GET /api/health` that runs `select 1` through the Data API is a 5-line change and a preview deploy. | $0          |
 | Resume if it pauses     | `aws amplifygen3 backend resume --app bol -e preview`, then `app get` until `READY`.                                                                                                                                                                           | $0          |
 
-## 6. Smallest safe option, waiting for your approval
+## 6. Smallest safe option (status on 23 Dec 2026)
 
-1. Create the $5 budget (free).
-2. Set up a free external uptime monitor for `/demo` (you create the account; I give you the URL and interval).
-3. Add `GET /api/health` (`select 1`) and deploy it to preview after the checks pass, then point a daily monitor at it, so the backend is never idle for 7 days.
+1. **Done:** Created the filtered `$5` AWS Budget `bol-5usd` (`$0/month`, `AWS Amplify` + `Amazon Rekognition` + `Amazon Simple Storage Service`, gross spend excluding credits/refunds, alerting `mahanteshimath@gmail.com` at >80% actual and >100% forecast; currently `$1.28` actual / `$1.32` forecast).
+2. **Waiting for cost choice:** Set up the 15-minute `/demo` uptime monitor (+ optional once-daily `/api/health` keep-awake) — see option costs in section 7.
+3. **Done:** Added `GET /api/health` (`functions/bol/src/app.ts`, runs a lightweight Data API `ai_quota` query with `cache-control: no-store`, returns `200 {"ok":true}`) and deployed to preview (`v6dwl1jhlj`).
 4. Leave the submission URL on preview. Skip the production environment unless you want a separate database; the steps are in section 3 and need a separate yes (IAM, new bucket, new URL).
-
-Say "approve 1 to 3" (or any subset) and I will do it. Nothing has been created yet.
 
 ## 7. Can judging traffic exhaust the Basic plan? (checked 23 Dec 2026)
 

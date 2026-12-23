@@ -11,7 +11,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { Hono, type Context } from 'hono';
 import { help, issueCode, skill, tokenEndpoint, validAuthorize } from './alexa/handler';
 import { makeCards } from './makeCards/handler';
-import { admin, userFrom, type User } from './shared/backend';
+import { admin, db, must, userFrom, type User } from './shared/backend';
 import { shared } from './sharedAccess/handler';
 import { speak } from './speakFallback/handler';
 import { generateNow, runForEveryChild } from './weeklyReport/handler';
@@ -39,7 +39,14 @@ const fromBridge = (c: Context) => {
   );
 };
 
-// ---- Routes without a Bol session: Alexa's OAuth calls and the bridge. ----
+// ---- Routes without a Bol session: health, Alexa's OAuth calls and the bridge. ----
+
+// Daily keep-awake + DB reachability check; call at most once/day so the Basic-plan 100 BCU-h cap stays safe.
+app.get('/health', async (c) => {
+  must(await db().from('ai_quota').select('day').limit(1));
+  c.header('cache-control', 'no-store');
+  return c.json({ ok: true });
+});
 
 app.get('/oauth/authorize', (c) => {
   const q = c.req.query();
