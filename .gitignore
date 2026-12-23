@@ -43,3 +43,7 @@ brag-output/check.json
 /amplify.local.json
 
 scripts/measure-photos/*.jpg
+
+# Private home photos for the benchmark (docs/BENCHMARK.md)
+bench/photos/mine/*
+!bench/photos/mine/sources.json
