@@ -466,3 +466,31 @@ The hackathon asks for the new AWS Amplify (`aws amplifygen3`, launched 30 Nov 2
 - Preview deployment `o6alr7rdth` succeeded (0 migrations applied, 10 skipped), and `/`, `/demo`, `/app/board` and `/privacy` all returned 200.
 
 - **Alexa bridge locked to the skill** (23 Dec 2026). Redeployed `bol-bridge-preview` with AlexaSkillId=amzn1.ask.skill.a6078d81-9f7b-4837-ba16-8fbc7b8236ed (UsePreviousValue for ApiUrl and BridgeSecret). The update only created AlexaInvoke; status UPDATE_COMPLETE. The bridge policy allows `alexa-connectedhome.amazon.com` only with that EventSourceToken. ApiUrl is https://preview-hyw5--bol.amplify.app/api; / and /demo return 200. The skill's Default endpoint in the Alexa console must still be set to the BridgeArn by hand.
+
+## Step 13: Proof and polish
+
+The brief called this "Step 11", but Steps 11 and 12 already exist, so it is logged as Step 13.
+
+**Skill references used:** `SKILL.md` (critical rule 3: chargeable runs, new AWS resources and IAM changes wait for a yes; security considerations: secrets only via `var set --secret`), `references/core-var.md` (the Alexa secrets to set on preview) and `references/deployment-deploy.md` (preview deploy and post-deploy checks). The Basic-plan numbers come from `aws amplifygen3 app get`.
+
+**What changed**
+
+- **Benchmark tooling** (`d34b649`). `scripts/bench-cards.ts` runs the real make-cards path, including the self-check, for Hindi and Kannada on every photo in `bench/photos/{mine,cc0}`. It writes `bench/results.json` and `bench/review.csv`, which has empty reviewer columns. `scripts/bench-score.ts` scores the filled CSV: object, Hindi and Kannada accuracy, self-check caught/missed, and median/p90 seconds. `scripts/bench-score.test.ts` covers it.
+- **Evidence table** (`d34b649`). `docs/EVIDENCE.md` traces each article statistic to a primary source or marks it "not found", with safer wording.
+- **Alexa hand steps** (`f526630`, `e96fbd0`). `docs/ALEXA.md` gives the numbered console steps and the secrets to set. `scripts/verify-alexa.ts` checks the OAuth redirect allow-list, signs in, presses HELP twice (`{}`, then `TOO_SOON`) and asks a human to confirm the chime.
+- **Headroom** (`ced8c8b`). `docs/PRODUCTION.md` §7 covers Basic-plan headroom, uptime options and a filtered $5 budget.
+- **Before/after image** (`c7f6231`). `scripts/capture-before-after.ts` screenshots the live `/demo` twice: once with Twemoji stock icons and once with the real photo crops. Output: `docs/proof/before-after.png` (1600×900) and `docs/proof/cover.png` (1200×630).
+- **Benchmark doc** (`139e896`). `docs/BENCHMARK.md` has the method, the cost estimate, score placeholders and the manual-timing protocol. Private photos in `bench/photos/mine/` are git-ignored.
+
+**Departures and why**
+
+- **Benchmark not run.** It costs money (about $0.13), so it waits for the owner's OK (rule 3).
+- **Manual vs snap times not scripted.** A script can't honestly time a person cropping, typing and recording. The protocol in `BENCHMARK.md` needs a human with a stopwatch.
+- **Before/after provenance.** The "breakfast" photo is a CC0 Wikimedia Commons image, not a real child's table, and "Arjun" is the demo persona. The demo's Hindi words were written by hand (`scripts/build-demo-assets.ts`); the boxes and English words came from real Rekognition and Nova output. The stock side uses Twemoji (CC-BY 4.0) and needs attribution.
+- **No uptime check or budget created.** Both are new AWS resources, so they need a yes. An unfiltered $5 budget would fire at once: the account's other workloads (Bedrock Kimi K3.1 ≈ $224 in December) are not Bol's.
+- **Alexa console not touched,** as instructed.
+
+**Verified**
+
+- `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` pass. No app code changed, so no deploy was needed. `/`, `/demo`, `/app/board` and `/privacy` on preview return 200.
+- The images were inspected visually. The OAuth probes were checked live: the Alexa redirect gives 302 and a foreign redirect gives 400.
