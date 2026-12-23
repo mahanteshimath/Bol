@@ -1,0 +1,91 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "PushLogs",
+      "Effect": "Allow",
+      "Action": ["logs:CreateLogStream", "logs:PutLogEvents"],
+      "Resource": [
+        "arn:aws:logs:us-east-1:686112930486:log-group:/aws/amplifygen3/bol/build:log-stream:*",
+        "arn:aws:logs:us-east-1:686112930486:log-group:/aws/amplifygen3/bol/preview/runtime-logs.local:log-stream:*"
+      ]
+    },
+    {
+      "Sid": "CreateLogGroups",
+      "Effect": "Allow",
+      "Action": "logs:CreateLogGroup",
+      "Resource": [
+        "arn:aws:logs:us-east-1:686112930486:log-group:/aws/amplifygen3/bol/build:*",
+        "arn:aws:logs:us-east-1:686112930486:log-group:/aws/amplifygen3/bol/preview/runtime-logs.local:*"
+      ]
+    },
+    {
+      "Sid": "CacheInvalidation",
+      "Effect": "Allow",
+      "Action": ["amplifygen3:StartCacheRevalidation", "amplifygen3:ResetCache"],
+      "Resource": "arn:aws:amplifygen3:us-east-1:686112930486:app/bol/environment/preview/deployment/*"
+    },
+    {
+      "Sid": "BackendConnect",
+      "Effect": "Allow",
+      "Action": "amplifygen3:Connect",
+      "Resource": "arn:aws:amplifygen3:us-east-1:686112930486:app/bol/environment/preview/branch/*",
+      "Condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "686112930486"
+        }
+      }
+    },
+    {
+      "Sid": "BackendDatabaseToken",
+      "Effect": "Allow",
+      "Action": "signin:CreateOAuth2Token",
+      "Resource": "arn:aws:signin:us-east-1:686112930486:service-principal/amplifygen3.amazonaws.com"
+    },
+    {
+      "Sid": "MediaObjects",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
+      "Resource": "arn:aws:s3:::bol-gen3-media-686112930486/media/*"
+    },
+    {
+      "Sid": "MediaList",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::bol-gen3-media-686112930486",
+      "Condition": {
+        "StringLike": {
+          "s3:prefix": "media/*"
+        }
+      }
+    },
+    {
+      "Sid": "Labels",
+      "Effect": "Allow",
+      "Action": "rekognition:DetectLabels",
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "us-east-1"
+        }
+      }
+    },
+    {
+      "Sid": "Voice",
+      "Effect": "Allow",
+      "Action": "polly:SynthesizeSpeech",
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "us-east-1"
+        }
+      }
+    },
+    {
+      "Sid": "NovaLite",
+      "Effect": "Allow",
+      "Action": "bedrock:InvokeModel",
+      "Resource": "arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-lite-v1:0"
+    }
+  ]
+}
