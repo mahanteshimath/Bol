@@ -23,7 +23,7 @@ The token stays in this browser's local storage and is not synced to the backend
 
 The skill is a Smart Home skill with a single endpoint, the **Bol Help** doorbell. Account-linking OAuth endpoints and the directive handler are in the Bol API (`functions/bol/src/alexa/`). When the app calls `POST /api/alexa/help`, the API sends a `DoorbellPress` event to the Alexa Event Gateway. Presses are limited to one every 30 seconds per account.
 
-A separate Lambda bridge is required because Alexa Smart Home needs a Lambda ARN; the template is [infra/bridge.yaml](../infra/bridge.yaml). The bridge and its weekly EventBridge schedule are deployed for preview as the CloudFormation stack `bol-bridge-preview` (23 Dec 2026), and the Sunday report runs through it. Alexa HELP is still **not** active. The skill exists and the stack is locked to it (`AlexaSkillId` = `amzn1.ask.skill.a6078d81-9f7b-4837-ba16-8fbc7b8236ed`, 23 Dec 2026), so only that skill may invoke the bridge. Its endpoint, account linking and Send Events permission are not set yet. The preview also lacks the Alexa Send Events credentials (`ALEXA_CLIENT_ID` and `ALEXA_CLIENT_SECRET`).
+A separate Lambda bridge is required because Alexa Smart Home needs a Lambda ARN; the template is [infra/bridge.yaml](../infra/bridge.yaml). The bridge and its weekly EventBridge schedule are deployed for preview as the CloudFormation stack `bol-bridge-preview` (23 Dec 2026), and the Sunday report runs through it. Skill `amzn1.ask.skill.a6078d81-9f7b-4837-ba16-8fbc7b8236ed` (**Bol Help**, locales `en-US` and `en-IN`) is configured via ASK CLI (`ask smapi`, 23 Dec 2026) with the `bol-bridge-preview` Lambda endpoint, `alexa::async_event:write` permission, and Gen 3 Account Linking (`/api/oauth/authorize` and `/api/oauth/token`, `clientId: alexa-bol`, `HTTP_BASIC`, rotated `LINK_CLIENT_SECRET`). Preview secrets `ALEXA_CLIENT_ID`, `ALEXA_CLIENT_SECRET`, `LINK_CLIENT_SECRET`, and `VITE_ALEXA_SKILL_URL` are set and deployed (`5b8vyg2ba0`). All that remains for a live chime is disabling/re-enabling **Bol Help** in the Alexa app once (to run the new Gen 3 OAuth + `AcceptGrant` flow), enabling doorbell announcements, and testing near an Echo.
 
 To set it up, create a **development Smart Home skill** named "Bol Help" (not _Custom_: if the console asks for an invocation name, it is the wrong type) and use the following:
 
@@ -38,7 +38,7 @@ Once linked, the caregiver taps **Connect Alexa**, signs in with their Bol accou
 
 ### Steps still to do by hand
 
-These need the Alexa developer console and your Amazon developer account, so they can't be scripted from this repo.
+Steps 1–7 and the preview redeploy (step 8) were completed via `ask smapi` and `aws amplifygen3` on 23 Dec 2026 for skill `amzn1.ask.skill.a6078d81-9f7b-4837-ba16-8fbc7b8236ed`. Only the Alexa app account-link and physical Echo check (steps 8b–10) remain; steps 1–7 are kept below as a reference if you ever rebuild the skill.
 
 1. Go to <https://developer.amazon.com/alexa/console/ask>. Skill `amzn1.ask.skill.a6078d81-…` already exists and the bridge is locked to it: open it and skip step 3. Only if it is gone, or isn't a Smart Home skill, choose **Create Skill**: name it `Bol Help`, choose the **Smart Home** experience/model and **Provision your own** hosting, create it, and copy its **Skill ID** for step 3. Either way, add the locales your Echo uses (_English (IN)_, and _Hindi (IN)_ if wanted, next to _English (US)_).
 2. Get the bridge ARN:
