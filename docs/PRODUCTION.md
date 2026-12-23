@@ -55,7 +55,7 @@ Move to production only if you want a separate database and URL before judging. 
 
 | What                    | How                                                                                                                                                                                                                                                            | Cost        |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| Spend alert             | An AWS Budget named `bol-5usd`, $5 a month, email at 80% actual and 100% forecast. An account-wide $30 budget (`My Monthly Cost Budget`) exists already; a second budget is within the two free ones.                                                          | $0          |
+| Spend alert             | An AWS Budget named `bol-5usd`, $5 a month, email at 80% actual and 100% forecast. An account-wide $30 budget (`My Monthly Cost Budget`) exists already; budgets without actions are free (see section 7).                                                     | $0          |
 | Is `/demo` up           | An uptime check on `https://preview-hyw5--bol.amplify.app/demo` every 5 minutes with email on failure: Route 53 health checks on the CloudFront hostname (about $0.50 a month plus HTTPS), or a free external monitor such as UptimeRobot.                     | $0 to $0.50 |
 | Keeps the backend awake | The same monitor (or a second one) calls a backend route once a day so the 7-day idle pause never triggers. There is no public health route today; adding `GET /api/health` that runs `select 1` through the Data API is a 5-line change and a preview deploy. | $0          |
 | Resume if it pauses     | `aws amplifygen3 backend resume --app bol -e preview`, then `app get` until `READY`.                                                                                                                                                                           | $0          |
@@ -68,3 +68,33 @@ Move to production only if you want a separate database and URL before judging. 
 4. Leave the submission URL on preview. Skip the production environment unless you want a separate database; the steps are in section 3 and need a separate yes (IAM, new bucket, new URL).
 
 Say "approve 1 to 3" (or any subset) and I will do it. Nothing has been created yet.
+
+## 7. Can judging traffic exhaust the Basic plan? (checked 23 Dec 2026)
+
+No, as long as the uptime check targets `/demo`, not `/api`. The numbers below use the measured build and `aws amplifygen3 app get` on 23 Dec.
+
+| Allowance (month)         | One judge visit, worst case                                                                                                                                     | Visits to use it up                                                                      |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| 100 GB transfer           | Every built file (`dist`, 1.02 MB, 111 files) plus every demo asset (`public/demo`, 0.41 MB, 50 files): 1.43 MB. A real visit loads a fraction.                 | about 70,000                                                                             |
+| 1 million requests        | Those 161 files, once each                                                                                                                                      | about 6,200                                                                              |
+| 100 BCU-hours per backend | Only signed-in use wakes the backend: 0.5 BCU while awake, asleep after 5 idle minutes (COST.md). A 20-minute signed-in session ≈ 0.21 BCU-hours.               | about 480 such sessions (1.07 BCU-hours used so far in December)                         |
+| 5 vCPU-hours compute      | Only `/api` calls use it; the CLI doesn't report it. A scan's server time is mostly waiting on Rekognition and Nova (2.7 s average per photo, MEASUREMENTS.md). | Not measurable from the CLI. Check Amplify console → Usage after the first judging week. |
+
+Judging (16 Jan to 12 Feb) spans two billing months, so each month gets a fresh allowance.
+
+The one way to break it is a keep-awake ping. An uptime check every 15 minutes:
+
+- on `/demo` (static, 1,009 bytes of HTML) uses 2,880 requests and about 3 MB a month: 0.3% of the request allowance and no BCU;
+- on any `/api` route would wake the backend 96 times a day for at least 5 minutes each, about 8 hours a day × 0.5 BCU × 31 days ≈ 124 BCU-hours. That is over the 100 allowance and would pause the backend mid-judging.
+
+Smallest fix, already in section 6: point the 15-minute check at `/demo` only, and call `/api/health` at most once a day to stop the 7-day idle pause (≈ 0.04 BCU-hours a day, about 1.3 a month).
+
+Uptime options for the 15-minute `/demo` check (each creates something, so each waits for your yes):
+
+| Option                                                                       | Cost a month                                                        |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Free external monitor (for example UptimeRobot), email on failure            | $0; no AWS resources, you create the account                        |
+| EventBridge Scheduler → tiny Lambda that fetches `/demo` → alarm → SNS email | About $0.10 (one CloudWatch alarm); needs a new IAM role and Lambda |
+| CloudWatch Synthetics canary every 15 minutes                                | 2,880 runs × $0.0012 = about $3.46, plus S3 for run artifacts       |
+
+The $5 budget: AWS Budgets without actions are free, whatever the count ([pricing](https://aws.amazon.com/aws-cost-management/aws-budgets/pricing/)). The account already has three: `My Monthly Cost Budget` ($30), `crayon-cinema-monthly` and `tariff-trail-hackathon`. A budget alerts on account-wide spend unless filtered. This month's gross usage is about $231 (Cost Explorer, before credits), almost all Bedrock models Bol doesn't use (Kimi K3.1, Nova Pro). Bol's own share is about $1.30: $1.14 of Amplify build minutes, with Nova Lite, Rekognition and S3 each under $0.10. So an unfiltered $5 budget would fire at once. Filter it to the Amplify, Rekognition and S3 services, or to a Bol cost-allocation tag. Bedrock can't be split by model in a service filter, so Nova Lite stays outside it; its cost is capped by the daily scan quota (COST.md).
