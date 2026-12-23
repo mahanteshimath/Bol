@@ -323,6 +323,7 @@ The hackathon asks for the new AWS Amplify (`aws amplifygen3`, launched 30 Nov 2
 ### 9.1 Skill, CLI and plan
 
 **Skill references used:**
+
 - `SKILL.md` (v3, which covers Gen 3 as well as Gen 2), `references/getting-started.md` (prerequisites: the latest AWS CLI v2 and `aws amplifygen3 app list` as the credential check; framework table: Vite has no adapter and builds to `dist`)
 - `references/backend-available.md` (what Gen 3 has and doesn't: no scheduled functions, no storage category, the `s3` integration only for an existing bucket)
 - `backend-auth-config.md` (plugins; there is no OAuth provider plugin)
@@ -333,16 +334,19 @@ The hackathon asks for the new AWS Amplify (`aws amplifygen3`, launched 30 Nov 2
 - `troubleshooting-errors.md` (`Found invalid choice 'amplifygen3'` means the AWS CLI is too old)
 
 **What changed**
+
 - `aws agent-toolkit add-skill --skill-name aws-amplify` installed skill v3 for Claude and Cline. Kiro already had v3. The `~/.agents/skills` copy that Copilot reads was still the Gen 2 skill and the installer skipped it, so I moved it to `~/.agents/aws-amplify-gen2-backup` and copied v3 in its place.
 - AWS CLI updated from 2.42.7 to 2.44.6 with the official MSI, because 2.42.7 answered `Found invalid choice 'amplifygen3'`. After the update, `aws amplifygen3 app list` returned `{"apps": []}` in us-east-1, which proves both credentials and access.
 - New branch `gen3` from `main`.
 - `docs/BACKEND.md`: the Postgres tables and RLS rules, and the platform limits with the workaround chosen for each.
 
 **Where I departed from the skill, and why**
+
 - **Server code runs in one Lambda (SAM), not in Amplify compute.** The skill's compute comes only through a framework adapter (Next.js, Nuxt, Astro, SvelteKit, a Node.js server). Bol is a Vite SPA and must keep its offline PWA build. The skill points work outside the app's compute to "outside jobs that call the Data API", and the Lambda does exactly that, as the user (their JWT) or as `service_role` (SigV4).
-- **Own OAuth 2.0 code server for Alexa.** Better Auth on Gen 3 offers genericOAuth only as a *client*. Alexa account linking needs an authorization server, so a small one runs in the Lambda.
+- **Own OAuth 2.0 code server for Alexa.** Better Auth on Gen 3 offers genericOAuth only as a _client_. Alexa account linking needs an authorization server, so a small one runs in the Lambda.
 
 **Verified**
+
 - `aws --version` gives 2.44.6, `aws amplifygen3 app list` succeeds, and `git branch` shows `gen3`.
 
 ### 9.2 Preview recovery, verification and documentation
@@ -405,3 +409,40 @@ The hackathon asks for the new AWS Amplify (`aws amplifygen3`, launched 30 Nov 2
 - `npm run lint`, `npm run typecheck`, `npm test` (71 tests) and `npm run build` pass; the `/`, `/demo`, `/app/board` and `/privacy` smoke test returned 200 after the deploy.
 - `npx hyperframes check --json` reports 0 errors (one warning: the Indic font is a local-only `@font-face`). `brag.mp4` was re-rendered and its length read with `ffprobe`.
 
+## Step 11: Limitations fixed
+
+**Skill references used:** `SKILL.md` (critical rules: preview deploy allowed, IAM and deletes wait for a yes), `references/deployment-deploy.md` (deploy to preview), `references/core-var.md` (setting `ALEXA_CLIENT_ID`/`ALEXA_CLIENT_SECRET` with `var set --secret`, effective on next deploy), `references/core-env.md` and `references/integration-custom.md` (role-first least privilege, `full` versus `scoped`), and `references/integration-aws.md` (Bedrock and S3 from server code).
+
+**What changed**
+
+- **AI self-check** (`4555f6a`). `/api/make-cards` now marks a card `doubtful` unless Rekognition saw its object at 80 % or more, Nova was at least 60 % sure, and the label agrees with Rekognition's. The untrusted cards then get one short Nova yes/no on their crops (`CHECK` in `prompt.ts`, mirrored in `docs/ai-prompts/card-naming.md`). That call counts as a `scan` in `ai_quota` and is refunded if it fails. With no quota left, or if the call fails, untrusted cards stay flagged. The review list shows an amber "Check this word" badge. `/demo` and the grid code were not touched. There are 5 new unit tests (76 in total), and `verify-makecards.ts` now checks that every card carries a boolean `doubtful`.
+- **Accuracy script** (`aea504e`). `scripts/measure-cards.ts` runs 20 photos listed in `scripts/measure-photos/sources.json`. Each photo must be licensed CC0 or `own` and have a recorded source. The script writes `docs/MEASUREMENTS.md`: cards suggested, seconds taken, cards flagged, and blank "native speaker correct? (y/n)" columns.
+- **Compute role** (`72c8628`). Read-only checks showed that `bol-gen3-preview-amplify` has no managed policies, only the inline policy `bol`. That policy already covers `media/*` in the media bucket, `rekognition:DetectLabels`, `bedrock:InvokeModel` on Nova Lite, `polly:SynthesizeSpeech`, the backend Connect, and logs. The "wildcard" in Step 10 is the session policy that `full` mode records, and this role caps it. `infra/compute-role-policy.json` is that policy plus an `aws:RequestedRegion = us-east-1` condition on Rekognition and Polly. It is **not applied**: it needs your yes.
+- **Docs** (`828dfd0`). README, ARCHITECTURE, BACKEND, COST, ALEXA, PRODUCTION and `brag-output/youtube-description.txt` no longer call the bridge "pending". They describe the self-check and its cost and the role as it really is. Alexa is described as needing the console skill rather than claimed as done.
+- **Lighthouse 12 re-run** (mobile, three runs each, current preview build). `/`: performance 89, 89, 89. `/demo`: 86, 88, 87. Accessibility, best practices and SEO are 100 on both, CLS is 0, and LCP is 1.85–2.5 s. The README already had no "earlier build" caveat.
+- **Bridge forwarding confirmed.** In `infra/bridge.yaml`, an event with `directive` goes to `/api/alexa/directive` and anything else goes to `/api/cron/weekly`, both with `x-bol-bridge`. The schedule `bol-bridge-preview-Weekly-…` is `cron(0 20 ? * SUN *)` in `Asia/Kolkata` and ENABLED.
+
+**Where I departed from the brief or the skill, and why**
+
+- **Region pin instead of resource ARNs** for Rekognition `DetectLabels` and Polly `SynthesizeSpeech`: neither supports resource-level permissions, so `*` with a region condition is the tightest form.
+- **The quota is reused as `scan`.** `ai_quota.kind` is check-constrained, so a new kind would need a migration; a scene can now cost 2 of the 30 daily scans.
+- **The authorization URL is `/api/oauth/authorize`, not `/alexa/link`.** The API endpoint validates the client and redirect, then hands off to the `/alexa/link` page. Pointing Alexa straight at the page would skip that check.
+- **Stayed in `full` mode.** `scoped` would deny S3 and the AI services, because preview has no Gen 3 integrations; the narrow role is the least-privilege control.
+
+**Still waiting for your go-ahead (not run)**
+
+The following were not run. Each needs your go-ahead (chargeable, IAM or delete), and you were not available to approve them.
+
+- The hand-triggered Sunday run plus the report-row check through `verify-report.ts`.
+- All 5 verify scripts.
+- The 20-photo measurement: about $0.05, and it needs photos.
+- Applying the IAM diff.
+- Deleting three extra ENABLED Sunday schedules: `bol-gen3-bridge-preview-Weekly-4JNH5ADHNGBL` and two Gen 2 `amplify-*weeklyreport*`.
+- The Alexa console steps in [ALEXA.md](ALEXA.md#steps-still-to-do-by-hand).
+
+**Verified**
+
+- `npm run lint`, `npm run typecheck`, `npm test` (76 tests) and `npm run build` pass.
+- Preview deployment `be0nsk4hi9` succeeded (0 migrations applied, 10 skipped), and `/`, `/demo`, `/app/board` and `/privacy` returned 200.
+- The IAM state was read with `aws iam list-attached-role-policies` and `list-role-policies`.
+- The backend was not pinged to keep it warm.
