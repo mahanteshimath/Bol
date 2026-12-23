@@ -16,10 +16,8 @@ Bol is a communication tool for families. It is not therapy and does not diagnos
 
 |                    |                                                                                         |
 | ------------------ | --------------------------------------------------------------------------------------- |
-| Gen 3 preview      | https://preview-hyw5--bol.amplify.app                                                   |
-| Gen 3 demo         | https://preview-hyw5--bol.amplify.app/demo                                              |
-| Published Gen 2 app (unchanged) | https://main.d1p260uo23rdz7.amplifyapp.com                                  |
-| Gen 2 demo (unchanged) | https://main.d1p260uo23rdz7.amplifyapp.com/demo                                      |
+| Live app (Amplify Gen 3 preview) | https://preview-hyw5--bol.amplify.app                                  |
+| Live demo (no account) | https://preview-hyw5--bol.amplify.app/demo                                          |
 | Demo video         | https://youtu.be/e6NxN6u9kC8 (under 3 minutes, with voiceover)                          |
 | How it was built   | [docs/AGENT_TOOLKIT.md](docs/AGENT_TOOLKIT.md), step by step with the AWS Agent Toolkit |
 | Architecture, cost | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/COST.md](docs/COST.md)              |
@@ -58,7 +56,7 @@ Where Avaz and Jellow add photo cards one at a time, Bol starts from the child's
 - **For anyone who can't tap well.** Per board, in Settings → Access: one-switch scanning (any key, a Bluetooth switch or a tap anywhere picks the lit row, then the lit card), dwell select (rest a head mouse or eye-gaze pointer on a card), big high-contrast tiles, a fixed row of quick needs (pain, toilet, water, help…), and a red **HELP** button that sounds an alarm. It suits an elderly parent or someone after a stroke as well as a child.
 - **One-click Alexa.** _Connect Alexa_ links the Bol Alexa skill so HELP rings a doorbell chime on every Echo in the house. Add a Voice Monkey token and the Echo also says each finished sentence aloud. Setup: [docs/ALEXA.md](docs/ALEXA.md).
 - **Works offline.** The board, photos and recordings live on the phone, and every tap speaks from memory. Taps sync when the phone is back online.
-- **Try it with no account.** [`/demo`](https://main.d1p260uo23rdz7.amplifyapp.com/demo) is a full Hindi board, a ready-made scene and a sample report. It makes no backend or AI calls.
+- **Try it with no account.** [`/demo`](https://preview-hyw5--bol.amplify.app/demo) is a full Hindi board, a ready-made scene and a sample report. It makes no backend or AI calls.
 
 Card words can be in Kannada, Hindi, English, Tamil, Telugu or Marathi. Bol installs from the browser as an app (PWA), so there is no app store.
 
@@ -79,7 +77,7 @@ flowchart LR
   EV[EventBridge schedule / Alexa directives] -.-> BR
 ```
 
-Amplify Gen 3 provides the website, Better Auth, PostgreSQL and the Data API. Bol's Node.js 24 compute serves its API; it calls AWS AI services and signs private S3 media URLs after checking the caller. The external bridge is only for the scheduled report and Alexa Smart Home directives; those integrations are not active until the bridge is deployed and Alexa is configured. The original Gen 2 app remains live and unchanged.
+Amplify Gen 3 provides the website, Better Auth, PostgreSQL and the Data API. Bol's Node.js 24 compute serves its API; it calls AWS AI services and signs private S3 media URLs after checking the caller. The external bridge is only for the scheduled report and Alexa Smart Home directives; those integrations are not active until the bridge is deployed and Alexa is configured.
 
 | Service | Bol uses it for |
 | --- | --- |
@@ -91,9 +89,9 @@ Amplify Gen 3 provides the website, Better Auth, PostgreSQL and the Data API. Bo
 
 More detail, including the three main flows and the design decisions, is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## Gen 3 preview setup
+## Setup
 
-The migration is on branch `gen3`. The commands below assume a checkout of that branch. The published Gen 2 app and its AWS resources remain on `main` and are intentionally untouched.
+The commands assume a checkout of this repo.
 
 ### Requirements
 
@@ -111,9 +109,9 @@ npm run build
 aws amplifygen3 deploy --region us-east-1
 ```
 
-`deploy` targets `preview` by default. It applies the SQL migrations and prints the URL. Do not deploy to `production` or change the Gen 2 `main` branch as part of this migration.
+`deploy` targets `preview` by default. It applies the SQL migrations and prints the URL. A `production` deploy needs its own media bucket and secrets first, and a least-privilege compute role.
 
-The SPA fallback and client route rewrites are already in `amplify.jsonc`; unlike the old Gen 2 Hosting setup, no console rewrite rule is needed. Add a route there if a new client-side path needs direct navigation.
+The SPA fallback and client route rewrites are already in `amplify.jsonc`, so no console rewrite rule is needed. Add a route there if a new client-side path needs direct navigation.
 
 ### Run locally
 
@@ -134,148 +132,24 @@ $env:PW_BASE_URL = "https://preview-hyw5--bol.amplify.app"
 npm run test:e2e -- --grep "demo works logged out"
 ```
 
-The `scripts/verify-*.ts` checks create and delete temporary preview users and data. Some checks call Rekognition, Bedrock or Polly and can incur separate AWS charges; run them only after approving those operations. The weekly schedule and Alexa Smart Home relay also need the bridge in `infra/bridge.yaml`, which has not been deployed.
-
-## Legacy Gen 2 setup (historical)
-
-The following instructions apply only to the original Gen 2 backend, not to the `gen3` branch.
-
-The commands are for bash (Git Bash or WSL on Windows). In PowerShell, set a variable with `$env:AWS_PROFILE='you'` instead of `AWS_PROFILE=you`.
-
-### What you need
-
-- An AWS account and the [AWS CLI v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) with a profile that can create IAM roles and CloudFormation stacks (for example `AdministratorAccess`). Check with `aws sts get-caller-identity --profile <you>`.
-- **Node.js 22** (see `.nvmrc`) and npm 10. Node 26 breaks Lambda bundling on Windows.
-- Region **us-east-1**. Nova Lite, the Kajal neural voice and Rekognition are all there. Set it with `aws configure set region us-east-1 --profile <you>`.
-- For hosting: a GitHub account and a fork of this repo.
-
-### 1. Clone and install
-
-```bash
-git clone https://github.com/<your-github-user>/Bol.git
-cd Bol
-npm ci
-```
-
-### 2. Check that Bedrock can call Nova Lite
-
-```bash
-aws bedrock get-foundation-model-availability --model-id amazon.nova-lite-v1:0 --region us-east-1 --profile <you>
-```
-
-You want `"authorizationStatus": "AUTHORIZED"` and `"status": "AVAILABLE"`. Since October 2025, Bedrock serverless models are enabled for every account by default. If yours says otherwise, open the Bedrock console → **Model access** and enable Amazon Nova Lite, or ask your administrator whether a service control policy blocks `bedrock:InvokeModel`.
-
-### 3. Bootstrap CDK (once per account and Region)
-
-```bash
-npx aws-cdk@latest bootstrap aws://<ACCOUNT_ID>/us-east-1 --profile <you>
-```
-
-### 4. Start your own backend (sandbox)
-
-```bash
-npx ampx sandbox --profile <you>            # watches amplify/ and redeploys on save
-# or
-npx ampx sandbox --once --profile <you>     # deploys once and exits
-```
-
-The first deploy takes about 5 to 10 minutes. It creates a private copy of the whole backend (stack `amplify-bol-<your-user>-sandbox-…`) and writes `amplify_outputs.json`, which the app reads. That file is generated, so never commit it. A failed `--once` deploy can still exit with code 0, so read the output: it should end with the deployment completing, not an error.
-
-### 5. Run the app
-
-```bash
-npm run dev
-```
-
-Open http://localhost:5173, sign up with a real email address (Cognito sends a code), add a child and try Snap a scene. `/demo` needs no backend at all.
-
-### 6. Deploy to Amplify Hosting
-
-Every push to `main` then builds the backend (`ampx pipeline-deploy`) and the site (`npm run build`), as set out in `amplify.yml`. The `main` branch gets its own backend, separate from your sandbox.
-
-**In the console:** Amplify console → **Create new app** → GitHub → pick your fork and `main` → keep the detected build settings → under **Service role**, create a new role (it needs the `AmplifyBackendDeployFullAccess` policy) → **Save and deploy**. Then add the rewrite rule below.
-
-**Or with the CLI** (needs the GitHub CLI, `gh auth login`):
-
-```bash
-export AWS_PROFILE=<you> AWS_REGION=us-east-1
-
-APP_ID=$(aws amplify create-app --name bol --platform WEB \
-  --repository https://github.com/<your-github-user>/Bol \
-  --access-token "$(gh auth token)" --query app.appId --output text)
-
-aws iam create-role --role-name AmplifyBolBackendRole --assume-role-policy-document \
-  '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"Service":"amplify.amazonaws.com"},"Action":"sts:AssumeRole"}]}'
-aws iam attach-role-policy --role-name AmplifyBolBackendRole \
-  --policy-arn arn:aws:iam::aws:policy/service-role/AmplifyBackendDeployFullAccess
-ROLE_ARN=$(aws iam get-role --role-name AmplifyBolBackendRole --query Role.Arn --output text)
-aws amplify update-app --app-id "$APP_ID" --iam-service-role-arn "$ROLE_ARN"
-
-aws amplify create-branch --app-id "$APP_ID" --branch-name main --enable-auto-build
-aws amplify start-job --app-id "$APP_ID" --branch-name main --job-type RELEASE
-```
-
-**Rewrite rule (required).** Bol is a single-page app, so `/demo` and `/app/board` must serve `index.html`. Without this rule, those links return 404 when opened directly or reloaded. In the console: **Hosting → Rewrites and redirects → Manage redirects → Add rewrite**, with target address `/index.html`, type **200 (Rewrite)** and this source address:
-
-```text
-</^[^.]+$|\.(?!(css|gif|ico|jpg|jpeg|js|png|txt|svg|woff|woff2|ttf|map|json|webp|mp3|webmanifest|xml)$)([^.]+$)/>
-```
-
-Or with the CLI:
-
-```bash
-aws amplify update-app --app-id "$APP_ID" --custom-rules \
-  '[{"source":"</^[^.]+$|\\.(?!(css|gif|ico|jpg|jpeg|js|png|txt|svg|woff|woff2|ttf|map|json|webp|mp3|webmanifest|xml)$)([^.]+$)/>","target":"/index.html","status":"200"}]'
-```
-
-A build takes about 8 minutes. Follow it with `aws amplify list-jobs --app-id "$APP_ID" --branch-name main --max-items 1`. Your app is then at `https://main.<APP_ID>.amplifyapp.com`.
+The `scripts/verify-*.ts` checks create and delete temporary preview users and data. Some checks call Rekognition, Bedrock or Polly and can incur separate AWS charges. The weekly schedule and Alexa Smart Home relay also need the bridge in `infra/bridge.yaml`, which has not been deployed.
 
 ### Settings you might change
 
-| What                                     | Where                                                            | Default                                    |
-| ---------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------ |
-| Bedrock model                            | `NOVA_MODEL_ID` in `amplify/functions/makeCards/config.ts`       | `amazon.nova-lite-v1:0`                    |
-| Scans per parent per day                 | `MAX_PER_DAY` in `amplify/functions/makeCards/config.ts`         | 30                                         |
-| Computer-voice words per parent per day  | `MAX_PER_DAY` in `amplify/functions/speakFallback/handler.ts`    | 300                                        |
-| "Generate report now" per parent per day | `MAX_NOW_PER_DAY` in `amplify/functions/weeklyReport/handler.ts` | 3                                          |
-| Weekly report time                       | `schedule` in `amplify/functions/weeklyReport/resource.ts`       | `30 14 ? * 1 *` (Sunday 20:00 IST, in UTC) |
-| Therapist share length                   | `SHARE_DAYS` in `amplify/functions/sharedAccess/access.ts`       | 90 days                                    |
-| Prompts                                  | `docs/ai-prompts/`                                               |                                            |
-
-There are no API keys or secrets. The Lambdas use their IAM roles, and the browser uses Cognito. `.env.example` lists the optional variables the scripts and tests read.
-
-### Check your deployment
-
-Each script creates throwaway Cognito users, checks the deployed backend that `amplify_outputs.json` points to, and deletes the users afterwards.
-
-```bash
-AWS_PROFILE=<you> npx tsx scripts/verify-isolation.ts   # parent B can't read, change or delete parent A's rows or files
-AWS_PROFILE=<you> npx tsx scripts/verify-makecards.ts path/to/scene.jpg
-AWS_PROFILE=<you> npx tsx scripts/verify-speak.ts
-AWS_PROFILE=<you> npx tsx scripts/verify-report.ts
-AWS_PROFILE=<you> npx tsx scripts/verify-share.ts
-```
-
-To check the live site end to end (the demo, with no calls outside its own origin):
-
-```bash
-PW_BASE_URL=https://main.<APP_ID>.amplifyapp.com npx playwright test
-```
-
-### Tear it down
-
-```bash
-npx ampx sandbox delete --profile <you>                     # your sandbox
-aws amplify delete-app --app-id "$APP_ID"                    # Hosting
-```
-
-If anything named `amplify-<APP_ID>-main-branch-…` is still listed in CloudFormation, DynamoDB or S3 afterwards, delete it there too. Delete the `AmplifyBolBackendRole` IAM role if you created it.
+| What                                     | Where                                                   | Default                 |
+| ---------------------------------------- | ------------------------------------------------------- | ----------------------- |
+| Bedrock model                            | `NOVA_MODEL_ID` in `functions/bol/src/makeCards/config.ts`       | `amazon.nova-lite-v1:0` |
+| Scans per parent per day                 | `MAX_PER_DAY` in `functions/bol/src/makeCards/config.ts`         | 30                      |
+| Computer-voice words per parent per day  | `MAX_PER_DAY` in `functions/bol/src/speakFallback/handler.ts`    | 300                     |
+| "Generate report now" per parent per day | `MAX_NOW_PER_DAY` in `functions/bol/src/weeklyReport/handler.ts` | 3                       |
+| Therapist share length                   | `functions/bol/src/sharedAccess/access.ts`                       | 90 days                 |
+| Prompts                                  | `docs/ai-prompts/`                                               |                         |
 
 ## Quality
 
 - `npm run lint`, `npm run typecheck`, `npm test` (71 unit tests) and `npm run build` run in [CI](.github/workflows/ci.yml) on every push. The demo browser test passes on a 412 × 915 viewport against the Gen 3 preview and fails on any request that leaves the site.
 - `BoardGrid.test.tsx` and `grid.test.ts` fail if a card ever moves: on tap, on glow, on resize or when a card is added.
-- Lighthouse (mobile) on the published Gen 2 URL (Gen 3 preview has not been measured):
+- Lighthouse (mobile), measured on an earlier build of the same front end (the Gen 3 preview has not been re-measured):
 
   | Page    | Performance | Accessibility | Best practices | SEO |
   | ------- | ----------- | ------------- | -------------- | --- |
@@ -288,7 +162,7 @@ If anything named `amplify-<APP_ID>-main-branch-…` is still listed in CloudFor
 
 ## Cost
 
-Amplify Gen 3's Basic plan is $0/month within its allowances. S3, Rekognition, Bedrock, Polly, and the optional bridge Lambda/EventBridge schedule are separate AWS services and may incur charges. The old $2/$9 family estimates were for Gen 2 and should not be used for Gen 3. See [docs/COST.md](docs/COST.md).
+Amplify Gen 3's Basic plan is $0/month within its allowances. S3, Rekognition, Bedrock, Polly, and the optional bridge Lambda/EventBridge schedule are separate AWS services and may incur charges. See [docs/COST.md](docs/COST.md).
 
 ## Privacy
 

@@ -23,7 +23,7 @@ describe('mergeUsage', () => {
     });
   });
 
-  it('adds onto the existing day (JSON string from AppSync) without mutating it', () => {
+  it('adds onto the existing day (JSON string from the database) without mutating it', () => {
     const existing = {
       taps: JSON.stringify({ water: { 8: 5 } }),
       sentences: 4,

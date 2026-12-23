@@ -10,7 +10,7 @@
 5. **Claims:** about $0.0015 per scene, about $2/month for 10 families, Lighthouse accessibility 100, tap targets 48px+, works offline, 6 languages.
 6. **Hook:** "Arjun is six. He knows exactly what he wants. He just can't say it."
 7. **Proof:** a real tap → real Polly audio, and a real snap → 4 cards that land without anything else moving.
-8. **Stack:** Amplify Gen2, Cognito, AppSync, DynamoDB, S3, Lambda, Rekognition, Bedrock Nova Lite, Polly, EventBridge.
+8. **Stack:** Amplify Gen 3, Better Auth, PostgreSQL, Node.js 24 API, S3, Rekognition, Bedrock Nova Lite, Polly.
 9. **Outro:** the Bol mark, "A voice built from your own world. For a child, a grandparent, anyone.", and the live URL.
 
 ## Storyboard (duration flexes to VO)

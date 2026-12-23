@@ -142,7 +142,7 @@ export async function help(uid: string): Promise<Result> {
 }
 
 // ---- Account linking: a minimal OAuth 2.0 authorization-code server for the Alexa skill. ----
-// Gen 2 used the Cognito hosted UI; Better Auth here has no OAuth provider, so Bol issues its own
+// Better Auth has no OAuth provider, so Bol issues its own
 // opaque tokens. Alexa is the only client (LINK_CLIENT_ID/SECRET), redirecting only to its own hosts.
 
 const CODE_MS = 5 * 60_000;

@@ -4,7 +4,7 @@ type Counted = { started: number };
 
 /**
  * A stranger's first minute: open the site, try the demo, speak a sentence, watch the scene
- * walkthrough, read the sample report, and never leave the site's own origin (no AppSync, Cognito, S3, Bedrock).
+ * walkthrough, read the sample report, and never leave the site's own origin (no Data API, auth, S3, Bedrock).
  */
 test('the demo works logged out and makes no backend or AI calls', async ({ page, baseURL }) => {
   const origin = new URL(baseURL!).origin;

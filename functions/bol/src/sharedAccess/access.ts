@@ -25,7 +25,7 @@ export function shareProblem(
   now: Date,
 ) {
   if (!share) return 'no such share';
-  // Only a verified address proves who this is ('true' as Cognito stores it, or a boolean).
+  // Only a verified address proves who this is (the string 'true' or a boolean).
   if (caller.emailVerified !== true && caller.emailVerified !== 'true') return 'email not verified';
   if (!caller.email || normalizeEmail(caller.email) !== normalizeEmail(share.therapistEmail))
     return 'not this therapist';

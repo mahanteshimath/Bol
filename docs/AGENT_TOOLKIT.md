@@ -336,7 +336,7 @@ The hackathon asks for the new AWS Amplify (`aws amplifygen3`, launched 30 Nov 2
 - `aws agent-toolkit add-skill --skill-name aws-amplify` installed skill v3 for Claude and Cline. Kiro already had v3. The `~/.agents/skills` copy that Copilot reads was still the Gen 2 skill and the installer skipped it, so I moved it to `~/.agents/aws-amplify-gen2-backup` and copied v3 in its place.
 - AWS CLI updated from 2.42.7 to 2.44.6 with the official MSI, because 2.42.7 answered `Found invalid choice 'amplifygen3'`. After the update, `aws amplifygen3 app list` returned `{"apps": []}` in us-east-1, which proves both credentials and access.
 - New branch `gen3` from `main`.
-- `docs/GEN3_MIGRATION.md`: every Gen 2 piece mapped to its Gen 3 replacement, the Postgres tables and RLS rules, and the gaps with the workaround chosen for each.
+- `docs/BACKEND.md`: the Postgres tables and RLS rules, and the platform limits with the workaround chosen for each.
 
 **Where I departed from the skill, and why**
 - **Server code runs in one Lambda (SAM), not in Amplify compute.** The skill's compute comes only through a framework adapter (Next.js, Nuxt, Astro, SvelteKit, a Node.js server). Bol is a Vite SPA and must keep its offline PWA build. The skill points work outside the app's compute to "outside jobs that call the Data API", and the Lambda does exactly that, as the user (their JWT) or as `service_role` (SigV4).
@@ -374,7 +374,7 @@ The hackathon asks for the new AWS Amplify (`aws amplifygen3`, launched 30 Nov 2
 
 **What changed**
 
-- `docs/ARCHITECTURE.md` was rewritten so it describes Gen 3 only: hosting, Better Auth, PostgreSQL with RLS, the Data API, the single Node.js 24 compute API, the bridge Lambda (pending) and `amplifygen3` deploys. The old Gen 2 step history (Cognito, AppSync, DynamoDB, `ampx`, Lambda resolvers) was removed; `docs/GEN3_MIGRATION.md` keeps the Gen 2 to Gen 3 map.
+- `docs/ARCHITECTURE.md` was rewritten so it describes Gen 3 only: hosting, Better Auth, PostgreSQL with RLS, the Data API, the single Node.js 24 compute API, the bridge Lambda (pending) and `amplifygen3` deploys. The old step history was removed.
 - Corrected the deletion and sharing descriptions to match the code (`/api/account/delete`, JWT `email_verified` claim).
 - `docs/architecture/bol-architecture.drawio` and its PNG and SVG exports were redrawn for Gen 3.
 

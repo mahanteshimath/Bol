@@ -90,7 +90,7 @@ const insert = <T>(name: string, row: object) => call<T>(table(name).insert(row)
 const update = <T>(name: string, { id, ...rest }: { id: string } & Record<string, unknown>) =>
   call<T>(table(name).update(rest).eq('id', id).select().single());
 
-/** Replaces the Cognito post-confirmation trigger: every user gets a `parent` profile row once. */
+/** Every user gets a `parent` profile row once, on first sign-in. */
 export async function ensureProfile(userId: string) {
   const { data } = await table('profiles').select('owner').eq('owner', userId);
   if (data?.length) return;

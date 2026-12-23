@@ -2,7 +2,7 @@
 
 Bol runs on **AWS Amplify Gen 3** (the new AWS Amplify, `aws amplifygen3` CLI, configured by `amplify.jsonc`). One Gen 3 app provides the hosting, Better Auth sign-in, a serverless PostgreSQL 17 database with row-level security, the PostgREST-compatible Data API, and a Node.js 24 compute function that serves Bol's `/api`.
 
-Layout: React + Vite in `src/`, the Hono API in `functions/bol/`, SQL migrations and access rules in `migrations/`. The old Gen 2 app (Cognito, AppSync, DynamoDB, Lambda) is kept running unchanged on `main` for the published submission; [GEN3_MIGRATION.md](GEN3_MIGRATION.md) maps every Gen 2 piece to its Gen 3 replacement. The README has the [service summary](../README.md#how-it-works). The picture is in [architecture/bol-architecture.drawio](architecture/bol-architecture.drawio) (PNG and SVG exports beside it).
+Layout: React + Vite in `src/`, the Hono API in `functions/bol/`, SQL migrations and access rules in `migrations/`. [BACKEND.md](BACKEND.md) has the data model, access rules and platform limits. The README has the [service summary](../README.md#how-it-works). The picture is in [architecture/bol-architecture.drawio](architecture/bol-architecture.drawio) (PNG and SVG exports beside it).
 
 ```mermaid
 flowchart LR
@@ -70,7 +70,7 @@ The API reaches the Data API two ways: as the user (it forwards the browser's Be
 
 - Tables: `profiles`, `children`, `boards`, `cards`, `usage_days`, `reports`, `shares`, plus server-only `ai_quota`, `alexa_links` and `oauth_codes`. Every child-scoped table has an index on `"childId"`, so a board loads in one query.
 - Owner-only RLS on every normal table; child references are checked so nobody can attach a card to another parent's child. Server-only tables have RLS on and no grants to `anon` or `authenticated`.
-- Schema changes are new files in `migrations/`; an applied migration is never edited (`aws amplifygen3` checksums them). Full columns and policies: [GEN3_MIGRATION.md](GEN3_MIGRATION.md#2-data-model-postgres-public-schema).
+- Schema changes are new files in `migrations/`; an applied migration is never edited (`aws amplifygen3` checksums them). Full columns and policies: [BACKEND.md](BACKEND.md#2-data-model-postgres-public-schema).
 - Core words: 8 fixed cards (`src/lib/grid.ts`) seeded in the child's home language, in their own row outside the board grid. Resizing the grid never moves cards and refuses to shrink below a placed card.
 - `scripts/verify-isolation.ts` proves one parent can't see or change another parent's rows or files.
 
@@ -106,7 +106,7 @@ The parent reviews the suggestions on `/app/snap` (tick, rename, recolour, draw 
 
 - `src/lib/stats.ts` is pure and shared: the browser and the API import the same file. `weekStats` turns `usage_days` rows into the week's totals; `glowCardIds` picks the cards for the current hour. `docs/ai-prompts/coach-note.md` holds the prompt.
 - **On demand**: rejects an end date more than a day from today (`BAD_REQUEST`), checks the child's owner is the caller (`NOT_FOUND`), spends one of 3 reports a day (`QUOTA_EXCEEDED`; refunded on failure), then builds the report.
-- **Sunday 20:00 IST** (EventBridge Scheduler in `infra/bridge.yaml`, pending): builds a report for each child with taps that week and prunes old `ai_quota` rows (replacing the Gen 2 DynamoDB TTL).
+- **Sunday 20:00 IST** (EventBridge Scheduler in `infra/bridge.yaml`, pending): builds a report for each child with taps that week and prunes old `ai_quota` rows.
 - Building a report: read the child's `usage_days` and `cards`, compute this week and last week, ask Nova Lite for the note, and write one `reports` row per child and `"weekStart"`. `checkNote` tests the reply against the prompt's rules and the call repeats up to three times; if none passes, no note is saved. `stats` is `jsonb`.
 - `/app/report` shows the newest report with `ReportView` and offers Generate now and Print/Save as PDF.
 - **Glow**: `syncBoard` stores the last 14 days of usage in the cached board. `useGlow` finds cards tapped at least twice at this hour (top three) and `BoardGrid` draws a static amber halo; positions never change. Switch: `children.glow`, in `/app/settings`.
@@ -117,7 +117,7 @@ A parent shares one child with one email for 90 days (`/app/settings`), which in
 
 The therapist never gets a grant on the parent's tables. The API:
 
-1. **Who is calling**: verifies the Better Auth JWT and reads its signed `email` and `email_verified` claims (the Gen 2 `AdminGetUser` call is no longer needed).
+1. **Who is calling**: verifies the Better Auth JWT and reads its signed `email` and `email_verified` claims.
 2. **May they see it**: `shareProblem` (pure, tested in `access.test.ts`) refuses unless the verified email matches, the share is active, its owner is the child's owner, and it is before both `"expiresAt"` and 90 days from creation. Every refusal reads "not found".
 3. **With no share id** it lists the caller's shares; **with one** it returns the child's name, age and languages, grid size, visible cards, the latest report, and 15-minute presigned links for photo cards. Nothing is written.
 

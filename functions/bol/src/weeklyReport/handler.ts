@@ -143,7 +143,7 @@ export async function runForEveryChild() {
         ),
       )
     ).filter(Boolean).length;
-  // Housekeeping the DynamoDB TTL used to do: old quota days and unused Alexa link codes.
+  // Housekeeping: old quota days and unused Alexa link codes.
   const weekAgo = addDays(new Date().toISOString().slice(0, 10), -7);
   must(await db().from('ai_quota').delete().lt('day', weekAgo));
   must(await db().from('oauth_codes').delete().lt('expiresAt', new Date().toISOString()));
