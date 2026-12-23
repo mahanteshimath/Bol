@@ -7,7 +7,7 @@ Bol talks to Echo devices in two ways. Use either or both.
 | What happens | HELP on the board rings a doorbell chime ("Someone is at Bol Help") on every Echo | The Echo says each finished sentence, plus a horn and "name needs help" on HELP |
 | Who sets it up | You, once, in the Alexa developer console | Each caregiver, in two minutes, at voicemonkey.io |
 | In the app | Settings → Alexa → **Connect Alexa** | Settings → Alexa → paste token and device |
-| Runs on | Amplify Gen 3 API plus a bridge Lambda (not deployed yet) | Voice Monkey's free tier, called from the phone |
+| Runs on | Amplify Gen 3 API plus the bridge Lambda (deployed; skill setup pending) | Voice Monkey's free tier, called from the phone |
 
 The demo never calls either one. In the demo, HELP plays only the alarm on the phone.
 
@@ -23,18 +23,35 @@ The token stays in this browser's local storage and is not synced to the backend
 
 The skill is a Smart Home skill with a single endpoint, the **Bol Help** doorbell. Account-linking OAuth endpoints and the directive handler are in the Bol API (`functions/bol/src/alexa/`). When the app calls `POST /api/alexa/help`, the API sends a `DoorbellPress` event to the Alexa Event Gateway. Presses are limited to one every 30 seconds per account.
 
-A separate Lambda bridge is required because Alexa Smart Home needs a Lambda ARN; the template is [infra/bridge.yaml](../infra/bridge.yaml). The bridge and its weekly EventBridge schedule have **not** been deployed, so Alexa HELP and automatic weekly reports are not active in the Gen 3 preview. The preview also lacks the Alexa Send Events credentials (`ALEXA_CLIENT_ID` and `ALEXA_CLIENT_SECRET`).
+A separate Lambda bridge is required because Alexa Smart Home needs a Lambda ARN; the template is [infra/bridge.yaml](../infra/bridge.yaml). The bridge and its weekly EventBridge schedule are deployed for preview as the CloudFormation stack `bol-bridge-preview` (23 Dec 2026), and the Sunday report runs through it. Alexa HELP is still **not** active: the Smart Home skill below has not been created, the stack has no `AlexaSkillId` yet, and the preview lacks the Alexa Send Events credentials (`ALEXA_CLIENT_ID` and `ALEXA_CLIENT_SECRET`).
 
 To set it up, create a **development Smart Home skill** named "Bol Help" (not *Custom*: if the console asks for an invocation name, it is the wrong type) and use the following:
 
 1. **Account linking:** use the API's authorization endpoint `https://preview-hyw5--bol.amplify.app/api/oauth/authorize` and token endpoint `https://preview-hyw5--bol.amplify.app/api/oauth/token`. Configure Authorization Code Grant and Refresh Token. Set the client ID to the environment's `LINK_CLIENT_ID` and the client secret to its `LINK_CLIENT_SECRET`; do not put the secret in source control or a command line.
 2. **Alexa events:** under Permissions, turn on **Send Alexa Events** and set its LWA client ID and secret as Amplify Gen 3 environment secrets `ALEXA_CLIENT_ID` and `ALEXA_CLIENT_SECRET`. These are separate from the account-linking credentials.
-3. **Smart Home endpoint:** deploy the bridge stack only after approving the AWS resource cost. Pass the skill ID to the stack and use its `BridgeArn` output as the skill's endpoint. The bridge forwards directives to `/api/alexa/directive` with a shared secret. Deploy in a Region Alexa supports for your users (us-east-1, eu-west-1 or us-west-2).
+3. **Smart Home endpoint:** the bridge stack exists. Update it with the skill ID (see *Steps still to do by hand* below) and use its `BridgeArn` output as the skill's endpoint. The bridge forwards directives to `/api/alexa/directive` with a shared secret. Deploy in a Region Alexa supports for your users (us-east-1, eu-west-1 or us-west-2).
 4. **App link:** configure the skill's enablement link as `VITE_ALEXA_SKILL_URL` for the front-end build so Settings can show **Connect Alexa**. Until the skill is certified there is no Skills Store page; the development skill only appears for the developer account under the **Dev** tab of *Your Skills* (`https://alexa.amazon.com/spa/index.html#skills/your-skills/?ref-suffix=ysa_gw`), or add testers under Distribution → *Beta Test*.
 
 The OAuth server accepts only Alexa's redirect hosts, issues one-time authorization codes, stores token hashes in the server-only `alexa_links` table and limits HELP presses to one every 30 seconds. The phone alarm works without Alexa.
 
 Once linked, the caregiver taps **Connect Alexa**, signs in with their Bol account, and Alexa discovers **Bol Help**. **Test HELP chime** rings it. In the Alexa app, turn on doorbell announcements for Bol Help so every Echo chimes.
+
+### Steps still to do by hand
+
+These need the Alexa developer console and your Amazon developer account, so they can't be scripted from this repo.
+
+1. Go to <https://developer.amazon.com/alexa/console/ask> and choose **Create Skill**. Name it `Bol Help`, choose the **Smart Home** experience/model, choose **Provision your own** hosting, and create it. Copy the **Skill ID** (`amzn1.ask.skill.…`).
+2. Get the bridge ARN:
+   `aws cloudformation describe-stacks --stack-name bol-bridge-preview --region us-east-1 --profile hackathon --query "Stacks[0].Outputs[?OutputKey=='BridgeArn'].OutputValue" --output text`
+3. Let only this skill invoke the bridge by redeploying the stack with the skill ID. `UsePreviousValue` keeps the secret, which must stay equal to the environment's `BRIDGE_SECRET`:
+   `aws cloudformation update-stack --stack-name bol-bridge-preview --use-previous-template --capabilities CAPABILITY_IAM --region us-east-1 --profile hackathon --parameters ParameterKey=ApiUrl,UsePreviousValue=true ParameterKey=BridgeSecret,UsePreviousValue=true ParameterKey=AlexaSkillId,ParameterValue=amzn1.ask.skill.YOUR-ID`
+4. In the skill's **Smart Home** page, paste the bridge ARN as the **Default endpoint** (North America) and save.
+5. Under **Account Linking**, choose *Auth Code Grant*. Set the Authorization URI to `https://preview-hyw5--bol.amplify.app/api/oauth/authorize` and the Access Token URI to `https://preview-hyw5--bol.amplify.app/api/oauth/token`. Set the Client ID to `alexa-bol`. Amplify secrets can't be read back, so pick a new random client secret, store it with `aws amplifygen3 var set LINK_CLIENT_SECRET --secret -e preview`, and paste the same value as the Client Secret. Use *HTTP Basic* authentication (the API also accepts form credentials) and any scope, for example `bol` (the API doesn't check it). Save, then copy the three **Alexa Redirect URLs** shown; the API already accepts Alexa's redirect hosts.
+6. Under **Permissions**, turn on **Send Alexa Events** and copy its Client ID and Client Secret. Store them as preview secrets without echoing them:
+   `aws amplifygen3 var set ALEXA_CLIENT_ID --secret -e preview` and `aws amplifygen3 var set ALEXA_CLIENT_SECRET --secret -e preview`
+7. Optional, for the in-app **Connect Alexa** button: `aws amplifygen3 var set VITE_ALEXA_SKILL_URL -e preview` with the skill's Dev-tab link.
+8. Redeploy preview so the new variables take effect: `aws amplifygen3 deploy -e preview`. Then, in the Alexa app on the same Amazon account, go to *Skills → Your Skills → Dev*, enable **Bol Help**, sign in with a Bol account, discover devices, and turn on doorbell announcements.
+9. Test: Settings → Alexa → **Test HELP chime**. Every Echo should chime within a few seconds.
 
 ### Troubleshooting
 

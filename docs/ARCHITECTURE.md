@@ -21,11 +21,11 @@ flowchart LR
   API --> REK[Rekognition]
   API --> BED[Bedrock Nova Lite]
   API --> POL[Polly]
-  EV[EventBridge / Alexa] -.-> BR[Bridge Lambda<br/>pending deployment]
+  EV[EventBridge Scheduler / Alexa] -.-> BR[Bridge Lambda<br/>Alexa skill pending]
   BR -.-> API
 ```
 
-The `/api` endpoints run in Amplify Gen 3's single Node.js 24 compute function, deployed with `@aws-amplifygen3/adapter-nodejs` (`amplify.jsonc` → `deploy.build`). Gen 3 has no scheduled functions and Alexa Smart Home cannot call the compute function directly, so a small separate Lambda in `infra/bridge.yaml` (EventBridge Scheduler + forwarder) targets `/api/cron/weekly` and `/api/alexa/directive`. That bridge is not deployed yet, so the Sunday report and the Alexa Smart Home flow are not active in the preview. Account linking and the bridge setup are in [ALEXA.md](ALEXA.md).
+The `/api` endpoints run in Amplify Gen 3's single Node.js 24 compute function, deployed with `@aws-amplifygen3/adapter-nodejs` (`amplify.jsonc` → `deploy.build`). Gen 3 has no scheduled functions and Alexa Smart Home cannot call the compute function directly, so a small separate Lambda in `infra/bridge.yaml` (EventBridge Scheduler + forwarder) targets `/api/cron/weekly` and `/api/alexa/directive`. The bridge is deployed for preview as the `bol-bridge-preview` stack, and the Sunday report runs through it. The Alexa Smart Home flow stays inactive until the skill is created in the Alexa console. Account linking and the bridge setup are in [ALEXA.md](ALEXA.md).
 
 ## Gen 3 building blocks
 
@@ -38,7 +38,7 @@ The `/api` endpoints run in Amplify Gen 3's single Node.js 24 compute function, 
 | Server logic | Hono API in the compute function: `/api/make-cards`, `/speak`, `/report`, `/shared`, `/media/*`, `/account/delete`, `/alexa/*`, `/oauth/*`, `/cron/weekly` | `functions/bol/src/app.ts` |
 | Quotas | `ai_quota` table, one atomic upsert per use | `functions/bol/src/shared/backend.ts` |
 | Media | Private S3 bucket, keys `media/{userId}/`, presigned URLs from `/api/media/sign` | `functions/bol/src/app.ts` |
-| Schedule | EventBridge Scheduler → bridge Lambda → `/api/cron/weekly` (pending) | `infra/bridge.yaml` |
+| Schedule | EventBridge Scheduler → bridge Lambda → `/api/cron/weekly` | `infra/bridge.yaml` |
 
 The API reaches the Data API two ways: as the user (it forwards the browser's Better Auth JWT, so RLS applies exactly as in the app) and as `service_role` (SigV4) for server-only tables and cross-owner work, where every query filters by owner explicitly. The API verifies tokens against the backend's JWKS.
 
@@ -48,7 +48,7 @@ The API reaches the Data API two ways: as the user (it forwards the browser's Be
 
 **Offline board and sync.** The board, its photos and its recordings are copied into IndexedDB, and recordings are decoded into memory when the board opens, so a tap speaks with no network. Taps and sentences queue on the phone and merge into that day's `usage_days` row every 60 seconds, on reconnect and on reopen. They leave the queue only after the row is saved. Child mode sits outside the sign-in screen, so an expired token offline never shows a login page.
 
-**Weekly report.** The parent can generate up to three reports a day with `POST /api/report`. The API reads usage and cards using its server-only Data API client, computes numbers with the same `src/lib/stats.ts` used by the browser, asks Nova Lite for a short note, validates it and saves a report. The Sunday 20:00 IST schedule forwards to the same logic through the bridge Lambda (pending deployment). Numbers never depend on the AI, and a note that fails validation is omitted.
+**Weekly report.** The parent can generate up to three reports a day with `POST /api/report`. The API reads usage and cards using its server-only Data API client, computes numbers with the same `src/lib/stats.ts` used by the browser, asks Nova Lite for a short note, validates it and saves a report. The Sunday 20:00 IST schedule forwards to the same logic through the bridge Lambda. Numbers never depend on the AI, and a note that fails validation is omitted.
 
 ## Design decisions
 
@@ -74,7 +74,7 @@ The API reaches the Data API two ways: as the user (it forwards the browser's Be
 - Owner-only RLS on every normal table; child references are checked so nobody can attach a card to another parent's child. Server-only tables have RLS on and no grants to `anon` or `authenticated`.
 - Schema changes are new files in `migrations/`; an applied migration is never edited (`aws amplifygen3` checksums them). Full columns and policies: [BACKEND.md](BACKEND.md#2-data-model-postgres-public-schema).
 - Core words: 8 fixed cards (`src/lib/grid.ts`) seeded in the child's home language, in their own row outside the board grid. Resizing the grid never moves cards and refuses to shrink below a placed card.
-- `scripts/verify-isolation.ts` proves one parent can't see or change another parent's rows or files.
+- `scripts/verify-isolation.ts` proves one parent can't see or change another parent's rows or files. On 23 Dec 2026 it passed 19/19 against the Gen 3 preview. `verify-makecards` (11/11), `verify-speak` (8/8), `verify-report` (19/19, including a real Sunday bridge run) and `verify-share` (19/19) also passed. Lighthouse mobile scored `/` 88–89 and `/demo` 86–89 for performance, with 100 for accessibility, best practices and SEO on both pages (three runs each).
 
 ### Device copy, speaking, PWA
 
@@ -108,7 +108,7 @@ The parent reviews the suggestions on `/app/snap` (tick, rename, recolour, draw 
 
 - `src/lib/stats.ts` is pure and shared: the browser and the API import the same file. `weekStats` turns `usage_days` rows into the week's totals; `glowCardIds` picks the cards for the current hour. `docs/ai-prompts/coach-note.md` holds the prompt.
 - **On demand**: rejects an end date more than a day from today (`BAD_REQUEST`), checks the child's owner is the caller (`NOT_FOUND`), spends one of 3 reports a day (`QUOTA_EXCEEDED`; refunded on failure), then builds the report.
-- **Sunday 20:00 IST** (EventBridge Scheduler in `infra/bridge.yaml`, pending): builds a report for each child with taps that week and prunes old `ai_quota` rows.
+- **Sunday 20:00 IST** (EventBridge Scheduler in `infra/bridge.yaml`, stack `bol-bridge-preview`): builds a report for each child with taps that week and prunes old `ai_quota` rows.
 - Building a report: read the child's `usage_days` and `cards`, compute this week and last week, ask Nova Lite for the note, and write one `reports` row per child and `"weekStart"`. `checkNote` tests the reply against the prompt's rules and the call repeats up to three times; if none passes, no note is saved. `stats` is `jsonb`.
 - `/app/report` shows the newest report with `ReportView` and offers Generate now and Print/Save as PDF.
 - **Glow**: `syncBoard` stores the last 14 days of usage in the cached board. `useGlow` finds cards tapped at least twice at this hour (top three) and `BoardGrid` draws a static amber halo; positions never change. Switch: `children.glow`, in `/app/settings`.

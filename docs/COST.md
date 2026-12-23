@@ -8,7 +8,7 @@ The backend uses 0.5 BCU while awake, scales with load, and goes to sleep after 
 
 ## Other AWS services
 
-The Basic plan covers Amplify only. Bol's S3 bucket, Rekognition, Bedrock Nova Lite and Polly are separate AWS services billed at their own rates. The optional bridge Lambda and EventBridge schedule in `infra/bridge.yaml` are also outside the Amplify plan; they are not deployed, so the weekly schedule and Alexa forwarding are not active in the preview.
+The Basic plan covers Amplify only. Bol's S3 bucket, Rekognition, Bedrock Nova Lite and Polly are separate AWS services billed at their own rates. The bridge Lambda and EventBridge schedule in `infra/bridge.yaml` are also outside the Amplify plan. They are deployed for preview as the `bol-bridge-preview` stack. One 128 MB invocation of 1–4 s a week is about $0.0001 a month, Scheduler's first 14 million invocations a month are free, and the logs are a few KB, so the bridge rounds to $0.00 a month. Alexa forwarding is not active until the skill is set up ([ALEXA.md](ALEXA.md)).
 
 | Service                    | Price                                                        | Bol uses it for                                 |
 | -------------------------- | ------------------------------------------------------------ | ----------------------------------------------- |

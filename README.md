@@ -57,7 +57,7 @@ Where Avaz and Jellow add photo cards one at a time, Bol starts from the child's
 - **Cards never move.** Arjun learns where "water" is with his hand, not by reading. Bol never reorders, sorts or reflows the board, and resizing the grid refuses to push a card off. Instead, the cards Arjun usually wants at this hour of the day **glow**.
 - **A weekly report you can measure.** Taps (against last week), different words, new words, sentences and the longest one, top words and time of day, plus a short plain-language note. Priya can print it, save it as a PDF, or share the board and its report read-only with a therapist for 90 days.
 - **For anyone who can't tap well.** Per board, in Settings → Access: one-switch scanning (any key, a Bluetooth switch or a tap anywhere picks the lit row, then the lit card), dwell select (rest a head mouse or eye-gaze pointer on a card), big high-contrast tiles, a fixed row of quick needs (pain, toilet, water, help…), and a red **HELP** button that sounds an alarm. It suits an elderly parent or someone after a stroke as well as a child.
-- **One-click Alexa.** _Connect Alexa_ links the Bol Alexa skill so HELP rings a doorbell chime on every Echo in the house. Add a Voice Monkey token and the Echo also says each finished sentence aloud. Setup: [docs/ALEXA.md](docs/ALEXA.md).
+- **One-click Alexa.** _Connect Alexa_ links the Bol Alexa skill so HELP rings a doorbell chime on every Echo in the house. Add a Voice Monkey token and the Echo also says each finished sentence aloud. Setup: [docs/ALEXA.md](docs/ALEXA.md). On the Gen 3 preview the Alexa skill itself is still being set up, so this is not active yet.
 - **Works offline.** The board, photos and recordings live on the phone, and every tap speaks from memory. Taps sync when the phone is back online.
 - **Try it with no account.** [`/demo`](https://preview-hyw5--bol.amplify.app/demo) is a full Hindi board, a ready-made scene and a sample report. It makes no backend or AI calls.
 
@@ -78,11 +78,12 @@ flowchart LR
   API --> BED[Amazon Bedrock<br/>Nova Lite]
   API --> POL[Amazon Polly]
   T[Therapist] -->|verified email, active 90-day share| API
-  BR[Bridge Lambda<br/>not deployed yet] --> API
-  EV[EventBridge schedule / Alexa directives] -.-> BR
+  BR[Bridge Lambda] --> API
+  EV[EventBridge Scheduler<br/>Sunday 20:00 IST] --> BR
+  AX[Alexa directives<br/>skill pending] -.-> BR
 ```
 
-Amplify Gen 3 provides the website, Better Auth, PostgreSQL and the Data API. Bol's Node.js 24 compute serves its API; it calls AWS AI services and signs private S3 media URLs after checking the caller. The external bridge is only for the scheduled report and Alexa Smart Home directives; those integrations are not active until the bridge is deployed and Alexa is configured.
+Amplify Gen 3 provides the website, Better Auth, PostgreSQL and the Data API. Bol's Node.js 24 compute serves its API; it calls AWS AI services and signs private S3 media URLs after checking the caller. The external bridge (`infra/bridge.yaml`, deployed as the `bol-bridge-preview` stack) runs the Sunday report on an EventBridge Scheduler schedule. It will also forward Alexa Smart Home directives once the Alexa skill is configured, which is still pending ([docs/ALEXA.md](docs/ALEXA.md)).
 
 | Service | Bol uses it for |
 | --- | --- |
@@ -90,7 +91,7 @@ Amplify Gen 3 provides the website, Better Auth, PostgreSQL and the Data API. Bo
 | PostgreSQL RLS | Owner-only tables, share metadata, and server-only quota/Alexa tables |
 | Amazon S3 | Private photos and recordings, accessed with short-lived presigned URLs |
 | Rekognition, Bedrock Nova Lite, Polly | Scene cards, coach notes, and fallback speech |
-| EventBridge + bridge Lambda (pending) | Sunday report schedule and Alexa Smart Home request forwarding |
+| EventBridge Scheduler + bridge Lambda | Sunday report schedule (live on preview); Alexa Smart Home forwarding once the skill is set up |
 
 More detail, including the three main flows and the design decisions, is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
@@ -137,7 +138,7 @@ $env:PW_BASE_URL = "https://preview-hyw5--bol.amplify.app"
 npm run test:e2e -- --grep "demo works logged out"
 ```
 
-The `scripts/verify-*.ts` checks create and delete temporary preview users and data. Some checks call Rekognition, Bedrock or Polly and can incur separate AWS charges. The weekly schedule and Alexa Smart Home relay also need the bridge in `infra/bridge.yaml`, which has not been deployed.
+The `scripts/verify-*.ts` checks create and delete temporary preview users and data. Some checks call Rekognition, Bedrock or Polly and can incur separate AWS charges. `verify-report.ts` also checks the Sunday run when `BRIDGE_SECRET` is set. The bridge in `infra/bridge.yaml` is deployed for preview as the `bol-bridge-preview` CloudFormation stack.
 
 ### Settings you might change
 
@@ -154,20 +155,22 @@ The `scripts/verify-*.ts` checks create and delete temporary preview users and d
 
 - `npm run lint`, `npm run typecheck`, `npm test` (71 unit tests) and `npm run build` run in [CI](.github/workflows/ci.yml) on every push. The demo browser test passes on a 412 × 915 viewport against the Gen 3 preview and fails on any request that leaves the site.
 - `BoardGrid.test.tsx` and `grid.test.ts` fail if a card ever moves: on tap, on glow, on resize or when a card is added.
-- Lighthouse (mobile), measured on an earlier build of the same front end (the Gen 3 preview has not been re-measured):
+- Lighthouse 12 (mobile), three runs per page on the Gen 3 preview, 23 Dec 2026:
 
   | Page    | Performance | Accessibility | Best practices | SEO |
   | ------- | ----------- | ------------- | -------------- | --- |
-  | `/`     | 93–95       | 100           | 100            | 100 |
-  | `/demo` | 87–93       | 100           | 100            | 100 |
+  | `/`     | 88–89       | 100           | 100            | 100 |
+  | `/demo` | 86–89       | 100           | 100            | 100 |
 
-  Layout shift is 0 on both pages. Performance moves a few points between runs with network timing; the ranges are from three runs each.
+  Layout shift is 0 on both pages and LCP is 1.7–2.1 s. Performance moves a few points between runs with network timing; the ranges are from three runs each.
+
+- Live checks against the Gen 3 preview, 23 Dec 2026: `verify-isolation` 19/19, `verify-makecards` 11/11, `verify-speak` 8/8, `verify-report` 19/19 (including the Sunday bridge run) and `verify-share` 19/19. Each script creates and deletes its own test users.
 
 - Tap targets are at least 48 px, and every card has a screen-reader label in both languages. axe (WCAG 2.1 AA) finds no issues on the signed-in pages.
 
 ## Cost
 
-Amplify Gen 3's Basic plan is $0/month within its allowances. S3, Rekognition, Bedrock, Polly, and the optional bridge Lambda/EventBridge schedule are separate AWS services and may incur charges. See [docs/COST.md](docs/COST.md).
+Amplify Gen 3's Basic plan is $0/month within its allowances. S3, Rekognition, Bedrock, Polly and the bridge Lambda/EventBridge schedule are separate AWS services and may incur charges (the bridge rounds to $0.00 a month). See [docs/COST.md](docs/COST.md).
 
 ## Privacy
 
