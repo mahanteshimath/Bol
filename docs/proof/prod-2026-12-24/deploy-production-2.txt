@@ -1,0 +1,16 @@
+Deploying to App "bol"
+-> Uploading files
+OK Files uploaded in 4.3s
+
+DeploymentID qiu0i6ansn created in Environment production!
+  Visit:    https://bol.amplify.app
+  Monitor:  https://us-east-1.console.aws.amazon.com/amplifygen3/apps/bol/deployments/production/qiu0i6ansn
+  -> Queued...
+  -> In progress...
+  OK Migrations applied in 8.1s (0 applied, 10 skipped)
+  OK Built in 14s
+  OK Deployed in 9.0s
+  OK Deployment succeeded! (34s)
+OK Backend READY on branch production: no new migrations, 10 already applied; /health answers 200 after 1s
+OK https://bol.amplify.app answers 200 after 3s
+The change reaches all visitors in about 5 to 10 seconds.

@@ -1,0 +1,27 @@
+﻿suite: sharing
+command: npx tsx scripts/verify-share.ts
+target: https://bol.amplify.app (backend https://bol.backend.amplify.app)
+started: 2026-12-24T19:04:54.5981226+05:30
+finished: 2026-12-24T19:05:32.4919959+05:30
+exit code: 0
+--- output
+PASS  the parent cannot hand a share to another owner
+PASS  a share cannot be longer than 90 days
+PASS  an unverified address cannot sign in
+PASS  without a session /shared is UNAUTHORIZED
+PASS  the therapist sees the shared child
+PASS  the therapist reads the board
+PASS  hidden cards are left out
+PASS  the latest report comes along
+PASS  the photo link works
+PASS  the therapist cannot read the share row itself
+PASS  the therapist cannot read the child row directly
+PASS  the therapist cannot change the child
+PASS  the therapist cannot sign a link to the parent's photo
+PASS  a stranger sees nothing
+PASS  a stranger with the share id gets NOT_FOUND
+PASS  a stranger cannot share someone else's child
+PASS  after revoke the list is empty
+PASS  after revoke the board is NOT_FOUND
+PASS  an expired share is NOT_FOUND
+All 19 share checks passed

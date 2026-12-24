@@ -28,3 +28,51 @@ Every quote below was copied from the source. Nothing was paraphrased into quota
    - Tönsing et al. 2019 (https://pmc.ncbi.nlm.nih.gov/articles/PMC6494916/): in a South African study of multilingual AAC users, only one of 18 device users from non-English homes had a synthetic voice in her home language.
 
 **Not read directly:** the full text of Johnson et al. 2006 (publisher and copies returned 403), the Beukelman & Mirenda textbook, Moorcroft et al. 2019, and Tönsing et al. 2019.
+
+## Production verification (24 Dec 2026)
+
+Target: **https://bol.amplify.app**, Amplify Gen 3 `production` environment, us-east-1, AWS profile `hackathon` (account 686112930486). Deployments `yqohlugm1n` (first, 10 migrations applied to an empty database) and `qiu0i6ansn` (adds the `/demo` accessibility fix; no new migrations). Times are IST (UTC+5:30), copied from the raw output files in [proof/prod-2026-12-24/](proof/prod-2026-12-24/).
+
+### Live suites (against the production API and database)
+
+| Suite                                                                                                                                                                                                                                                                                                                                                                                                                       | Command                                                                                | Started (IST)                | Result                                                                                       |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ---------------------------- | -------------------------------------------------------------------------------------------- |
+| isolation                                                                                                                                                                                                                                                                                                                                                                                                                   | `npx tsx scripts/verify-isolation.ts`                                                  | 24 Dec 18:56:39              | **All 19 isolation checks passed**                                                           |
+| card making                                                                                                                                                                                                                                                                                                                                                                                                                 | `npx tsx scripts/verify-makecards.ts bench/photos/cc0/breakfast-table.jpg`             | 24 Dec 18:57:12              | **All 12 makeCards checks passed** (scene: 4 cards in 6,042 ms, 1 flagged "check this word") |
+| voice                                                                                                                                                                                                                                                                                                                                                                                                                       | `npx tsx scripts/verify-speak.ts`                                                      | 24 Dec 18:57:47              | **All 8 speakFallback checks passed**                                                        |
+| reports                                                                                                                                                                                                                                                                                                                                                                                                                     | `npx tsx scripts/verify-report.ts` (includes the Sunday run through the bridge secret) | 24 Dec 18:58:09              | **All 19 report checks passed**                                                              |
+| sharing                                                                                                                                                                                                                                                                                                                                                                                                                     | `npx tsx scripts/verify-share.ts`                                                      | 24 Dec 19:04:54 (second run) | **All 19 share checks passed**                                                               |
+| Total: 77 of 77 checks passed. The first sharing run (24 Dec 18:58:34) failed with `TypeError: fetch failed` / `ECONNRESET` on this network before any check ran; it is kept as `sharing-attempt1-failed.txt`. Nothing was changed between the two runs. The suites ran against deployment `yqohlugm1n`; deployment `qiu0i6ansn` changed only front-end files (the demo's markup and card labels), not the API or database. |
+
+### Playwright (`PW_BASE_URL=https://bol.amplify.app`, Microsoft Edge, phone viewport)
+
+Run 24 Dec 19:17:39 to 19:18:40: **3 passed** (`playwright.txt`). The three tests: the demo works logged out and makes no request outside its own origin; switch scanning picks a quick need in two presses; the demo opens with Hindi (Devanagari) + English labels, switches to Kannada, Tamil, Telugu, Marathi and English, and makes **0 outside requests**. Local run before deploying: 3 passed.
+
+### Lighthouse mobile, three runs each (Lighthouse 13.9.1, Chrome headless)
+
+| Page                                       | Run | Started (IST) | Performance | Accessibility | Best practices | SEO | FCP   | LCP   | TBT    | CLS |
+| ------------------------------------------ | --- | ------------- | ----------- | ------------- | -------------- | --- | ----- | ----- | ------ | --- |
+| `/`                                        | 1   | 19:18:40      | 91          | 100           | 100            | 100 | 1.7 s | 1.7 s | 20 ms  | 0   |
+| `/`                                        | 2   | 19:19:19      | 92          | 100           | 100            | 100 | 1.7 s | 1.7 s | 40 ms  | 0   |
+| `/`                                        | 3   | 19:20:02      | 91          | 100           | 100            | 100 | 1.7 s | 1.7 s | 90 ms  | 0   |
+| `/demo`                                    | 1   | 19:20:46      | 84          | 100           | 100            | 100 | 1.6 s | 2.4 s | 330 ms | 0   |
+| `/demo`                                    | 2   | 19:21:40      | 79          | 100           | 100            | 100 | 1.7 s | 2.5 s | 360 ms | 0   |
+| `/demo`                                    | 3   | 19:22:27      | 78          | 100           | 100            | 100 | 1.5 s | 2.3 s | 430 ms | 0   |
+| Raw: `lighthouse-bol-summary.json`. Notes: |
+
+- The first Lighthouse pass on the first production deployment scored `/demo` accessibility **98** (3 runs). Two audits failed: `label-content-name-mismatch` (a card's accessible name "पानी, water" had a comma the visible text doesn't) and `landmark-one-main` (no `<main>` on `/demo`). The old preview build scores the same 98 with the same two audits under this Lighthouse version, so they were not caused by this change. Fixed in `qiu0i6ansn` (name without the comma; `<main>` around the demo), and re-measured as 100 above.
+- `/demo` performance is lower than the 87–93 recorded on 23 Dec. The old preview build, measured in the same session with the same tool (19:27 to 19:28), scored **81, 82, 83** with TBT 280–340 ms, so the lower numbers come from the tool and network, not this change (the new build scored 78–84).
+- Speed Index (6.3 to 10.6 s) is inflated by this network's slow document timing; see the note in AGENT_TOOLKIT.md.
+
+### Unit tests and build (24 Dec 2026, local)
+
+`npm run lint`: no warnings. `npm run typecheck`: passes. `npm test`: **97 passed (14 files)** = the 86 earlier tests plus 11 new ones for the cold-wake retry and banner (`src/lib/wake.test.ts`). `npm run build`: passes (`dist-server/server.mjs` 4.5 MB).
+
+### Production setup checks
+
+- `https://bol.amplify.app` and `/demo`, `/demo?lang=kn`, `/demo/report`, `/privacy`, `/app/board`, `/alexa/link` all answer 200 with the app shell (1,009 bytes), so a reload does not 404; `/api/health` answers `200 {"ok":true}`.
+- 10 of 10 migrations applied on branch `production`. `aws amplifygen3 db lint` was **not run**: Docker is not installed on this machine (the deploy printed that warning). RLS is covered by the isolation suite above.
+- Media bucket `bol-gen3-media-prod-686112930486`: all four public-access-block settings on, SSE-S3 (AES256), CORS for `https://bol.amplify.app`.
+- Role `bol-production-amplify`: no managed policies, one inline policy `bol` ([infra/compute-role-policy.production.json](../infra/compute-role-policy.production.json)).
+- Bridge stack `bol-bridge-production` (CREATE_COMPLETE): `ApiUrl=https://bol.amplify.app/api`, weekly schedule `bol-bridge-production-Weekly-…` ENABLED. The uptime stack `bol-uptime-preview` now checks `https://bol.amplify.app`.
+- **Not switched:** the Alexa Smart Home skill still points at the preview bridge Lambda, and its client secret is the preview one. Moving it to production is a manual step in the Alexa console (see [ALEXA.md](ALEXA.md)); the production bridge was created without an `AlexaSkillId`, so it will refuse that skill until one is set.

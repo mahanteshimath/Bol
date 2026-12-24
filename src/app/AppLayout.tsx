@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom';
+import { WakeBanner } from '../components/WakeBanner';
 import { OfflineBadge } from '../components/OfflineBadge';
 import { clearDevice } from '../lib/db';
 import { AuthGate } from './AuthGate';
@@ -40,6 +41,7 @@ export default function AppLayout() {
             </button>
           </nav>
           <main className="flex-1 p-4">
+            <WakeBanner />
             <Outlet />
           </main>
         </div>

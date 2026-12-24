@@ -48,7 +48,7 @@ function Tile({
       type="button"
       onClick={() => onTap(card)}
       aria-pressed={selected}
-      aria-label={card.labelLocal ? `${card.labelLocal}, ${card.label}` : card.label}
+      aria-label={card.labelLocal ? `${card.labelLocal} ${card.label}` : card.label}
       className={`flex aspect-square min-w-0 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-xl bg-white p-1 text-center ${big ? 'border-8' : 'border-4'}  focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-slate-900 ${
         card.hidden ? 'opacity-40' : ''
       } ${selected ? 'ring-4 ring-slate-900' : ''} ${

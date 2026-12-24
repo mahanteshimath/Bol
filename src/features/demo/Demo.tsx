@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet, useSearchParams } from 'react-router-dom';
 import { ErrorState, Loading } from '../../components/States';
 import { freeCells } from '../../lib/grid';
 import { voice } from '../../lib/voice';
 import { loadDemo, type DemoCard, type DemoContext, type DemoData } from './data';
+import { DEMO_LANGUAGES, isDemoLanguage, localize, wordFor, type DemoLanguage } from './words';
 
 const TABS = [
   ['/demo', 'Board'],
@@ -25,6 +26,10 @@ export default function Demo() {
   const [data, setData] = useState<DemoData>();
   const [cards, setCards] = useState<DemoCard[]>([]);
   const [usage, setUsage] = useState({ taps: 0, sentences: 0 });
+  const [params, setParams] = useSearchParams();
+  const lang: DemoLanguage = isDemoLanguage(params.get('lang'))
+    ? (params.get('lang') as DemoLanguage)
+    : 'hi';
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
@@ -53,7 +58,16 @@ export default function Demo() {
 
   const context: DemoContext | undefined = data && {
     ...data,
-    cards,
+    // Hindi + English until a language button is tapped; the words are all in the page, so no request.
+    cards: cards.map((c) => localize(c, lang)),
+    scene: {
+      ...data.scene,
+      cards: data.scene.cards.map((c) => ({
+        ...c,
+        labelLocal: wordFor(c.id, c.labelLocal, lang) ?? '',
+      })),
+    },
+    language: lang,
     usage,
     count: (what) =>
       setUsage((u) =>
@@ -68,7 +82,8 @@ export default function Demo() {
         .map((p, i) => ({
           id: p.id,
           label: p.label,
-          labelLocal: p.labelLocal,
+          // Always the Hindi word: the language buttons relabel every card from its id.
+          labelLocal: data.scene.cards.find((s) => s.id === p.id)?.labelLocal ?? p.labelLocal,
           language: data.language,
           category: p.category,
           imageKey: p.imageKey,
@@ -86,10 +101,36 @@ export default function Demo() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl p-2">
+    <main className="mx-auto max-w-3xl p-2">
       <p role="note" className="rounded-xl bg-amber-100 p-3 text-amber-900 print:hidden">
         This is a demo with sample data. Sign in to build a board for the person you care for.
       </p>
+      <div
+        role="group"
+        aria-label="Card language"
+        className="my-2 flex flex-wrap gap-2 print:hidden"
+      >
+        {DEMO_LANGUAGES.map(({ id, label }) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={lang === id}
+            onClick={() =>
+              setParams(
+                (p) => {
+                  if (id === 'hi') p.delete('lang');
+                  else p.set('lang', id);
+                  return p;
+                },
+                { replace: true },
+              )
+            }
+            className={`${pill} ${lang === id ? 'bg-blue-800 text-white' : 'bg-white ring-2 ring-slate-300'}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
       <nav aria-label="Demo sections" className="my-2 flex flex-wrap gap-2 print:hidden">
         {TABS.map(([to, label]) => (
           <NavLink
@@ -141,6 +182,6 @@ export default function Demo() {
           </Link>
         </footer>
       )}
-    </div>
+    </main>
   );
 }

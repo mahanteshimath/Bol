@@ -1,0 +1,16 @@
+suite: sharing
+command: npx tsx scripts/verify-share.ts
+target: https://bol.amplify.app (backend https://bol.backend.amplify.app)
+started: 2026-12-24T18:58:34.0963733+05:30
+finished: 2026-12-24T18:58:46.9939421+05:30
+exit code: 1
+--- output
+[TypeError: fetch failed] {
+  [cause]: Error: read ECONNRESET
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:221:20) {
+    errno: -4077,
+    code: 'ECONNRESET',
+    syscall: 'read'
+  }
+}
+1 check(s) FAILED

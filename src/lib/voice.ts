@@ -49,6 +49,14 @@ export const voice = {
   },
 
   forget: (cardId: string) => buffers.delete(cardId),
+  /** Skips any recording: the phone's built-in voice says the card's word. */
+  speakBrowser: (card: Speakable): Promise<void> => say(card),
+  async speakAllBrowser(cards: readonly Speakable[], gapMs = 150) {
+    for (const [i, card] of cards.entries()) {
+      if (i) await new Promise((r) => setTimeout(r, gapMs));
+      await say(card);
+    }
+  },
 
   speak(card: Speakable): Promise<void> {
     const buffer = buffers.get(card.id);

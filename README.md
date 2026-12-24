@@ -16,14 +16,14 @@ Read the story behind it on AWS Builder Center: [Bol: a talking board built from
   <img src="docs/proof/demo-report.png" width="250" alt="A weekly report: taps, new words and two-word sentences against last week, with bar charts">
 </p>
 
-|                                  |                                                                                                                                     |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Live app (Amplify Gen 3 preview) | https://preview-hyw5--bol.amplify.app                                                                                               |
-| Live demo (no account)           | https://preview-hyw5--bol.amplify.app/demo                                                                                          |
-| Demo video                       | https://youtu.be/hat6-OETeHM (under 3 minutes, with voiceover)                                                                      |
-| Article                          | [AWS Builder Center](https://builder.aws.com/project/3NpCaU0BkBWOrAAc4w9Hexb6gpg/bol-a-talking-board-built-from-a-childs-own-world) |
-| How it was built                 | [docs/AGENT_TOOLKIT.md](docs/AGENT_TOOLKIT.md), step by step with the AWS Agent Toolkit                                             |
-| Architecture, cost               | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/COST.md](docs/COST.md)                                                          |
+|                                     |                                                                                                                                     |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Live app (Amplify Gen 3 production) | https://bol.amplify.app                                                                                                             |
+| Live demo (no account)              | https://bol.amplify.app/demo                                                                                                        |
+| Demo video                          | https://youtu.be/hat6-OETeHM (under 3 minutes, with voiceover)                                                                      |
+| Article                             | [AWS Builder Center](https://builder.aws.com/project/3NpCaU0BkBWOrAAc4w9Hexb6gpg/bol-a-talking-board-built-from-a-childs-own-world) |
+| How it was built                    | [docs/AGENT_TOOLKIT.md](docs/AGENT_TOOLKIT.md), step by step with the AWS Agent Toolkit                                             |
+| Architecture, cost                  | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/COST.md](docs/COST.md)                                                          |
 
 ## The problem
 
@@ -59,7 +59,7 @@ Where Avaz and Jellow add photo cards one at a time, Bol starts from the child's
 - **For anyone who can't tap well.** Per board, in Settings → Access: one-switch scanning (any key, a Bluetooth switch or a tap anywhere picks the lit row, then the lit card), dwell select (rest a head mouse or eye-gaze pointer on a card), big high-contrast tiles, a fixed row of quick needs (pain, toilet, water, help…), and a red **HELP** button that sounds an alarm. It suits an elderly parent or someone after a stroke as well as a child.
 - **One-click Alexa.** _Connect Alexa_ links the Bol Alexa skill so HELP rings a doorbell chime on every Echo in the house. Add a Voice Monkey token and the Echo also says each finished sentence aloud. Setup: [docs/ALEXA.md](docs/ALEXA.md). On the Gen 3 preview the Alexa skill itself is still being set up, so this is not active yet.
 - **Works offline.** The board, photos and recordings live on the phone, and every tap speaks from memory. Taps sync when the phone is back online.
-- **Try it with no account.** [`/demo`](https://preview-hyw5--bol.amplify.app/demo) is a full Hindi board, a ready-made scene and a sample report. It makes no backend or AI calls.
+- **Try it with no account.** [`/demo`](https://bol.amplify.app/demo) is a full Hindi board, a ready-made scene and a sample report. It makes no backend or AI calls.
 
 Card words can be in Kannada, Hindi, English, Tamil, Telugu or Marathi. Bol installs from the browser as an app (PWA), so there is no app store.
 
@@ -134,7 +134,7 @@ npm run lint
 npm run typecheck
 npm test
 npm run build
-$env:PW_BASE_URL = "https://preview-hyw5--bol.amplify.app"
+$env:PW_BASE_URL = "https://bol.amplify.app"
 npm run test:e2e -- --grep "demo works logged out"
 ```
 
@@ -176,7 +176,7 @@ Amplify Gen 3's Basic plan is $0/month within its allowances. S3, Rekognition, B
 
 ## Privacy
 
-The Gen 3 preview's [privacy page](https://preview-hyw5--bol.amplify.app/privacy) says this in plain words for parents:
+The Gen 3 [privacy page](https://bol.amplify.app/privacy) says this in plain words for parents:
 
 - Every row is owner-only. Photos and recordings sit under the parent's own S3 prefix, with no public links. Only a therapist the parent shares with can see that one board and its latest report, read-only, for 90 days.
 - The AI services see only what they need: a scene photo (Rekognition, Nova Lite), a single word (Polly), and the week's tap counts, top words, first name and age (Nova Lite). The demo calls none of them.

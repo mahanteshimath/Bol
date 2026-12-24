@@ -1,0 +1,8 @@
+
+Running 3 tests using 1 worker
+
+  ok 1 e2e\demo.spec.ts:9:1 ΓÇ║ the demo works logged out and makes no backend or AI calls (22.4s)
+  ok 2 e2e\demo.spec.ts:62:1 ΓÇ║ switch scanning picks a quick need with two presses (13.1s)
+  ok 3 e2e\demo.spec.ts:84:1 ΓÇ║ the demo opens with Hindi + English labels and switches language with no outside requests (18.1s)
+
+  3 passed (56.6s)

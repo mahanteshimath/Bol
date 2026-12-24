@@ -1,0 +1,26 @@
+suite: card making
+command: npx tsx scripts/verify-makecards.ts bench/photos/cc0/breakfast-table.jpg
+target: https://bol.amplify.app (backend https://bol.backend.amplify.app)
+started: 2026-12-24T18:57:12.9251272+05:30
+finished: 2026-12-24T18:57:47.0920790+05:30
+exit code: 0
+--- output
+      scene: 4 cards in 6042 ms
+        pancake        α▓¬α│ìα▓»α▓╛α▓¿α│ìΓÇîα▓òα│çα▓òα│ì things  conf 0.95  box 0.14 0.46 0.47 0.54
+        pitcher        α▓¬α▓┐α▓Üα▓░α│ì      things  conf 0.90  box 0.24 0.00 0.34 0.41
+        hot chocolate  α▓╣α▓╛α▓ƒα│ì α▓Üα▓╛α▓òα│ïα▓▓α│çα▓ƒα│ì things  conf 0.90  box 0.58 0.48 0.22 0.31
+        fork           α▓½α│ïα▓░α│ìα▓òα│ì     things  conf 0.85  box 0.00 0.00 0.23 0.19
+PASS  scene: 3-8 cards, no error
+PASS  scene: every card has a local-script word
+PASS  scene: boxes are inside the photo
+PASS  scene: under 15 s (6042 ms)
+PASS  scene: self-check ran (1 flagged)
+      single: cup/α▓òα▓¬α│ìα▓¬α│ü in 4372 ms
+PASS  single: exactly one card
+PASS  bad key is rejected
+PASS  B cannot use A's child
+PASS  B cannot scan A's photo
+PASS  30th call of the day still works
+PASS  31st call is QUOTA_EXCEEDED
+PASS  a rejected call does not raise the count (30)
+All 12 makeCards checks passed

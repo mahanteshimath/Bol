@@ -35,3 +35,34 @@ Nova token counts come from ten real scans (1,725–3,178 input and 167–555 ou
 Every AI call is limited per parent per day in the server-only `ai_quota` table: 30 scene scans, 300 Polly voices and 3 on-demand reports. A failed call is refunded. The worst case for one parent who hits every limit every day is about $1.35 a month for scans and $1.44 for Polly voices, plus a few cents for reports. Without the limits one script could run up an unbounded bill.
 
 To keep a copy from surprising you, set an AWS Budget alert at $5.
+
+## Actual Measured Spend (Dec 2026)
+
+Pulled on 24 Dec 2026 (18:3x IST) with AWS profile `hackathon` (account 686112930486, us-east-1). Period 1 Dec to 24 Dec 2026 (`End=2026-12-25` is exclusive). Read-only commands, no estimates:
+
+```
+aws ce get-cost-and-usage --time-period "Start=2026-12-01,End=2026-12-25" --granularity MONTHLY --metrics UnblendedCost --group-by Type=DIMENSION,Key=SERVICE --filter '{"Not":{"Dimensions":{"Key":"RECORD_TYPE","Values":["Credit","Refund"]}}}'
+aws amplifygen3 app get --app bol
+```
+
+The first run without the filter returned a net total of about $0.00 (-$0.000001), because the account's credits cancel every charge. The filter above shows the gross charges before credits; the credit lines are the same amounts, negative. **No money was billed for any line below.**
+
+| Service (Cost Explorer name)                                           | Gross, 1 to 24 Dec (USD)  | Bol's part                                                                                                                                                        |
+| ---------------------------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AWS Amplify                                                            | $1.28                     | Bol (build minutes; hosting and backend were inside the Basic allowance)                                                                                          |
+| Amazon Rekognition                                                     | $0.19                     | Bol (scene scans and the verify and benchmark scripts)                                                                                                            |
+| Amazon Simple Storage Service                                          | $0.07                     | Bol (private media bucket)                                                                                                                                        |
+| Amazon Polly                                                           | $0.01                     | Bol (card voices)                                                                                                                                                 |
+| AWS Lambda                                                             | $0.02                     | Bol bridge and uptime check, shared with other apps in the account                                                                                                |
+| Amazon Bedrock + Bedrock Service                                       | $228.89 ($4.76 + $224.13) | Almost none is Bol. By usage type: Kimi K3.1 / K3 about $225.7, Nova Pro about $2.26, **Nova Lite (the model Bol uses) $0.04** ($0.03 input, $0.01 output tokens) |
+| Amazon Route 53, Secrets Manager, ECR, Location Service, Cost Explorer | $0.99                     | Other projects in the account (not Bol)                                                                                                                           |
+| **All services, gross**                                                | **$231.45**               | Bol's own services (first five rows): **about $1.57**                                                                                                             |
+| Credits and refunds                                                    | -$231.45                  |                                                                                                                                                                   |
+| **Net billed**                                                         | **$0.00**                 |                                                                                                                                                                   |
+| Notes on what this does and does not show:                             |
+
+- Cost Explorer reports the whole account. Rows marked "Bol" are the services Bol uses; Lambda, S3 and Rekognition also carry other projects' usage, so Bol's real share is at or below the numbers shown. "About $1.57" is the sum of Amplify, Rekognition, S3, Polly and Lambda.
+- Nova Lite at $0.04 is the one line that is Bol's AI model, measured from usage types, not estimated.
+- The Cost Explorer API itself shows $0.10 of this account's charges (`AWS Cost Explorer`, API calls), so each re-run of these commands adds a fraction of a cent.
+- Amplify usage from `aws amplifygen3 app get --app bol`: backend status READY, **2.41 BCU-hours used this month** (allowance 100), last used 24 Dec 02:55 IST. The CLI has no usage or storage command for hosting vCPU-hours, data transfer or request counts; check the Amplify console (Billing, Usage) for those.
+- Compared with the per-family numbers above: the measured Bol-only spend is about $1.57 for a month of building, testing and verifying, which is below the $5 Bol budget (`bol-5usd`) and and one family's worst-case daily-limit cost above is about $2.80 a month ($1.35 scans + $1.44 voices + a few cents of reports).

@@ -1,4 +1,4 @@
-import { useReducer, useRef, useState } from 'react';
+import { useEffect, useReducer, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useAccess } from '../../hooks/useAccess';
 import { needCards, type Language } from '../../lib/grid';
@@ -40,8 +40,12 @@ export default function DemoBoard() {
       { replace: true },
     );
 
+  // A sentence built in one language is not carried over to another.
+  useEffect(() => dispatch({ type: 'clear' }), [demo.language]);
+  // The saved voices are Hindi (Polly): other languages use the phone's own voice, or the English word.
+  const hindi = demo.language === 'hi';
   function tap(card: TileCard) {
-    void voice.speak(card);
+    void (hindi ? voice.speak(card) : voice.speakBrowser(card));
     dispatch({ type: 'add', item: card });
     demo.count('tap');
   }
@@ -116,7 +120,7 @@ export default function DemoBoard() {
         sentence={sentence}
         images={demo.images}
         onSpeak={() => {
-          void voice.speakAll(sentence);
+          void (hindi ? voice.speakAll(sentence) : voice.speakAllBrowser(sentence));
           if (sentence.length >= 2) demo.count('sentence');
         }}
         onUndo={() => dispatch({ type: 'undo' })}

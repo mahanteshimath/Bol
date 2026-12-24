@@ -1,0 +1,18 @@
+suite: voice
+command: npx tsx scripts/verify-speak.ts
+target: https://bol.amplify.app (backend https://bol.backend.amplify.app)
+started: 2026-12-24T18:57:47.1009764+05:30
+finished: 2026-12-24T18:58:09.1190528+05:30
+exit code: 0
+--- output
+      hindi: 4940 bytes, spoken hi
+PASS  Hindi card: MP3 spoken in Hindi, no recording needed
+      kannada: 5084 bytes, spoken en
+PASS  Kannada card: English word, parent asked to record
+PASS  MP3 saves to media/{userId}/audio/{cardId}-polly.mp3 and reads back
+PASS  unknown card is NOT_FOUND
+PASS  B cannot make A's card speak
+PASS  300th call of the day works
+PASS  301st call is QUOTA_EXCEEDED
+PASS  a rejected call does not raise the count (300)
+All 8 speakFallback checks passed

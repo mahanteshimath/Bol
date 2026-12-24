@@ -1,0 +1,27 @@
+suite: isolation
+command: npx tsx scripts/verify-isolation.ts
+target: https://bol.amplify.app (backend https://bol.backend.amplify.app)
+started: 2026-12-24T18:56:39.0638513+05:30
+finished: 2026-12-24T18:57:12.9020508+05:30
+exit code: 0
+--- output
+PASS  A can read own child
+PASS  A can read own media file
+PASS  B's list does not include A's child
+PASS  B cannot get A's child
+PASS  B's cards for A's child are empty
+PASS  B cannot update A's child
+PASS  B cannot delete A's card
+PASS  B cannot add a card to A's child
+PASS  B cannot create a row owned by A
+PASS  B cannot read the server-only table ai_quota
+PASS  B cannot read the server-only table alexa_links
+PASS  B cannot read the server-only table oauth_codes
+PASS  B cannot read A's media file
+PASS  B cannot put A's media file
+PASS  B cannot delete A's media file
+PASS  B cannot reach A's folder with ".."
+PASS  A's data and media are unchanged
+PASS  A can delete their account
+PASS  A's media is gone after account deletion
+All 19 isolation checks passed

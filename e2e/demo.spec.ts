@@ -75,3 +75,50 @@ test('switch scanning picks a quick need with two presses', async ({ page }) => 
   await page.getByRole('button', { name: /water/ }).last().click();
   await expect(page.getByRole('list', { name: 'Sentence' }).getByRole('listitem')).toHaveCount(1);
 });
+
+/**
+ * First load shows Hindi (Devanagari) with the English word under it, as in docs/illustrations/
+ * bol-before-after.png, and still requests nothing from outside the site's own origin.
+ * One tap on a language button relabels the board, also with no request.
+ */
+test('the demo opens with Hindi + English labels and switches language with no outside requests', async ({
+  page,
+  baseURL,
+}) => {
+  const origin = new URL(baseURL!).origin;
+  const outside: string[] = [];
+  page.on('request', (r) => {
+    if (!r.url().startsWith(origin) && !/^(data|blob):/.test(r.url())) outside.push(r.url());
+  });
+  await page.goto('/demo');
+  await page.waitForLoadState('networkidle');
+  const water = page.getByRole('button', { name: 'पानी water' });
+  await expect(water).toBeVisible();
+  await expect(water).toContainText(/[\u0900-\u097F]/); // Devanagari
+  await expect(water).toContainText('water');
+  await expect(page.getByRole('button', { name: 'मुझे चाहिए I want' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Hindi + English' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  const seen = new Map([
+    ['Kannada', { name: 'ನೀರು water', script: /[\u0C80-\u0CFF]/ }],
+    ['Tamil', { name: 'தண்ணீர் water', script: /[\u0B80-\u0BFF]/ }],
+    ['Telugu', { name: 'నీళ్లు water', script: /[\u0C00-\u0C7F]/ }],
+    ['Marathi', { name: 'पाणी water', script: /[\u0900-\u097F]/ }],
+  ]);
+  for (const [language, { name, script }] of seen) {
+    await page.getByRole('button', { name: language, exact: true }).click();
+    const tile = page.getByRole('button', { name });
+    await expect(tile).toBeVisible();
+    await expect(tile).toContainText(script);
+  }
+  await page.getByRole('button', { name: 'English only' }).click();
+  await expect(page.getByRole('button', { name: 'water', exact: true })).toBeVisible();
+  // Reloading a language link works from the SPA rewrite, and back to the default.
+  await page.goto('/demo?lang=kn');
+  await expect(page.getByRole('button', { name: 'ನೀರು water' })).toBeVisible();
+  await page.goto('/demo');
+  await expect(page.getByRole('button', { name: 'पानी water' })).toBeVisible();
+  expect(outside).toEqual([]);
+});

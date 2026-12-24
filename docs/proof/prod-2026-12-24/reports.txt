@@ -1,0 +1,30 @@
+suite: reports
+command: npx tsx scripts/verify-report.ts
+target: https://bol.amplify.app (backend https://bol.backend.amplify.app)
+started: 2026-12-24T18:58:09.1274091+05:30
+finished: 2026-12-24T18:58:34.0870468+05:30
+exit code: 0
+--- output
+PASS  Generate now: no error
+      generated in 1880 ms
+      stats: {"end":"2026-12-24","daily":[5,5,5,5,5,5,6],"start":"2026-12-18","total":36,"unused":[],"newWords":3,"topWords":[{"count":21,"label":"water"},{"count":14,"label":"I want"},{"count":1,"label":"TV"}],"sentences":7,"timeOfDay":{"evening":1,"morning":21,"afternoon":14},"uniqueWords":3,"previousTotal":0,"longestSentence":3}
+      note: Reporty used the board 36 times this week, with "water" being a favorite! I noticed Reporty taps more in the morning. Next week, let's add a photo of Reporty's favorite toy to see if they ask for it.
+PASS  week runs from 6 days ago to today
+PASS  total is 36 and the days are 5,5,5,5,5,5,6
+PASS  3 different words, all new, 7 sentences, longest 3
+PASS  top words are water 21, I want 14, TV 1
+PASS  time of day is 21 morning, 14 afternoon, 1 evening
+PASS  no previous week
+PASS  the note keeps the prompt rules (3 sentences, under 70 words, no clinical words)
+PASS  the note uses the child's first name
+PASS  the report row belongs to the parent
+PASS  a date far from today is BAD_REQUEST
+PASS  running again replaces the report instead of adding one
+PASS  the third call of the day works
+PASS  the fourth call is QUOTA_EXCEEDED
+PASS  B cannot generate a report for A's child
+PASS  B cannot read A's reports
+PASS  the Sunday endpoint refuses a wrong secret
+PASS  the Sunday run completes without an error
+PASS  the Sunday run refreshed the report and made no duplicate
+All 19 report checks passed
