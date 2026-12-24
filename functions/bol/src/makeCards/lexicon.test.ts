@@ -63,6 +63,20 @@ describe('lexicon data', () => {
   });
 });
 
+describe('lexicon word choices from the AI-assisted review (24 Dec 2026)', () => {
+  it('prefers the everyday Kannada ಗಿಡ for plant and still accepts the formal ಸಸ್ಯ', () => {
+    expect(lexiconVerdict('ಗಿಡ', 'plant', 'kn').kind).toBe('known');
+    expect(lexiconVerdict('ಸಸ್ಯ', 'plant', 'kn').kind).toBe('known');
+    expect(lexiconVerdict('ಸಸ್ಯ', 'potted plant', 'kn').kind).toBe('known');
+    expect(lexiconVerdict('पौधा', 'plant', 'hi').kind).toBe('known');
+  });
+
+  it('accepts ಜಗ್ and ಹೂಜಿ for a pitcher, and पैन and तवा for a pan', () => {
+    for (const w of ['ಜಗ್', 'ಪಿಚರ್', 'ಹೂಜಿ']) expect(lexiconVerdict(w, 'pitcher', 'kn').kind).toBe('known');
+    for (const w of ['कड़ाही', 'पैन', 'तवा']) expect(lexiconVerdict(w, 'pan', 'hi').kind).toBe('known');
+  });
+});
+
 describe('lexicon check on a card', () => {
   it('accepts a listed word and a loanword without calling Nova', async () => {
     const out = await backTranslateCheck(

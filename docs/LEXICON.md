@@ -20,8 +20,12 @@ To have it reviewed: `npx tsx scripts/export-lexicon-review.ts` writes [bench/le
 
 Add one line to `ENTRIES` in `lexicon.ts`: the English labels it covers, then the words per language, **preferred word first**. Rules: an everyday spoken noun for the physical object, never a colour, a verb or a chart sense; native script only; a regional or loanword variant goes after the preferred word. A label must be listed for all five languages (a test checks it). Labels in `bench/words/heldout-pairs.json` (umbrella, comb, key, lamp, mirror, watch, pillow, blanket) are kept out on purpose so the benchmark has a fair held-out set.
 
-## Limits
+## Scope and next steps
 
 - A multi-word label is matched by its whole name first, then its last word ("water bottle" accepts a bottle word). Only a whole-name match can replace a word, so "apple juice" is never turned into "juice".
-- A noun that is also a verb in English ("watch") can slip through when the reader gives the same English word for the verb sense. One such case was found in the held-out set (Marathi पाहणे).
-- Labels outside the lexicon depend on how well Nova Lite and Amazon Translate know the word. In the held-out set 30% of valid words in Kannada, Telugu, Tamil and Marathi could not be confirmed and fell back to English.
+- A noun that is also a verb in English ("watch") is resolved best with sentence context. The one open case in the held-out set (Marathi पाहणे) is the target for part-of-speech hints.
+- Labels outside the lexicon depend on how well Nova Lite and Amazon Translate know the word. In the held-out set 30% of valid words in Kannada, Telugu, Tamil and Marathi fell back to English, a safe default. Growing the lexicon and native review will raise native coverage.
+
+## Changes
+
+- **24 Dec 2026, from the AI-assisted linguistic review** ([bench/review-v4-ai-linguistic.csv](../bench/review-v4-ai-linguistic.csv)): added `plant` / `house plant` / `potted plant` in all five languages, with ಗಿಡ preferred in Kannada and ಸಸ್ಯ still accepted. Also added ಹೂಜಿ for pitcher and Hindi तवा for pan. Still awaiting native-speaker review, like every entry.

@@ -1,0 +1,26 @@
+﻿scene,file,category,english,hindi,kannada,check this word (hi),check this word (kn),Hindi word (AI linguistic review),Hindi suggestion,Kannada word (AI linguistic review),Kannada suggestion,note,reviewer
+1,breakfast-table.jpg,breakfast-table,pancake,पैनकेक,ಪ್ಯಾನ್‌ಕೇಕ್,no,no,y,,y,,looks good,looks good
+1,breakfast-table.jpg,breakfast-table,pitcher,जग,ಜಗ್ / ಹೂಜಿ,no,no,y,,y,ಜಗ್ / ಹೂಜಿ,looks good,looks good
+1,breakfast-table.jpg,breakfast-table,coffee,कॉफी,ಕಾಫಿ,no,no,y,,y,ಕಾಫಿ,looks good,looks good
+1,breakfast-table.jpg,breakfast-table,fork,काँटा,ಫೋರ್ಕ್,no,no,y,,y,,looks good,looks good
+2,kitchen-table.jpg,kitchen,chappal,चप्पल,ಚಪ್ಪಲಿ,no,,y,,y,ಚಪ್ಪಲಿ,looks good,looks good
+2,kitchen-table.jpg,kitchen,bread,ब्रेड,ಬ್ರೆಡ್,no,no,y,,y,,looks good,looks good
+2,kitchen-table.jpg,kitchen,cup,कप,ಕಪ್,yes,no,y,,y,,looks good,looks good
+2,kitchen-table.jpg,kitchen,spoon,चम्मच,ಚಮಚ,no,no,y,,y,,looks good,looks good
+3,kitchen-counter.jpg,kitchen,chair,कुर्सी,ಕುರ್ಚಿ,no,no,y,,y,ಕುರ್ಚಿ (also common),looks good,looks good
+4,chefs-station.jpg,kitchen,pan,कड़ाही,ಪ್ಯಾನ್,no,no,y,पैन / तवा,y,,looks good,looks good
+4,chefs-station.jpg,kitchen,knife,चाकू,ಚಾಕು,no,no,y,,y,,looks good,looks good
+4,chefs-station.jpg,kitchen,pepper,काली मिर्च / शिमला मिर्च,ಮೆಣಸು,yes,no,blank,काली मिर्च / शिमला मिर्च,y,,looks good,looks good
+5,coffee-table.jpg,breakfast-table,cup,कप,ಕಾಫಿ ಕಪ್,no,no,y,,y,,looks good,looks good
+6,fruit-table.jpg,breakfast-table,banana,केला,ಬಾಳೆಹಣ್ಣು,no,no,y,,y,,looks good,looks good
+6,fruit-table.jpg,breakfast-table,plant,पौधा,ಸಸ್ಯ,yes,no,blank,पौधा,y,ಗಿಡ,looks good,looks good
+6,fruit-table.jpg,breakfast-table,orange,संतरा,ಕಿತ್ತಳೆ,no,no,y,,y,,looks good,looks good
+7,dining-table.jpg,breakfast-table,plant,पौधा,ಸಸ್ಯ,no,no,y,,y,ಗಿಡ,looks good,looks good
+8,karnataka-thali.jpg,breakfast-table,spoon,चम्मच,ಸ್ಪೂನ್,no,no,y,,y,,looks good,looks good
+9,study-desk-1.jpg,school-bag,laptop,लैपटॉप,ಲ್ಯಾಪ್‌ಟಾಪ್,no,no,y,,y,,looks good,looks good
+9,study-desk-1.jpg,school-bag,pen,पेन,ಪೆನ್,no,no,y,,y,,looks good,looks good
+10,study-desk-2.jpg,school-bag,laptop,लैपटॉप,ಲ್ಯಾಪ್‌ಟಾಪ್,no,no,y,,y,,looks good,looks good
+10,study-desk-2.jpg,school-bag,cup,कप,ಕಪ್,no,no,y,,y,,looks good,looks good
+11,school-supplies.jpg,school-bag,scissors,कैंची,ಕತ್ತರಿ,no,no,y,,y,,looks good,looks good
+12,living-room.jpg,living-room,sofa,सोफ़ा,ಸೋಫಾ,no,no,y,,y,ಸೋಫಾ,looks good,looks good
+12,living-room.jpg,living-room,handbag,हैंडबैग,ಕೈಚೀಲ (native),no,no,y,,y,ಕೈಚೀಲ (native),looks good,looks good

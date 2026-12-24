@@ -155,7 +155,7 @@ const ENTRIES: [labels: string[], words: Words][] = [
   [
     ['jug', 'pitcher'],
     {
-      kn: ['ಜಗ್', 'ಪಿಚರ್'],
+      kn: ['ಜಗ್', 'ಪಿಚರ್', 'ಹೂಜಿ'],
       hi: ['जग', 'पिचर'],
       ta: ['ஜக்', 'பிட்சர்'],
       te: ['జగ్', 'పిచ్చర్'],
@@ -176,7 +176,7 @@ const ENTRIES: [labels: string[], words: Words][] = [
     ['pan', 'frying pan'],
     {
       kn: ['ಪ್ಯಾನ್', 'ಬಾಣಲೆ'],
-      hi: ['कड़ाही', 'पैन'],
+      hi: ['कड़ाही', 'पैन', 'तवा'],
       ta: ['கடாய்', 'பேன்'],
       te: ['పాన్', 'బాణలి'],
       mr: ['कढई', 'पॅन'],
@@ -425,6 +425,17 @@ const ENTRIES: [labels: string[], words: Words][] = [
   ],
   [['tree'], { kn: ['ಮರ'], hi: ['पेड़'], ta: ['மரம்'], te: ['చెట్టు'], mr: ['झाड'] }],
   [['flower'], { kn: ['ಹೂವು'], hi: ['फूल'], ta: ['பூ'], te: ['పువ్వు'], mr: ['फूल'] }],
+  // ಗಿಡ is the everyday Kannada word; the formal ಸಸ್ಯ stays accepted (AI-assisted review, 24 Dec 2026)
+  [
+    ['plant', 'house plant', 'potted plant'],
+    {
+      kn: ['ಗಿಡ', 'ಸಸ್ಯ'],
+      hi: ['पौधा'],
+      ta: ['செடி', 'தாவரம்'],
+      te: ['మొక్క'],
+      mr: ['रोप', 'झाड'],
+    },
+  ],
   [
     ['moon'],
     {

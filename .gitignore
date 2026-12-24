@@ -47,3 +47,6 @@ scripts/measure-photos/*.jpg
 # Private home photos for the benchmark (docs/BENCHMARK.md)
 bench/photos/mine/*
 !bench/photos/mine/sources.json
+functions/bol/src/makeCards/lexicon.test.ts.bak
+functions/bol/src/makeCards/lexicon.ts.bak
+docs/BENCHMARK.md.bak3
