@@ -25,7 +25,7 @@ flowchart LR
   BR -.-> API
 ```
 
-The `/api` endpoints run in Amplify Gen 3's single Node.js 24 compute function, deployed with `@aws-amplifygen3/adapter-nodejs` (`amplify.jsonc` → `deploy.build`). Gen 3 has no scheduled functions and Alexa Smart Home cannot call the compute function directly, so a small separate Lambda in `infra/bridge.yaml` (EventBridge Scheduler + forwarder) targets `/api/cron/weekly` and `/api/alexa/directive`. The bridge is deployed for preview as the `bol-bridge-preview` stack, and the Sunday report runs through it. The Alexa Smart Home flow stays inactive until the skill is created in the Alexa console. Account linking and the bridge setup are in [ALEXA.md](ALEXA.md).
+The `/api` endpoints run in Amplify Gen 3's single Node.js 24 compute function, deployed with `@aws-amplifygen3/adapter-nodejs` (`amplify.jsonc` → `deploy.build`). Gen 3 has no scheduled functions and Alexa Smart Home cannot call the compute function directly, so a small separate Lambda in `infra/bridge.yaml` (EventBridge Scheduler + forwarder) targets `/api/cron/weekly` and `/api/alexa/directive`. The bridge is deployed per environment (`bol-bridge-preview`, `bol-bridge-production`), and each Sunday report runs through it. The Alexa Smart Home skill **Bol Help** uses the production bridge and production account linking. Account linking and the bridge setup are in [ALEXA.md](ALEXA.md).
 
 ## Gen 3 building blocks
 

@@ -553,3 +553,20 @@ The brief called this "Step 11", but Steps 11 and 12 already exist, so it is log
 - Inspected visually: the right side shows the Hindi core board plus the four crops from the CC0 breakfast photo (पैनकेक, जग, हॉट चॉकलेट, काँटा).
 - Ran with `NODE_OPTIONS=--use-system-ca`, because the corporate proxy's certificate isn't in Node's own store.
 - `npm run lint` and `npm run typecheck` pass.
+
+## Step 15: Alexa moved to production
+
+**What and why.** The Bol Help skill still used the preview bridge and preview account linking after the app went live at https://bol.amplify.app. This step moves it to production.
+
+- Set the production secrets `ALEXA_CLIENT_ID` and `ALEXA_CLIENT_SECRET` (piped from `ask smapi get-skill-credentials`) and a new random `LINK_CLIENT_SECRET` with `aws amplifygen3 var set --secret -e production`. No value was printed or written to the repo.
+- Redeployed production (`bx7bxq5bjh`): 0 new migrations, `/health` 200.
+- Updated `bol-bridge-production` with `AlexaSkillId=amzn1.ask.skill.a6078d81-9f7b-4837-ba16-8fbc7b8236ed` (UsePreviousValue for ApiUrl and BridgeSecret); UPDATE_COMPLETE.
+- `ask smapi update-skill-manifest`: the Smart Home endpoint is now `bol-bridge-production-Bridge-yNg0pVm5XwmN`. `ask smapi update-account-linking-info`: `https://bol.amplify.app/api/oauth/authorize` and `/token`, `alexa-bol`, `HTTP_BASIC`, the new secret.
+- Docs: ALEXA, BACKEND, ARCHITECTURE, PRODUCTION, EVIDENCE and README now say Alexa runs on production.
+
+**Verified**
+
+- `get-skill-status` SUCCEEDED; `get-account-linking-info` shows the production URLs and the `bol.amplify.app` domain.
+- `/api/oauth/authorize` answers 302 to `/alexa/link` for a `layla.amazon.com` redirect and 400 for `evil.example`; `/alexa/link` answers 200.
+- Invoking `bol-bridge-production` with a Discover directive and a bogus token returned Alexa `INVALID_AUTHORIZATION_CREDENTIAL` ("Link Bol again") from production's `/api/alexa/directive`, so the bridge secret matches.
+- Not run by CLI: re-linking in the Alexa app and hearing the Echo chime. Accounts linked against preview must disable and re-enable Bol Help once.

@@ -57,7 +57,7 @@ Where Avaz and Jellow add photo cards one at a time, Bol starts from the child's
 - **Cards never move.** Arjun learns where "water" is with his hand, not by reading. Bol never reorders, sorts or reflows the board, and resizing the grid refuses to push a card off. Instead, the cards Arjun usually wants at this hour of the day **glow**.
 - **A weekly report you can measure.** Taps (against last week), different words, new words, sentences and the longest one, top words and time of day, plus a short plain-language note. Priya can print it, save it as a PDF, or share the board and its report read-only with a therapist for 90 days.
 - **For anyone who can't tap well.** Per board, in Settings → Access: one-switch scanning (any key, a Bluetooth switch or a tap anywhere picks the lit row, then the lit card), dwell select (rest a head mouse or eye-gaze pointer on a card), big high-contrast tiles, a fixed row of quick needs (pain, toilet, water, help…), and a red **HELP** button that sounds an alarm. It suits an elderly parent or someone after a stroke as well as a child.
-- **One-click Alexa.** _Connect Alexa_ links the Bol Alexa skill so HELP rings a doorbell chime on every Echo in the house. Add a Voice Monkey token and the Echo also says each finished sentence aloud. Setup: [docs/ALEXA.md](docs/ALEXA.md). On the Gen 3 preview the Alexa skill itself is still being set up, so this is not active yet.
+- **One-click Alexa.** _Connect Alexa_ links the Bol Alexa skill so HELP rings a doorbell chime on every Echo in the house. Add a Voice Monkey token and the Echo also says each finished sentence aloud. Setup: [docs/ALEXA.md](docs/ALEXA.md). The **Bol Help** skill runs on production (https://bol.amplify.app); it is a development skill, so it is enabled from the Alexa app's _Dev_ skills on the developer account or for beta testers until it is certified.
 - **Works offline.** The board, photos and recordings live on the phone, and every tap speaks from memory. Taps sync when the phone is back online.
 - **Try it with no account.** [`/demo`](https://bol.amplify.app/demo) is a full Hindi board, a ready-made scene and a sample report. It makes no backend or AI calls.
 
@@ -80,10 +80,10 @@ flowchart LR
   T[Therapist] -->|verified email, active 90-day share| API
   BR[Bridge Lambda] --> API
   EV[EventBridge Scheduler<br/>Sunday 20:00 IST] --> BR
-  AX[Alexa directives<br/>needs console skill] -.-> BR
+  AX[Alexa directives<br/>Bol Help skill] -.-> BR
 ```
 
-Amplify Gen 3 provides the website, Better Auth, PostgreSQL and the Data API. Bol's Node.js 24 compute serves its API; it calls AWS AI services and signs private S3 media URLs after checking the caller. The external bridge (`infra/bridge.yaml`, deployed as the `bol-bridge-preview` stack) runs the Sunday report on an EventBridge Scheduler schedule. It already forwards Alexa Smart Home directives to `/api/alexa/directive`; the doorbell rings once the Smart Home skill is created in the Alexa developer console ([docs/ALEXA.md](docs/ALEXA.md)). Card suggestions get a second AI check, and doubtful ones are marked "Check this word" for the parent.
+Amplify Gen 3 provides the website, Better Auth, PostgreSQL and the Data API. Bol's Node.js 24 compute serves its API; it calls AWS AI services and signs private S3 media URLs after checking the caller. The external bridge (`infra/bridge.yaml`, deployed as the `bol-bridge-production` and `bol-bridge-preview` stacks) runs the Sunday report on an EventBridge Scheduler schedule and forwards the **Bol Help** Alexa Smart Home skill's directives to production's `/api/alexa/directive` ([docs/ALEXA.md](docs/ALEXA.md)). Card suggestions get a second AI check, and doubtful ones are marked "Check this word" for the parent.
 
 | Service                               | Bol uses it for                                                                                |
 | ------------------------------------- | ---------------------------------------------------------------------------------------------- |
@@ -91,7 +91,7 @@ Amplify Gen 3 provides the website, Better Auth, PostgreSQL and the Data API. Bo
 | PostgreSQL RLS                        | Owner-only tables, share metadata, and server-only quota/Alexa tables                          |
 | Amazon S3                             | Private photos and recordings, accessed with short-lived presigned URLs                        |
 | Rekognition, Bedrock Nova Lite, Polly | Scene cards, coach notes, and fallback speech                                                  |
-| EventBridge Scheduler + bridge Lambda | Sunday report schedule (live on preview); Alexa Smart Home forwarding once the skill is set up |
+| EventBridge Scheduler + bridge Lambda | Sunday report schedule; Alexa Smart Home forwarding for the Bol Help skill (production)        |
 
 More detail, including the three main flows and the design decisions, is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
