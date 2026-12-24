@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { ChildFields } from '../../components/ChildFields';
 import { ErrorState, Loading } from '../../components/States';
+import { showWalkthrough } from '../../components/walkthroughState';
 import {
   childInput,
   deleteAccount,
@@ -75,6 +76,15 @@ export default function Settings() {
           Alexa
         </h2>
         <Alexa />
+      </section>
+      <section aria-labelledby="tour" className={box}>
+        <h2 id="tour" className="text-xl font-semibold">
+          Quick tour
+        </h2>
+        <p className="text-slate-700">A one-minute walk through the main steps in Bol.</p>
+        <button type="button" onClick={showWalkthrough} className="min-h-12 rounded-xl px-5 text-lg font-semibold ring-2 ring-slate-300">
+          Show the tour
+        </button>
       </section>
       <section aria-labelledby="privacy" className={box}>
         <h2 id="privacy" className="text-xl font-semibold">

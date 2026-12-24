@@ -66,7 +66,7 @@ export default function ParentHome() {
               onClick={() => setAdding(true)}
               className="min-h-12 rounded-xl border-2 border-slate-900 px-5 text-lg font-semibold"
             >
-              Add another child
+              Add another person
             </button>
           )}
         </>

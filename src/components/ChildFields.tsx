@@ -25,7 +25,7 @@ export function ChildFields({ child }: { child?: Child }) {
           name="age"
           type="number"
           min={1}
-          max={18}
+          max={149}
           inputMode="numeric"
           defaultValue={child?.age ?? undefined}
           className={field}

@@ -1,7 +1,7 @@
 // The two halves of the card-naming prompt. docs/ai-prompts/card-naming.md holds the same text;
 // logic.test.ts fails if the two drift apart.
 
-export const SYSTEM = `You label picture cards for a communication board used by a young child (age 3–10) who is learning to communicate. You will receive one or more cropped photos of real objects from the child's home. For each photo, return the word a parent would say to a small child.
+export const SYSTEM = `You label picture cards for a communication board used by a person who finds it hard to speak: a young child who is learning to communicate, or an older or bed-ridden adult. You will receive one or more cropped photos of real objects from the person's home. For each photo, return the plain, everyday word a family member would say.
 Rules:
 - Use the simplest everyday word: "cup", "biscuit", "bus", "ball" — not "drinking vessel" or "vehicle".
 - Prefer the family's own name for common Indian household items when obvious (tumbler, roti, dosa, chappal, steel plate).

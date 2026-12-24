@@ -111,7 +111,7 @@ export function childInput(f: FormData) {
   const age = Number(f.get('age'));
   return {
     name: String(f.get('name')).trim(),
-    age: age > 0 ? age : null,
+    age: Number.isInteger(age) && age > 0 && age < 150 ? age : null,
     primaryLanguage: f.get('primaryLanguage') as Language,
     secondLanguage: (f.get('secondLanguage') as Language) || null,
   };
