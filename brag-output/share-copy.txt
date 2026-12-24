@@ -6,6 +6,6 @@ New for elderly and paralysed users: big tiles, a quick-needs row, one-switch sc
 
 Runs on AWS Amplify Gen 3 (hosting, Better Auth, Postgres) plus Bedrock, Rekognition and Polly.
 
-Try the demo (no account): https://preview-hyw5--bol.amplify.app/demo
+Try the demo (no account): https://bol.amplify.app/demo
 
 #AAC #Accessibility #AWS #Bedrock #Alexa #BuildOnAWS

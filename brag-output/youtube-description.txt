@@ -5,7 +5,7 @@ Bol (बोल, "speak") is a talking board built from your own world, for a non
 
 Runs on AWS Amplify Gen 3 (Basic plan, $0) with Better Auth, Postgres, a Node.js 24 API, Rekognition, Bedrock and Polly.
 
-Live demo (no account): https://preview-hyw5--bol.amplify.app/demo
+Live demo (no account): https://bol.amplify.app/demo
 Code (MIT): https://github.com/mahanteshimath/Bol
 Article: https://builder.aws.com/project/3NpCaU0BkBWOrAAc4w9Hexb6gpg/bol-a-talking-board-built-from-a-childs-own-world
 
