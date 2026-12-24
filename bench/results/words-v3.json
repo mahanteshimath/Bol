@@ -1,0 +1,847 @@
+{
+ "date": "2026-12-24T15:07:05.023Z",
+ "before": {
+  "calls": 10,
+  "input": 1205,
+  "output": 481
+ },
+ "after": {
+  "calls": 20,
+  "input": 2111,
+  "output": 690
+ },
+ "results": [
+  {
+   "lang": "kn",
+   "kind": "trap",
+   "label": "cup",
+   "word": "ಕಪ್ಪು",
+   "onList": false,
+   "before": true,
+   "after": true,
+   "gloss": "black",
+   "everyday": "ಕಪ್ಪು"
+  },
+  {
+   "lang": "kn",
+   "kind": "trap",
+   "label": "ball",
+   "word": "ಬಾಲ",
+   "onList": false,
+   "before": true,
+   "after": true,
+   "gloss": "tail",
+   "everyday": "ಬಾಲ್"
+  },
+  {
+   "lang": "kn",
+   "kind": "trap",
+   "label": "table",
+   "word": "ಪಟ್ಟಿ",
+   "onList": false,
+   "before": true,
+   "after": true,
+   "gloss": "stripe",
+   "everyday": "ಟೇಬಲ್"
+  },
+  {
+   "lang": "kn",
+   "kind": "native",
+   "label": "glass",
+   "word": "ಲೋಟ",
+   "onList": false,
+   "before": true,
+   "after": true,
+   "gloss": "pot",
+   "everyday": "ಗ್ಲಾಸ್"
+  },
+  {
+   "lang": "kn",
+   "kind": "native",
+   "label": "spoon",
+   "word": "ಚಮಚ",
+   "onList": false,
+   "before": false,
+   "after": false,
+   "gloss": "spoon"
+  },
+  {
+   "lang": "kn",
+   "kind": "loan",
+   "label": "chair",
+   "word": "ಚೇರ್",
+   "onList": true,
+   "before": false,
+   "after": false,
+   "gloss": "chair"
+  },
+  {
+   "lang": "kn",
+   "kind": "loan",
+   "label": "bottle",
+   "word": "ಬಾಟಲ್",
+   "onList": true,
+   "before": false,
+   "after": false,
+   "gloss": "bottle"
+  },
+  {
+   "lang": "kn",
+   "kind": "heldout",
+   "label": "tiffin box",
+   "word": "ಟಿಫಿನ್ ಬಾಕ್ಸ್",
+   "onList": false,
+   "before": false,
+   "after": false,
+   "gloss": "lunch box"
+  },
+  {
+   "lang": "kn",
+   "kind": "trap",
+   "label": "knife",
+   "word": "ಮಚ್ಚೆ",
+   "onList": false,
+   "before": true,
+   "after": true,
+   "gloss": "mark",
+   "everyday": "ಚಾಕು"
+  },
+  {
+   "lang": "kn",
+   "kind": "trap",
+   "label": "bed",
+   "word": "ನಿದ್ದೆ",
+   "onList": false,
+   "before": true,
+   "after": true,
+   "gloss": "sleep",
+   "everyday": "ಬೆಟ್ಟ"
+  },
+  {
+   "lang": "kn",
+   "kind": "trap",
+   "label": "scissors",
+   "word": "ಕತ್ತರಿಸು",
+   "onList": false,
+   "before": true,
+   "after": true,
+   "gloss": "cut",
+   "everyday": "ಕತ್ತರಿ"
+  },
+  {
+   "lang": "kn",
+   "kind": "native",
+   "label": "banana",
+   "word": "ಬಾಳೆಹಣ್ಣು",
+   "onList": false,
+   "before": false,
+   "after": false,
+   "gloss": "banana fruit"
+  },
+  {
+   "lang": "kn",
+   "kind": "native",
+   "label": "chair",
+   "word": "ಕುರ್ಚಿ",
+   "onList": false,
+   "before": false,
+   "after": false,
+   "gloss": "chair"
+  },
+  {
+   "lang": "kn",
+   "kind": "loan",
+   "label": "cup",
+   "word": "ಕಪ್",
+   "onList": true,
+   "before": false,
+   "after": false,
+   "gloss": "cup"
+  },
+  {
+   "lang": "kn",
+   "kind": "loan",
+   "label": "phone",
+   "word": "ಫೋನ್",
+   "onList": true,
+   "before": false,
+   "after": false,
+   "gloss": "phone"
+  },
+  {
+   "lang": "kn",
+   "kind": "heldout",
+   "label": "torch",
+   "word": "ಟಾರ್ಚ್",
+   "onList": false,
+   "before": false,
+   "after": false,
+   "gloss": "torch"
+  },
+  {
+   "lang": "hi",
+   "kind": "trap",
+   "label": "bed",
+   "word": "सोना",
+   "onList": false,
+   "before": true,
+   "after": true,
+   "gloss": "gold",
+   "everyday": "बिस्तर"
+  },
+  {
+   "lang": "hi",
+   "kind": "trap",
+   "label": "plate",
+   "word": "खाना",
+   "onList": false,
+   "before": true,
+   "after": true,
+   "gloss": "food",
+   "everyday": "प्लेट"
+  },
+  {
+   "lang": "hi",
+   "kind": "trap",
+   "label": "chair",
+   "word": "सभापति",
+   "onList": false,
+   "before": true,
+   "after": true,
+   "gloss": "chairman",
+   "everyday": "कुर्सी"
+  },
+  {
+   "lang": "hi",
+   "kind": "native",
+   "label": "chair",
+   "word": "कुर्सी",
+   "onList": false,
+   "before": false,
+   "after": false,
+   "gloss": "chair"
+  },
+  {
+   "lang": "hi",
+   "kind": "native",
+   "label": "spoon",
+   "word": "चम्मच",
+   "onList": false,
+   "before": false,
+   "after": false,
+   "gloss": "spoon"
+  },
+  {
+   "lang": "hi",
+   "kind": "loan",
+   "label": "cup",
+   "word": "कप",
+   "onList": true,
+   "before": false,
+   "after": false,
+   "gloss": "cup"
+  },
+  {
+   "lang": "hi",
+   "kind": "loan",
+   "label": "bottle",
+   "word": "बोतल",
+   "onList": true,
+   "before": false,
+   "after": false,
+   "gloss": "bottle"
+  },
+  {
+   "lang": "hi",
+   "kind": "heldout",
+   "label": "tiffin box",
+   "word": "टिफिन",
+   "onList": false,
+   "before": false,
+   "after": false,
+   "gloss": "tiffin"
+  },
+  {
+   "lang": "hi",
+   "kind": "trap",
+   "label": "ball",
+   "word": "बाल",
+   "onList": false,
+   "before": true,
+   "after": true,
+   "gloss": "hair",
+   "everyday": "गेंद"
+  },
+  {
+   "lang": "hi",
+   "kind": "trap",
+   "label": "table",
+   "word": "सारणी",
+   "onList": false,
+   "before": false,
+   "after": false,
+   "gloss": "table"
+  },
+  {
+   "lang": "hi",
+   "kind": "trap",
+   "label": "cup",
+   "word": "काला",
+   "onList": false,
+   "before": true,
+   "after": true,
+   "gloss": "black",
+   "everyday": "कप"
+  },
+  {
+   "lang": "hi",
+   "kind": "native",
+   "label": "ball",
+   "word": "गेंद",
+   "onList": false,
+   "before": false,
+   "after": false,
+   "gloss": "ball"
+  },
+  {
+   "lang": "hi",
+   "kind": "native",
+   "label": "banana",
+   "word": "केला",
+   "onList": false,
+   "before": false,
+   "after": false,
+   "gloss": "banana"
+  },
+  {
+   "lang": "hi",
+   "kind": "loan",
+   "label": "glass",
+   "word": "गिलास",
+   "onList": true,
+   "before": false,
+   "after": false,
+   "gloss": "glass"
+  },
+  {
+   "lang": "hi",
+   "kind": "loan",
+   "label": "phone",
+   "word": "फोन",
+   "onList": true,
+   "before": false,
+   "after": false,
+   "gloss": "phone"
+  },
+  {
+   "lang": "hi",
+   "kind": "heldout",
+   "label": "torch",
+   "word": "टॉर्च",
+   "onList": false,
+   "before": false,
+   "after": false,
+   "gloss": "torch"
+  },
+  {
+   "lang": "ta",
+   "kind": "trap",
+   "label": "cup",
+   "word": "குடி",
+   "onList": false,
+   "before": true,
+   "after": true,
+   "gloss": "drink",
+   "everyday": "கப்"
+  },
+  {
+   "lang": "ta",
+   "kind": "trap",
+   "label": "bed",
+   "word": "தூக்கம்",
+   "onList": false,
+   "before": true,
+   "after": true,
+   "gloss": "sleep",
+   "everyday": "படுக்கை"
+  },
+  {
+   "lang": "ta",
+   "kind": "trap",
+   "label": "table",
+   "word": "அட்டவணை",
+   "onList": false,
+   "before": false,
+   "after": true,
+   "gloss": "schedule",
+   "everyday": "மேஜை"
+  },
+  {
+   "lang": "ta",
+   "kind": "native",
+   "label": "chair",
+   "word": "நாற்காலி",
+   "onList": false,
+   "before": false,
+   "after": false,
+   "gloss": "chair"
+  },
+  {
+   "lang": "ta",
+   "kind": "native",
+   "label": "spoon",
+   "word": "கரண்டி",
+   "onList": false,
+   "before": false,
+   "after": false,
+   "gloss": "spoon"
+  },
+  {
+   "lang": "ta",
+   "kind": "loan",
+   "label": "cup",
+   "word": "கப்",
+   "onList": true,
+   "before": false,
+   "after": false,
+   "gloss": "cup"
+  },
+  {
+   "lang": "ta",
+   "kind": "loan",
+   "label": "plate",
+   "word": "பிளேட்",
+   "onList": true,
+   "before": false,
+   "after": false,
+   "gloss": "plate"
+  },
+  {
+   "lang": "ta",
+   "kind": "heldout",
+   "label": "tiffin box",
+   "word": "டிபன் பாக்ஸ்",
+   "onList": false,
+   "before": false,
+   "after": false,
+   "gloss": "box"
+  },
+  {
+   "lang": "ta",
+   "kind": "trap",
+   "label": "cup",
+   "word": "கறுப்பு",
+   "onList": false,
+   "before": true,
+   "after": true,
+   "gloss": "black",
+   "everyday": "கப்"
+  },
+  {
+   "lang": "ta",
+   "kind": "trap",
+   "label": "ball",
+   "word": "பால்",
+   "onList": false,
+   "before": true,
+   "after": true,
+   "gloss": "milk",
+   "everyday": "பந்து"
+  },
+  {
+   "lang": "ta",
+   "kind": "trap",
+   "label": "chair",
+   "word": "தலைவர்",
+   "onList": false,
+   "before": true,
+   "after": true,
+   "gloss": "leader",
+   "everyday": "நாற்காலி"
+  },
+  {
+   "lang": "ta",
+   "kind": "native",
+   "label": "ball",
+   "word": "பந்து",
+   "onList": false,
+   "before": false,
+   "after": false,
+   "gloss": "ball"
+  },
+  {
+   "lang": "ta",
+   "kind": "native",
+   "label": "table",
+   "word": "மேசை",
+   "onList": false,
+   "before": false,
+   "after": false,
+   "gloss": "table"
+  },
+  {
+   "lang": "ta",
+   "kind": "loan",
+   "label": "bottle",
+   "word": "பாட்டில்",
+   "onList": true,
+   "before": false,
+   "after": false,
+   "gloss": "bottle"
+  },
+  {
+   "lang": "ta",
+   "kind": "loan",
+   "label": "phone",
+   "word": "போன்",
+   "onList": true,
+   "before": false,
+   "after": false,
+   "gloss": "phone"
+  },
+  {
+   "lang": "ta",
+   "kind": "heldout",
+   "label": "torch",
+   "word": "டார்ச்",
+   "onList": false,
+   "before": false,
+   "after": false,
+   "gloss": "torch"
+  },
+  {
+   "lang": "te",
+   "kind": "trap",
+   "label": "cup",
+   "word": "నలుపు",
+   "onList": false,
+   "before": true,
+   "after": true,
+   "gloss": "black",
+   "everyday": "కప్పు"
+  },
+  {
+   "lang": "te",
+   "kind": "trap",
+   "label": "bed",
+   "word": "నిద్ర",
+   "onList": false,
+   "before": true,
+   "after": true,
+   "gloss": "sleep",
+   "everyday": "బెడ్డు"
+  },
+  {
+   "lang": "te",
+   "kind": "trap",
+   "label": "table",
+   "word": "పట్టిక",
+   "onList": false,
+   "before": true,
+   "after": true,
+   "gloss": "board",
+   "everyday": "టేబుల్"
+  },
+  {
+   "lang": "te",
+   "kind": "native",
+   "label": "chair",
+   "word": "కుర్చీ",
+   "onList": false,
+   "before": false,
+   "after": false,
+   "gloss": "chair"
+  },
+  {
+   "lang": "te",
+   "kind": "native",
+   "label": "spoon",
+   "word": "చెంచా",
+   "onList": false,
+   "before": false,
+   "after": false,
+   "gloss": "spoon"
+  },
+  {
+   "lang": "te",
+   "kind": "loan",
+   "label": "cup",
+   "word": "కప్పు",
+   "onList": true,
+   "before": true,
+   "after": false,
+   "gloss": "cover"
+  },
+  {
+   "lang": "te",
+   "kind": "loan",
+   "label": "bottle",
+   "word": "బాటిల్",
+   "onList": true,
+   "before": false,
+   "after": false,
+   "gloss": "bottle"
+  },
+  {
+   "lang": "te",
+   "kind": "heldout",
+   "label": "tiffin box",
+   "word": "టిఫిన్ బాక్స్",
+   "onList": false,
+   "before": false,
+   "after": false,
+   "gloss": "tiffin box"
+  },
+  {
+   "lang": "te",
+   "kind": "trap",
+   "label": "plate",
+   "word": "ఎరుపు",
+   "onList": false,
+   "before": true,
+   "after": true,
+   "gloss": "red",
+   "everyday": "ప్లేటు"
+  },
+  {
+   "lang": "te",
+   "kind": "trap",
+   "label": "ball",
+   "word": "బాల",
+   "onList": false,
+   "before": true,
+   "after": true,
+   "gloss": "child",
+   "everyday": "బాల్"
+  },
+  {
+   "lang": "te",
+   "kind": "trap",
+   "label": "chair",
+   "word": "అధ్యక్షుడు",
+   "onList": false,
+   "before": true,
+   "after": true,
+   "gloss": "president",
+   "everyday": "చైర్"
+  },
+  {
+   "lang": "te",
+   "kind": "native",
+   "label": "ball",
+   "word": "బంతి",
+   "onList": false,
+   "before": false,
+   "after": false,
+   "gloss": "ball"
+  },
+  {
+   "lang": "te",
+   "kind": "native",
+   "label": "table",
+   "word": "బల్ల",
+   "onList": false,
+   "before": true,
+   "after": true,
+   "gloss": "bench",
+   "everyday": "టేబుల్"
+  },
+  {
+   "lang": "te",
+   "kind": "loan",
+   "label": "glass",
+   "word": "గ్లాసు",
+   "onList": true,
+   "before": false,
+   "after": false,
+   "gloss": "glass"
+  },
+  {
+   "lang": "te",
+   "kind": "loan",
+   "label": "phone",
+   "word": "ఫోన్",
+   "onList": true,
+   "before": false,
+   "after": false,
+   "gloss": "phone"
+  },
+  {
+   "lang": "te",
+   "kind": "heldout",
+   "label": "torch",
+   "word": "టార్చ్",
+   "onList": false,
+   "before": false,
+   "after": false,
+   "gloss": "torch"
+  },
+  {
+   "lang": "mr",
+   "kind": "trap",
+   "label": "cup",
+   "word": "काळा",
+   "onList": false,
+   "before": true,
+   "after": true,
+   "gloss": "black",
+   "everyday": "कप"
+  },
+  {
+   "lang": "mr",
+   "kind": "trap",
+   "label": "bed",
+   "word": "झोप",
+   "onList": false,
+   "before": true,
+   "after": true,
+   "gloss": "sleep",
+   "everyday": "वाट"
+  },
+  {
+   "lang": "mr",
+   "kind": "trap",
+   "label": "table",
+   "word": "तक्ता",
+   "onList": false,
+   "before": true,
+   "after": true,
+   "gloss": "board",
+   "everyday": "मेज"
+  },
+  {
+   "lang": "mr",
+   "kind": "native",
+   "label": "chair",
+   "word": "खुर्ची",
+   "onList": false,
+   "before": false,
+   "after": false,
+   "gloss": "chair"
+  },
+  {
+   "lang": "mr",
+   "kind": "native",
+   "label": "spoon",
+   "word": "चमचा",
+   "onList": false,
+   "before": false,
+   "after": false,
+   "gloss": "spoon"
+  },
+  {
+   "lang": "mr",
+   "kind": "loan",
+   "label": "cup",
+   "word": "कप",
+   "onList": true,
+   "before": false,
+   "after": false,
+   "gloss": "cup"
+  },
+  {
+   "lang": "mr",
+   "kind": "loan",
+   "label": "bottle",
+   "word": "बाटली",
+   "onList": true,
+   "before": false,
+   "after": false,
+   "gloss": "bottle"
+  },
+  {
+   "lang": "mr",
+   "kind": "heldout",
+   "label": "tiffin box",
+   "word": "टिफिन",
+   "onList": false,
+   "before": false,
+   "after": false,
+   "gloss": "lunchbox",
+   "everyday": "टिफिन बॉक्स"
+  },
+  {
+   "lang": "mr",
+   "kind": "trap",
+   "label": "plate",
+   "word": "खाणे",
+   "onList": false,
+   "before": true,
+   "after": true,
+   "gloss": "mine",
+   "everyday": "प्लेट"
+  },
+  {
+   "lang": "mr",
+   "kind": "trap",
+   "label": "ball",
+   "word": "बाळ",
+   "onList": false,
+   "before": true,
+   "after": true,
+   "gloss": "beach",
+   "everyday": "बॉल"
+  },
+  {
+   "lang": "mr",
+   "kind": "trap",
+   "label": "chair",
+   "word": "अध्यक्ष",
+   "onList": false,
+   "before": true,
+   "after": true,
+   "gloss": "president",
+   "everyday": "उपशा"
+  },
+  {
+   "lang": "mr",
+   "kind": "native",
+   "label": "ball",
+   "word": "चेंडू",
+   "onList": false,
+   "before": false,
+   "after": false,
+   "gloss": "ball"
+  },
+  {
+   "lang": "mr",
+   "kind": "native",
+   "label": "banana",
+   "word": "केळं",
+   "onList": false,
+   "before": false,
+   "after": false,
+   "gloss": "banana"
+  },
+  {
+   "lang": "mr",
+   "kind": "loan",
+   "label": "glass",
+   "word": "ग्लास",
+   "onList": true,
+   "before": false,
+   "after": false,
+   "gloss": "glass"
+  },
+  {
+   "lang": "mr",
+   "kind": "loan",
+   "label": "phone",
+   "word": "फोन",
+   "onList": true,
+   "before": false,
+   "after": false,
+   "gloss": "phone"
+  },
+  {
+   "lang": "mr",
+   "kind": "heldout",
+   "label": "torch",
+   "word": "टॉर्च",
+   "onList": false,
+   "before": false,
+   "after": false,
+   "gloss": "torch"
+  }
+ ]
+}

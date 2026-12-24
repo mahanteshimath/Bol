@@ -1,0 +1,16 @@
+{
+ "events": 24,
+ "sceneEvents": 24,
+ "benchDetectLabels": 12,
+ "inputTokens": 43375,
+ "outputTokens": 4552,
+ "verifyInputTokens": 2211,
+ "verifyOutputTokens": 544,
+ "checkTokensLogged": false,
+ "usd": {
+  "rekognition": 0.036000000000000004,
+  "nova": 0.0036949800000000005,
+  "total": 0.039694980000000005,
+  "verifyPerScene": 0.000010967500000000001
+ }
+}

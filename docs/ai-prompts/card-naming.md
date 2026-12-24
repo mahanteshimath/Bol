@@ -46,3 +46,15 @@ Each word below is meant to be an everyday {{languageName}} word for a child's p
 For each word, in order, give its literal English meaning in 1–3 words, as a dictionary would; not what it was probably meant to say. If it is not a real {{languageName}} word, give "unknown".
 Return ONLY JSON: {"glosses":["...", "..."]}
 ```
+
+Before the Gloss call, a home word that is an accepted everyday loanword for the card's English label (`functions/bol/src/makeCards/loanwords.ts`: chair, cup, glass, plate, bottle, table, phone and others, in Kannada, Hindi, Tamil, Telugu and Marathi script) is not sent at all, so it can't be false-flagged. A Romanized word never matches the list.
+
+## Everyday noun
+
+The polysemy re-prompt (`backTranslateCheck` in `logic.ts`, given a `suggest` function by `handler.ts`). It runs only when the Gloss call says a home word does not mean its English label and the word is not on the loanword list. All such objects on the scene go into one text-only call (`temperature` 0, `maxTokens` 200). `{{objects_json}}` is the English labels only, like `["cup","knife"]`; the doubted home word is not sent, so the model cannot simply agree with it. The card keeps its "check this word" badge unless the home word is the one word returned for its object. "The same" means the same spelling once zero-width joiners and the Devanagari nukta are ignored, or the same whole words with one side shorter (टिफिन for टिफिन बॉक्स). A doubt whose literal English meaning is a colour or a verb (ಕಪ್ಪು "black", "to cut") is never cleared, whatever the model returns. Measured on 24 Dec 2026, Nova Lite's lists of several words often held the wrong word in 2nd or 3rd place, so only one word is asked for and used. The call counts as one more scan against `ai_quota`, like the self-check; if the quota is spent, the call fails or the reply doesn't parse, the badge stays. The suggested words are never put on a card: the parent still approves every card.
+
+```text
+Each item below is a physical household object that a child can point at: {{objects_json}}.
+For each object, in order, give the ONE word a {{languageName}}-speaking family most commonly SAYS at home for that physical object itself, in {{languageName}} native script. A noun only: never a colour, a verb, an adjective or an abstract meaning. Where families simply use the English word, write it in native script.
+Return ONLY JSON: {"words":["...","..."]}
+```

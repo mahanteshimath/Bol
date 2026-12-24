@@ -7,17 +7,18 @@ import { cropJpeg, decodeJpeg } from './crop';
 import {
   backTranslateCheck,
   checkScript,
-  parseGlosses,
   parseReply,
   parseVerdicts,
   pickCandidates,
   selfCheck,
   toSuggestions,
   WHOLE_IMAGE,
+  withQuota,
   type Candidate,
   type Suggestion,
 } from './logic';
-import { CHECK, GLOSS, LANGUAGE_NAMES, render, SYSTEM, USER } from './prompt';
+import { askEverydayWords, askGlosses, type Usage } from './nova';
+import { CHECK, LANGUAGE_NAMES, render, SYSTEM, USER } from './prompt';
 
 type Args = { imageKey: string; mode: 'single' | 'scene'; childId: string };
 type Result = { error?: string; cards: Suggestion[] };
@@ -70,70 +71,64 @@ async function nameCrops(candidates: Candidate[], crops: Uint8Array[], language:
   }
 }
 
+type Extra = { check?: Usage; gloss?: Usage; noun?: Usage };
+const scan = (uid: string) => (by: 1 | -1) => adjustQuota(uid, 'scan', by, MAX_PER_DAY);
+
 /** The self-check's Nova yes/no over the doubtful crops; one more scan on ai_quota, given back if it fails. */
-async function checkCrops(uid: string, crops: Uint8Array[], labels: string[]) {
-  if (!(await adjustQuota(uid, 'scan', 1, MAX_PER_DAY))) return undefined;
-  try {
-    const pairs = labels.map((l, i) => `image_${i + 1}: ${JSON.stringify(l)}`).join(', ');
-    const res = await bedrock.send(
-      new ConverseCommand({
-        modelId: NOVA_MODEL_ID,
-        messages: [
-          {
-            role: 'user',
-            content: [
-              ...crops.flatMap((bytes, i) => [
-                { text: `image_${i + 1}:` },
-                { image: { format: 'jpeg' as const, source: { bytes } } },
-              ]),
-              { text: render(CHECK, { pairs }) },
-            ],
-          },
-        ],
-        inferenceConfig: { maxTokens: 100, temperature: 0 },
-      }),
-    );
-    return parseVerdicts(res.output?.message?.content?.[0]?.text ?? '', labels.length);
-  } catch (e) {
-    console.warn('self-check failed', e);
-    await adjustQuota(uid, 'scan', -1, MAX_PER_DAY).catch(() => undefined);
-    return undefined;
-  }
+function checkCrops(uid: string, crops: Uint8Array[], labels: string[], extra: Extra) {
+  return withQuota(
+    scan(uid),
+    async () => {
+      const pairs = labels.map((l, i) => `image_${i + 1}: ${JSON.stringify(l)}`).join(', ');
+      const res = await bedrock.send(
+        new ConverseCommand({
+          modelId: NOVA_MODEL_ID,
+          messages: [
+            {
+              role: 'user',
+              content: [
+                ...crops.flatMap((bytes, i) => [
+                  { text: `image_${i + 1}:` },
+                  { image: { format: 'jpeg' as const, source: { bytes } } },
+                ]),
+                { text: render(CHECK, { pairs }) },
+              ],
+            },
+          ],
+          inferenceConfig: { maxTokens: 100, temperature: 0 },
+        }),
+      );
+      extra.check = res.usage;
+      return parseVerdicts(res.output?.message?.content?.[0]?.text ?? '', labels.length);
+    },
+    'self-check',
+  );
 }
-
 /** The back-translation check's Nova call: home words → English glosses; one more scan on ai_quota, given back if it fails. */
-async function glossWords(
-  uid: string,
-  words: string[],
-  language: string,
-  tokens: { gloss?: { inputTokens?: number; outputTokens?: number } },
-) {
-  if (!(await adjustQuota(uid, 'scan', 1, MAX_PER_DAY))) return undefined;
-  try {
-    const languageName = LANGUAGE_NAMES[language] ?? language;
-    const res = await bedrock.send(
-      new ConverseCommand({
-        modelId: NOVA_MODEL_ID,
-        messages: [
-          {
-            role: 'user',
-            content: [{ text: render(GLOSS, { languageName, words_json: JSON.stringify(words) }) }],
-          },
-        ],
-        inferenceConfig: { maxTokens: 200, temperature: 0 },
-      }),
-    );
-    tokens.gloss = res.usage;
-    const glosses = parseGlosses(res.output?.message?.content?.[0]?.text ?? '', words.length);
-    if (!glosses) throw new Error('Gloss reply could not be parsed');
-    return glosses;
-  } catch (e) {
-    console.warn('back-translation check failed', e);
-    await adjustQuota(uid, 'scan', -1, MAX_PER_DAY).catch(() => undefined);
-    return undefined;
-  }
-}
-
+const glossWords = (uid: string, words: string[], language: string, extra: Extra) =>
+  withQuota(
+    scan(uid),
+    async () => {
+      const { glosses, usage } = await askGlosses(bedrock, words, language);
+      extra.gloss = usage;
+      return glosses;
+    },
+    'back-translation check',
+  );
+/**
+ * The polysemy re-prompt (only when the gloss doubted a word): everyday home nouns for the physical
+ * objects. One more scan on ai_quota, given back if it fails; when the cap is reached the doubts stand.
+ */
+const everydayWords = (uid: string, objects: string[], language: string, extra: Extra) =>
+  withQuota(
+    scan(uid),
+    async () => {
+      const { words, usage } = await askEverydayWords(bedrock, objects, language);
+      extra.noun = usage;
+      return words;
+    },
+    'everyday-noun check',
+  );
 /** POST /api/make-cards: the caller's own photo (under their media/ prefix) and their own child. */
 export async function makeCards(uid: string, args: Partial<Args>): Promise<Result> {
   const started = Date.now();
@@ -183,18 +178,22 @@ export async function makeCards(uid: string, args: Partial<Args>): Promise<Resul
     timing.nova = Date.now() - t;
 
     const suggested = toSuggestions(candidates, named);
-    const extra: { gloss?: { inputTokens?: number; outputTokens?: number } } = {};
+    const extra: Extra = {};
     const c = Date.now();
     const checked = await selfCheck(suggested, candidates, (idx, labels) =>
       checkCrops(
         uid,
         idx.map((i) => crops[i]),
         labels,
+        extra,
       ),
     );
     const cards = checkScript(
-      await backTranslateCheck(checked, language, (words) =>
-        glossWords(uid, words, language, extra),
+      await backTranslateCheck(
+        checked,
+        language,
+        (words) => glossWords(uid, words, language, extra),
+        (objects) => everydayWords(uid, objects, language, extra),
       ),
       language,
     );
@@ -210,6 +209,8 @@ export async function makeCards(uid: string, args: Partial<Args>): Promise<Resul
         ms: { total: Date.now() - started, ...timing },
         tokens,
         glossTokens: extra.gloss,
+        nounTokens: extra.noun,
+        checkTokens: extra.check,
       }),
     );
     return { cards };

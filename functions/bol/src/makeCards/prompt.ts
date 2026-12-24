@@ -24,6 +24,12 @@ export const GLOSS = `Each word below is meant to be an everyday {{languageName}
 For each word, in order, give its literal English meaning in 1–3 words, as a dictionary would; not what it was probably meant to say. If it is not a real {{languageName}} word, give "unknown".
 Return ONLY JSON: {"glosses":["...", "..."]}`;
 
+// The polysemy re-prompt: for the cards the back-translation doubts, one text-only call asks for the
+// words a family really says for the physical object, so a word that only means "black" or "to cut"
+// can be told apart from a valid spoken word or loanword. The doubted word itself is not sent.
+export const NOUN = `Each item below is a physical household object that a child can point at: {{objects_json}}.
+For each object, in order, give the ONE word a {{languageName}}-speaking family most commonly SAYS at home for that physical object itself, in {{languageName}} native script. A noun only: never a colour, a verb, an adjective or an abstract meaning. Where families simply use the English word, write it in native script.
+Return ONLY JSON: {"words":["...","..."]}`;
 export const LANGUAGE_NAMES: Record<string, string> = {
   kn: 'Kannada',
   hi: 'Hindi',

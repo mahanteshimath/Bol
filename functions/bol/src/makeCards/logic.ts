@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isLoanword, normalizeWord } from './loanwords';
 
 /** Bounding box in 0–1 image coordinates (Rekognition's shape, lowercase keys). */
 export type Box = { left: number; top: number; width: number; height: number };
@@ -181,30 +182,104 @@ export function parseGlosses(text: string, count: number): string[] | undefined 
   }
 }
 
+/** `{"words":["ಕಪ್","ಚಾಕು"]}` → ['ಕಪ್','ಚಾಕು']; undefined when it doesn't fit `count`. */
+export function parseWordList(text: string, count: number): string[] | undefined {
+  try {
+    const start = text.indexOf('{');
+    const json = JSON.parse(text.slice(start, text.lastIndexOf('}') + 1)) as { words?: unknown };
+    const w = json.words;
+    return Array.isArray(w) && w.length === count && w.every((x) => typeof x === 'string')
+      ? (w as string[]).map((x) => x.trim())
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
 /**
- * Third check, after the self-check: reads each home word back into English (`translate`, one
- * text-only Nova call) and flags the card when the gloss isn't its English label, so a real word
- * with the wrong meaning (ಕಪ್ಪು "black" on a cup) is caught. An empty home word is flagged without
- * asking. English boards are skipped. If `translate` couldn't run, cards are left as they were.
+ * The same word typed two ways: equal once joiners and the nukta are ignored, with or without
+ * spaces; or the same whole words with one side shorter (टिफिन for टिफिन बॉक्स).
+ */
+export const sameSpelling = (a: string, b: string) => {
+  const [x, y] = [normalizeWord(a), normalizeWord(b)];
+  if (!x || !y) return false;
+  if (x === y || x.replace(/ /g, '') === y.replace(/ /g, '')) return true;
+  const [tx, ty] = [x.split(' '), y.split(' ')];
+  const [short, long] = tx.length <= ty.length ? [tx, ty] : [ty, tx];
+  return short.length < long.length && short.every((w) => long.includes(w));
+};
+// A literal meaning that is a colour or an action, not a thing (ಕಪ್ಪು "black", "to cut"): the
+// re-prompt may not clear these, because a model that half-knows the word can echo it back.
+const NOT_A_THING =
+  /^to\b|\b(?:black|white|red|blue|green|yellow|brown|gr[ae]y|pink|purple|colou?rs?|dark)\b/i;
+/** One text-only Nova call: English object labels → the one everyday home word for each (see NOUN). */
+export type Suggest = (objects: string[], language: string) => Promise<string[] | undefined>;
+/**
+ * Third check, after the self-check, in three steps:
+ *  1. A home word on the everyday-loanword list for the card's label (ಚೇರ್ for chair) is valid and
+ *     is not sent to Nova: a dictionary-style gloss of these says "unknown" or a lookalike.
+ *  2. The other words are read back into English (`translate`, one text-only call). A gloss that
+ *     isn't the card's English label doubts the card (ಕಪ್ಪು "black" on a cup).
+ *  3. Doubted cards get one constrained re-prompt (`suggest`): the one everyday home noun for the
+ *     physical object, with the doubted word left out of the question. If the card's word is that
+ *     word it was a valid spoken word and the doubt is dropped; otherwise the badge stays. A doubt
+ *     whose literal meaning is a colour or a verb is never dropped.
+ * An empty home word is flagged without asking. English boards are skipped. If `translate` couldn't
+ * run, cards are left as they were; if `suggest` couldn't run, the doubts stand.
  */
 export async function backTranslateCheck(
   cards: readonly Suggestion[],
   language: string,
   translate: (words: string[], language: string) => Promise<string[] | undefined>,
+  suggest?: Suggest,
 ): Promise<Suggestion[]> {
   if (language === 'en') return [...cards];
-  const asked = cards.filter((s) => s.labelLocal.trim());
+  const known = (s: Suggestion) => isLoanword(s.labelLocal, s.label, language);
+  const asked = cards.filter((s) => s.labelLocal.trim() && !known(s));
   const glosses = asked.length
     ? await translate(
         asked.map((s) => s.labelLocal),
         language,
       )
     : [];
+  const doubted = glosses ? asked.filter((s, i) => !sameThing(glosses[i] ?? '', s.label)) : [];
+  const everyday =
+    doubted.length && suggest
+      ? await suggest(
+          doubted.map((s) => s.label),
+          language,
+        )
+      : undefined;
+  const cleared = new Set(
+    doubted.filter(
+      (s, j) =>
+        !NOT_A_THING.test(glosses?.[asked.indexOf(s)] ?? '') &&
+        sameSpelling(everyday?.[j] ?? '', s.labelLocal),
+    ),
+  );
   return cards.map((s) => {
-    const i = asked.indexOf(s);
-    const wrong = i < 0 || (!!glosses && !sameThing(glosses[i] ?? '', s.label));
+    const wrong = !s.labelLocal.trim() || (doubted.includes(s) && !cleared.has(s));
     return wrong ? { ...s, doubtful: true } : s;
   });
+}
+/**
+ * Runs `run` against the parent's daily `ai_quota`: takes one scan first (`adjust(1)`; false means
+ * the cap is reached, and `run` never starts) and gives it back if `run` fails. Every extra Nova
+ * call goes through this, so none of them can push a parent past the cap. Resolves undefined when
+ * it could not run.
+ */
+export async function withQuota<T>(
+  adjust: (by: 1 | -1) => Promise<boolean>,
+  run: () => Promise<T>,
+  name = 'check',
+): Promise<T | undefined> {
+  if (!(await adjust(1))) return undefined;
+  try {
+    return await run();
+  } catch (e) {
+    console.warn(`${name} failed`, e);
+    await adjust(-1).catch(() => undefined);
+    return undefined;
+  }
 }
 
 /** First check, free: Rekognition saw the same thing with high confidence and Nova was sure of its word. */

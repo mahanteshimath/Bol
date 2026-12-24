@@ -1,0 +1,48 @@
+import { BedrockRuntimeClient, ConverseCommand } from '@aws-sdk/client-bedrock-runtime';
+import { NOVA_MODEL_ID } from './config';
+import { parseGlosses, parseWordList } from './logic';
+import { GLOSS, LANGUAGE_NAMES, NOUN, render } from './prompt';
+
+export type Usage = { inputTokens?: number; outputTokens?: number };
+
+/** One text-only Nova Lite call at temperature 0. Shared by the API and scripts/bench-words.ts. */
+async function converseText(bedrock: BedrockRuntimeClient, text: string, maxTokens: number) {
+  const res = await bedrock.send(
+    new ConverseCommand({
+      modelId: NOVA_MODEL_ID,
+      messages: [{ role: 'user', content: [{ text }] }],
+      inferenceConfig: { maxTokens, temperature: 0 },
+    }),
+  );
+  return { text: res.output?.message?.content?.[0]?.text ?? '', usage: res.usage as Usage };
+}
+
+/** Home words → their literal English meanings (the GLOSS prompt). Throws when the reply doesn't fit. */
+export async function askGlosses(bedrock: BedrockRuntimeClient, words: string[], language: string) {
+  const languageName = LANGUAGE_NAMES[language] ?? language;
+  const { text, usage } = await converseText(
+    bedrock,
+    render(GLOSS, { languageName, words_json: JSON.stringify(words) }),
+    200,
+  );
+  const glosses = parseGlosses(text, words.length);
+  if (!glosses) throw new Error('Gloss reply could not be parsed');
+  return { glosses, usage };
+}
+
+/** English object labels → the one everyday home word for each (the NOUN prompt). Throws when the reply doesn't fit. */
+export async function askEverydayWords(
+  bedrock: BedrockRuntimeClient,
+  objects: string[],
+  language: string,
+) {
+  const languageName = LANGUAGE_NAMES[language] ?? language;
+  const { text, usage } = await converseText(
+    bedrock,
+    render(NOUN, { languageName, objects_json: JSON.stringify(objects) }),
+    200,
+  );
+  const words = parseWordList(text, objects.length);
+  if (!words) throw new Error('Everyday-noun reply could not be parsed');
+  return { words, usage };
+}

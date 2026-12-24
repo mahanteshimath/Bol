@@ -19,7 +19,7 @@ import {
   type Candidate,
   type Suggestion,
 } from './logic';
-import { CHECK, GLOSS, render, SYSTEM, USER } from './prompt';
+import { CHECK, GLOSS, NOUN, render, SYSTEM, USER } from './prompt';
 
 const fixture = (name: string) =>
   readFileSync(new URL(`./__fixtures__/${name}`, import.meta.url), 'utf8');
@@ -111,6 +111,7 @@ describe('prompt', () => {
     expect(block('User')).toBe(USER);
     expect(block('Check')).toBe(CHECK);
     expect(block('Gloss')).toBe(GLOSS);
+    expect(block('Everyday noun')).toBe(NOUN);
   });
 
   it('fills the language and hints', () => {
