@@ -21,6 +21,14 @@ import {
 } from './logic';
 import { CHECK, GLOSS, NOUN, render, SYSTEM, USER } from './prompt';
 
+/** The gloss and re-prompt path on its own (the household lexicon off), as in Step 15. */
+const glossCheck = (
+  cards: Parameters<typeof backTranslateCheck>[0],
+  language: string,
+  translate: Parameters<typeof backTranslateCheck>[2],
+  suggest?: Parameters<typeof backTranslateCheck>[3],
+) => backTranslateCheck(cards, language, translate, suggest, { lexicon: false });
+
 const fixture = (name: string) =>
   readFileSync(new URL(`./__fixtures__/${name}`, import.meta.url), 'utf8');
 const labels = (name: string) => JSON.parse(fixture(name)).Labels;
@@ -255,7 +263,7 @@ describe('backTranslateCheck', () => {
       card('chappal', ''),
     ];
     const asked: string[][] = [];
-    const out = await backTranslateCheck(wrong, 'kn', async (w) => (asked.push(w), translate(w)));
+    const out = await glossCheck(wrong, 'kn', async (w) => (asked.push(w), translate(w)));
     expect(out.map((x) => x.doubtful)).toEqual(wrong.map(() => true));
     expect(asked).toHaveLength(1); // one call for the whole scene, the empty word not sent
     expect(asked[0]).toHaveLength(7);
@@ -268,9 +276,9 @@ describe('backTranslateCheck', () => {
       card('cup', 'ಕಾಫಿ ಕಪ್'),
       { ...card('cup', 'ಲೋಟ'), doubtful: true },
     ];
-    const out = await backTranslateCheck(right, 'kn', translate);
+    const out = await glossCheck(right, 'kn', translate);
     expect(out.map((x) => x.doubtful)).toEqual([false, false, false, true]);
-    const hi = await backTranslateCheck([card('spoon', 'चम्मच')], 'hi', translate);
+    const hi = await glossCheck([card('spoon', 'चम्मच')], 'hi', translate);
     expect(hi[0].doubtful).toBe(false);
   });
 
@@ -286,9 +294,9 @@ describe('backTranslateCheck', () => {
 
   it('leaves cards as they were when translate cannot run, and skips English boards', async () => {
     const cards = [card('cup', 'ಕಪ್ಪು')];
-    expect(await backTranslateCheck(cards, 'kn', async () => undefined)).toEqual(cards);
+    expect(await glossCheck(cards, 'kn', async () => undefined)).toEqual(cards);
     let calls = 0;
-    await backTranslateCheck([card('cup', 'cup')], 'en', async () => (calls++, []));
+    await glossCheck([card('cup', 'cup')], 'en', async () => (calls++, []));
     expect(calls).toBe(0);
   });
 

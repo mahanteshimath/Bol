@@ -19,6 +19,14 @@ const card = (label: string, labelLocal: string): Suggestion => ({
   confidence: 0.9,
   doubtful: false,
 });
+/** The gloss and re-prompt path on its own (the household lexicon off), as in Step 15. */
+const glossCheck = (
+  cards: Parameters<typeof backTranslateCheck>[0],
+  language: string,
+  translate: Parameters<typeof backTranslateCheck>[2],
+  suggest?: Parameters<typeof backTranslateCheck>[3],
+) => backTranslateCheck(cards, language, translate, suggest, { lexicon: false });
+
 type Lang = 'kn' | 'hi' | 'ta' | 'te' | 'mr';
 
 // What a literal dictionary gloss says for a real word used in the wrong sense. These stand in for
@@ -64,7 +72,7 @@ describe('polysemy traps: a real word in the wrong sense stays flagged', () => {
       const traps = TRAPS.filter((t) => t.lang === lang);
       expect(traps.length).toBeGreaterThan(0);
       const seen: string[][] = [];
-      const out = await backTranslateCheck(
+      const out = await glossCheck(
         traps.map((t) => card(t.label, t.word)),
         lang,
         glossOf(traps),
@@ -79,7 +87,7 @@ describe('polysemy traps: a real word in the wrong sense stays flagged', () => {
   it('catches every trap in all five languages (the measured catch rate for these words is 100%)', async () => {
     let caught = 0;
     for (const t of TRAPS) {
-      const [c] = await backTranslateCheck(
+      const [c] = await glossCheck(
         [card(t.label, t.word)],
         t.lang,
         glossOf([t]),
@@ -92,7 +100,7 @@ describe('polysemy traps: a real word in the wrong sense stays flagged', () => {
 
   it('drops the doubt when the word is the everyday word for the object', async () => {
     // The gloss "wok" doesn't say "pan", but ಬಾಣಲೆ is what families call it.
-    const out = await backTranslateCheck(
+    const out = await glossCheck(
       [card('pan', 'ಬಾಣಲೆ'), card('cup', 'ಕಪ್ಪು')],
       'kn',
       async () => ['wok', 'black'],
@@ -104,18 +112,16 @@ describe('polysemy traps: a real word in the wrong sense stays flagged', () => {
   it('keeps the badge when the re-prompt cannot run or returns nothing', async () => {
     const cards = [card('cup', 'ಕಪ್ಪು')];
     const gloss = async () => ['black'];
-    expect((await backTranslateCheck(cards, 'kn', gloss, async () => undefined))[0].doubtful).toBe(
-      true,
-    );
-    expect((await backTranslateCheck(cards, 'kn', gloss, async () => ['']))[0].doubtful).toBe(true);
-    expect((await backTranslateCheck(cards, 'kn', gloss))[0].doubtful).toBe(true);
+    expect((await glossCheck(cards, 'kn', gloss, async () => undefined))[0].doubtful).toBe(true);
+    expect((await glossCheck(cards, 'kn', gloss, async () => ['']))[0].doubtful).toBe(true);
+    expect((await glossCheck(cards, 'kn', gloss))[0].doubtful).toBe(true);
   });
 
   it('does not re-prompt when nothing is doubted, and never for an empty word', async () => {
     let calls = 0;
     const suggest = async () => (calls++, []);
-    await backTranslateCheck([card('cup', 'ಲೋಟ')], 'kn', async () => ['glass'], suggest);
-    const out = await backTranslateCheck([card('cup', '')], 'kn', async () => [], suggest);
+    await glossCheck([card('cup', 'ಲೋಟ')], 'kn', async () => ['glass'], suggest);
+    const out = await glossCheck([card('cup', '')], 'kn', async () => [], suggest);
     expect(calls).toBe(0);
     expect(out[0].doubtful).toBe(true);
   });
@@ -129,7 +135,7 @@ describe('polysemy traps: a real word in the wrong sense stays flagged', () => {
 
   it('never clears a colour or verb sense, even when the model echoes the word back', async () => {
     // Real Nova Lite reply on 24 Dec 2026: for "cup" in Kannada it returned ಕಪ್ಪು, the word for black.
-    const out = await backTranslateCheck(
+    const out = await glossCheck(
       [card('cup', 'ಕಪ್ಪು'), card('scissors', 'ಕತ್ತರಿಸು'), card('bag', 'ಸಾಗಿಸು')],
       'kn',
       async () => ['black', 'to cut', 'to carry'],
@@ -148,7 +154,7 @@ describe('polysemy traps: a real word in the wrong sense stays flagged', () => {
   });
 
   it('clears a loanword that is not on the list when the model gives the same or a longer name', async () => {
-    const out = await backTranslateCheck(
+    const out = await glossCheck(
       [card('tiffin box', 'टिफिन')],
       'hi',
       async () => ['lunchbox'],
@@ -216,7 +222,7 @@ describe('everyday loanwords are not false-flagged', () => {
     it(`${lang}: chair, cup, glass, plate, bottle, table and phone pass without a Nova call`, async () => {
       const sent: string[][] = [];
       const cards = COMMON[lang].map(([label, word]) => card(label, word));
-      const out = await backTranslateCheck(cards, lang, hostile(sent), async () => []);
+      const out = await glossCheck(cards, lang, hostile(sent), async () => []);
       expect(out.map((c) => c.doubtful)).toEqual(cards.map(() => false));
       expect(sent).toEqual([]); // not even sent: no cost, no chance of a false flag
     });
@@ -251,7 +257,7 @@ describe('everyday loanwords are not false-flagged', () => {
   });
 
   it('keeps a wrong word flagged when it is next to loanwords', async () => {
-    const out = await backTranslateCheck(
+    const out = await glossCheck(
       [card('chair', 'ಚೇರ್'), card('cup', 'ಕಪ್ಪು'), card('bottle', 'ಬಾಟಲ್')],
       'kn',
       async () => ['black'],
@@ -279,7 +285,7 @@ describe('wrong script and Romanized words are always flagged', () => {
   it('flags every one of them after the whole check chain, even if Nova calls it fine', async () => {
     let flagged = 0;
     for (const [lang, label, word] of WRONG) {
-      const checked = await backTranslateCheck(
+      const checked = await glossCheck(
         [card(label, word)],
         lang,
         async (w) => w.map(() => label), // the gloss says it means the label
@@ -334,7 +340,7 @@ describe('ai_quota cap', () => {
   it('a scene whose re-prompt is over the cap keeps its doubts and never goes past 30', async () => {
     const q = counter(29); // the gloss takes the 30th scan; the re-prompt has none left
     let nounCalls = 0;
-    const out = await backTranslateCheck(
+    const out = await glossCheck(
       [card('cup', 'ಕಪ್ಪು')],
       'kn',
       (words) => withQuota(q.adjust, async () => words.map(() => 'black')),
@@ -347,7 +353,7 @@ describe('ai_quota cap', () => {
 
   it('a scene with room takes exactly two scans for the gloss and the re-prompt', async () => {
     const q = counter(0);
-    await backTranslateCheck(
+    await glossCheck(
       [card('cup', 'ಕಪ್ಪು'), card('chair', 'ಚೇರ್')],
       'kn',
       (words) => withQuota(q.adjust, async () => words.map(() => 'black')),
@@ -356,7 +362,7 @@ describe('ai_quota cap', () => {
     expect(q.used).toBe(2);
     // With nothing doubted and every word a loanword there is no call and no scan.
     const none = counter(0);
-    await backTranslateCheck(
+    await glossCheck(
       [card('chair', 'ಚೇರ್')],
       'kn',
       (words) => withQuota(none.adjust, async () => words),

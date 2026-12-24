@@ -17,7 +17,8 @@ import {
   type Candidate,
   type Suggestion,
 } from './logic';
-import { askEverydayWords, askGlosses, type Usage } from './nova';
+import { TranslateClient } from '@aws-sdk/client-translate';
+import { askEverydayWords, askGlosses, askTranslateGlosses, type Usage } from './nova';
 import { CHECK, LANGUAGE_NAMES, render, SYSTEM, USER } from './prompt';
 
 type Args = { imageKey: string; mode: 'single' | 'scene'; childId: string };
@@ -26,6 +27,7 @@ type Result = { error?: string; cards: Suggestion[] };
 const s3 = new S3Client({});
 const rekognition = new RekognitionClient({});
 const bedrock = new BedrockRuntimeClient({ region: process.env.BEDROCK_REGION });
+const translateClient = new TranslateClient({ region: process.env.BEDROCK_REGION });
 
 const MAX_IMAGE_BYTES = 6 * 1024 * 1024;
 const fail = (error: string): Result => ({ error, cards: [] });
@@ -71,7 +73,7 @@ async function nameCrops(candidates: Candidate[], crops: Uint8Array[], language:
   }
 }
 
-type Extra = { check?: Usage; gloss?: Usage; noun?: Usage };
+type Extra = { check?: Usage; gloss?: Usage; noun?: Usage; translateChars?: number };
 const scan = (uid: string) => (by: 1 | -1) => adjustQuota(uid, 'scan', by, MAX_PER_DAY);
 
 /** The self-check's Nova yes/no over the doubtful crops; one more scan on ai_quota, given back if it fails. */
@@ -114,6 +116,20 @@ const glossWords = (uid: string, words: string[], language: string, extra: Extra
       return glosses;
     },
     'back-translation check',
+  );
+/**
+ * Amazon Translate as a second reader, asked only about the words Nova doubted. One more scan on
+ * ai_quota, given back if it fails; a word it reads back as its label is accepted.
+ */
+const translateWords = (uid: string, words: string[], language: string, extra: Extra) =>
+  withQuota(
+    scan(uid),
+    async () => {
+      const { glosses, characters } = await askTranslateGlosses(translateClient, words, language);
+      extra.translateChars = characters;
+      return glosses;
+    },
+    'second-reader check',
   );
 /**
  * The polysemy re-prompt (only when the gloss doubted a word): everyday home nouns for the physical
@@ -194,6 +210,7 @@ export async function makeCards(uid: string, args: Partial<Args>): Promise<Resul
         language,
         (words) => glossWords(uid, words, language, extra),
         (objects) => everydayWords(uid, objects, language, extra),
+        { second: (words) => translateWords(uid, words, language, extra) },
       ),
       language,
     );
@@ -211,6 +228,7 @@ export async function makeCards(uid: string, args: Partial<Args>): Promise<Resul
         glossTokens: extra.gloss,
         nounTokens: extra.noun,
         checkTokens: extra.check,
+        translateChars: extra.translateChars,
       }),
     );
     return { cards };

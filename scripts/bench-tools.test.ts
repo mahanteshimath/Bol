@@ -230,7 +230,10 @@ describe('bench-metrics', () => {
 
   it('renders the Step 14 vs Step 15 table with every requested measure', () => {
     const s = summarize(raw([['cup', 'ಕಪ್ಪು', true]], [['cup', 'कप', false]]), pre);
-    const table = comparisonTable(s, s);
+    const table = comparisonTable([
+      ['Step 14', s],
+      ['Step 15', s],
+    ]);
     for (const m of [
       'Total scenes',
       'Indian household scenes',
@@ -240,7 +243,7 @@ describe('bench-metrics', () => {
       'Exact cost',
       'Script-error catch',
       'Wrong-meaning catch',
-      'false-flag',
+      'false alarm',
     ])
       expect(table).toContain(m);
   });

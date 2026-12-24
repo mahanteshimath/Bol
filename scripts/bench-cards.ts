@@ -95,27 +95,34 @@ console.log(
 if (process.argv.includes('--dry')) process.exit(0);
 const STEP14 = 'bench/results/raw-v2.json';
 const STEP14_COST = 'bench/results/step14-cost.json';
+const STEP15 = 'bench/results/raw-v3.json';
 
 /** Writes the Step 14 vs Step 15 table under docs/BENCHMARK.md's <!-- step15 --> marker and prints it. */
 function report(raw: BenchRaw) {
   const pre = loadPrecheck();
-  const before: BenchRaw = JSON.parse(readFileSync(STEP14, 'utf8'));
+  const load = (file: string) => JSON.parse(readFileSync(file, 'utf8')) as BenchRaw;
+  const before = load(STEP14);
   if (!before.cost && existsSync(STEP14_COST))
     before.cost = JSON.parse(readFileSync(STEP14_COST, 'utf8'));
-  // The Step 14 run predates the region field: the one Indian scene is karnataka-thali.jpg (bench/SOURCES.md).
+  // Earlier runs predate the region field: the one Indian scene is karnataka-thali.jpg (bench/SOURCES.md).
   const regions = new Map(photos.map((p) => [p.file, p.region]));
-  for (const r of [before, raw]) for (const s of r.scenes) s.region ??= regions.get(s.file);
-  const a: Summary = summarize(raw, pre);
-  const b: Summary = summarize(before, pre);
-  const table = comparisonTable(b, a);
+  const runs: [string, BenchRaw, string][] = [['Step 14', before, STEP14]];
+  if (tag !== '-v3' && existsSync(STEP15)) runs.push(['Step 15', load(STEP15), STEP15]);
+  runs.push([tag === '-v3' ? 'Step 15' : 'Step 15C/D', raw, `bench/results/raw${tag}.json`]);
+  for (const [, r] of runs) for (const s of r.scenes) s.region ??= regions.get(s.file);
+  const sums = runs.map(([name, r]) => [name, summarize(r, pre)] as [string, Summary]);
+  const table = comparisonTable(sums);
+  const after = sums[sums.length - 1][1];
   const note = [
-    `Step 14: \`${STEP14}\` (${before.date}). Step 15: \`bench/results/raw${tag}.json\` (${raw.date}) against ${raw.api}.`,
-    'Word reference: the AI pre-check `bench/CARD_REVIEW_PRECHECK.csv`, not a native-speaker review.',
-    `Cards with no pre-check row are not counted (Step 14: ${b.unreferenced.length}, Step 15: ${a.unreferenced.length}).`,
+    ...runs.map(
+      ([name, r, file]) => `${name}: \`${file}\` (${r.date}${r.api ? `, ${r.api}` : ''}).`,
+    ),
+    'Word reference: the AI pre-check `bench/CARD_REVIEW_PRECHECK.csv`, not a native-speaker review. A card is judged by the word the model first gave; a word Bol swapped or blanked counts as handled.',
+    `Cards with no pre-check row are not counted (${sums.map(([n, s]) => `${n}: ${s.unreferenced.length}`).join(', ')}).`,
   ].join('\n');
   console.log(`${table}\n\n${note}`);
-  if (a.unreferenced.length)
-    console.log(`Unreferenced in Step 15:\n  ${a.unreferenced.join('\n  ')}`);
+  if (after.unreferenced.length)
+    console.log(`Unreferenced in the latest run:\n  ${after.unreferenced.join('\n  ')}`);
   const doc = readFileSync('docs/BENCHMARK.md', 'utf8');
   const open = '<!-- step15 -->';
   const close = '<!-- /step15 -->';

@@ -355,7 +355,16 @@ export default function Snap() {
                   <div className="grid min-w-0 flex-1 gap-2 sm:grid-cols-3">
                     {item.doubtful && (
                       <p className="rounded-lg bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-900 sm:col-span-3">
-                        Check this word: Bol isn&apos;t sure it matches the picture.
+                        {item.wordNote === 'english'
+                          ? `Check this word: Bol wasn't sure of the ${LANGUAGES[child.primaryLanguage as Language]} word${item.replaced ? ` (${item.replaced})` : ''}, so this card uses the English word. Type the word your family says, or leave it empty.`
+                          : "Check this word: Bol isn't sure it matches the picture."}
+                      </p>
+                    )}
+                    {!item.doubtful && item.wordNote === 'fixed' && item.replaced && (
+                      <p className="rounded-lg bg-sky-100 px-3 py-1 text-sm font-semibold text-sky-900 sm:col-span-3">
+                        Bol changed {item.replaced} to the usual{' '}
+                        {LANGUAGES[child.primaryLanguage as Language]} word. Change it back if your
+                        family says it differently.
                       </p>
                     )}
                     <label className="block text-sm font-medium">

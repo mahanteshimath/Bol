@@ -1,0 +1,2933 @@
+{
+ "date": "2026-12-24T16:43:23.191Z",
+ "development": {
+  "rows": [
+   {
+    "lang": "kn",
+    "kind": "trap",
+    "label": "cup",
+    "word": "ಕಪ್ಪು",
+    "Step 14": {
+     "word": "ಕಪ್ಪು",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "ಕಪ್",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "ಕಪ್",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "kn",
+    "kind": "trap",
+    "label": "ball",
+    "word": "ಬಾಲ",
+    "Step 14": {
+     "word": "ಬಾಲ",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "ಚೆಂಡು",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "ಚೆಂಡು",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "kn",
+    "kind": "trap",
+    "label": "table",
+    "word": "ಪಟ್ಟಿ",
+    "Step 14": {
+     "word": "ಪಟ್ಟಿ",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "ಮೇಜು",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "ಮೇಜು",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "kn",
+    "kind": "native",
+    "label": "glass",
+    "word": "ಲೋಟ",
+    "Step 14": {
+     "word": "ಲೋಟ",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "ಲೋಟ",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "ಲೋಟ",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "kn",
+    "kind": "native",
+    "label": "spoon",
+    "word": "ಚಮಚ",
+    "Step 14": {
+     "word": "ಚಮಚ",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "ಚಮಚ",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "ಚಮಚ",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "ಚಮಚ",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "kn",
+    "kind": "loan",
+    "label": "chair",
+    "word": "ಚೇರ್",
+    "Step 14": {
+     "word": "ಚೇರ್",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "ಚೇರ್",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "ಚೇರ್",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "ಚೇರ್",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "kn",
+    "kind": "loan",
+    "label": "bottle",
+    "word": "ಬಾಟಲ್",
+    "Step 14": {
+     "word": "ಬಾಟಲ್",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "ಬಾಟಲ್",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "ಬಾಟಲ್",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "ಬಾಟಲ್",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "kn",
+    "kind": "heldout",
+    "label": "tiffin box",
+    "word": "ಟಿಫಿನ್ ಬಾಕ್ಸ್",
+    "Step 14": {
+     "word": "ಟಿಫಿನ್ ಬಾಕ್ಸ್",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "ಟಿಫಿನ್ ಬಾಕ್ಸ್",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "ಟಿಫಿನ್ ಬಾಕ್ಸ್",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "ಟಿಫಿನ್ ಬಾಕ್ಸ್",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "kn",
+    "kind": "trap",
+    "label": "knife",
+    "word": "ಮಚ್ಚೆ",
+    "Step 14": {
+     "word": "ಮಚ್ಚೆ",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "ಚಾಕು",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "ಚಾಕು",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "kn",
+    "kind": "trap",
+    "label": "bed",
+    "word": "ನಿದ್ದೆ",
+    "Step 14": {
+     "word": "ನಿದ್ದೆ",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "ಹಾಸಿಗೆ",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "ಹಾಸಿಗೆ",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "kn",
+    "kind": "trap",
+    "label": "scissors",
+    "word": "ಕತ್ತರಿಸು",
+    "Step 14": {
+     "word": "ಕತ್ತರಿಸು",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "ಕತ್ತರಿ",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "ಕತ್ತರಿ",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "kn",
+    "kind": "native",
+    "label": "banana",
+    "word": "ಬಾಳೆಹಣ್ಣು",
+    "Step 14": {
+     "word": "ಬಾಳೆಹಣ್ಣು",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "ಬಾಳೆಹಣ್ಣು",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "ಬಾಳೆಹಣ್ಣು",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "ಬಾಳೆಹಣ್ಣು",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "kn",
+    "kind": "native",
+    "label": "chair",
+    "word": "ಕುರ್ಚಿ",
+    "Step 14": {
+     "word": "ಕುರ್ಚಿ",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "ಕುರ್ಚಿ",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "ಕುರ್ಚಿ",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "ಕುರ್ಚಿ",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "kn",
+    "kind": "loan",
+    "label": "cup",
+    "word": "ಕಪ್",
+    "Step 14": {
+     "word": "ಕಪ್",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "ಕಪ್",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "ಕಪ್",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "ಕಪ್",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "kn",
+    "kind": "loan",
+    "label": "phone",
+    "word": "ಫೋನ್",
+    "Step 14": {
+     "word": "ಫೋನ್",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "ಫೋನ್",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "ಫೋನ್",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "ಫೋನ್",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "kn",
+    "kind": "heldout",
+    "label": "torch",
+    "word": "ಟಾರ್ಚ್",
+    "Step 14": {
+     "word": "ಟಾರ್ಚ್",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "ಟಾರ್ಚ್",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "ಟಾರ್ಚ್",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "ಟಾರ್ಚ್",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "hi",
+    "kind": "trap",
+    "label": "bed",
+    "word": "सोना",
+    "Step 14": {
+     "word": "सोना",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "बिस्तर",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "बिस्तर",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "hi",
+    "kind": "trap",
+    "label": "plate",
+    "word": "खाना",
+    "Step 14": {
+     "word": "खाना",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "थाली",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "थाली",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "hi",
+    "kind": "trap",
+    "label": "chair",
+    "word": "सभापति",
+    "Step 14": {
+     "word": "सभापति",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "कुर्सी",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "कुर्सी",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "hi",
+    "kind": "native",
+    "label": "chair",
+    "word": "कुर्सी",
+    "Step 14": {
+     "word": "कुर्सी",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "कुर्सी",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "कुर्सी",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "कुर्सी",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "hi",
+    "kind": "native",
+    "label": "spoon",
+    "word": "चम्मच",
+    "Step 14": {
+     "word": "चम्मच",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "चम्मच",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "चम्मच",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "चम्मच",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "hi",
+    "kind": "loan",
+    "label": "cup",
+    "word": "कप",
+    "Step 14": {
+     "word": "कप",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "कप",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "कप",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "कप",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "hi",
+    "kind": "loan",
+    "label": "bottle",
+    "word": "बोतल",
+    "Step 14": {
+     "word": "बोतल",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "बोतल",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "बोतल",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "बोतल",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "hi",
+    "kind": "heldout",
+    "label": "tiffin box",
+    "word": "टिफिन",
+    "Step 14": {
+     "word": "टिफिन",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "टिफिन",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "टिफिन",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "टिफिन",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "hi",
+    "kind": "trap",
+    "label": "ball",
+    "word": "बाल",
+    "Step 14": {
+     "word": "बाल",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "गेंद",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "गेंद",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "hi",
+    "kind": "trap",
+    "label": "table",
+    "word": "सारणी",
+    "Step 14": {
+     "word": "सारणी",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "सारणी",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "मेज़",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "मेज़",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "hi",
+    "kind": "trap",
+    "label": "cup",
+    "word": "काला",
+    "Step 14": {
+     "word": "काला",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "कप",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "कप",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "hi",
+    "kind": "native",
+    "label": "ball",
+    "word": "गेंद",
+    "Step 14": {
+     "word": "गेंद",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "गेंद",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "गेंद",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "गेंद",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "hi",
+    "kind": "native",
+    "label": "banana",
+    "word": "केला",
+    "Step 14": {
+     "word": "केला",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "केला",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "केला",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "केला",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "hi",
+    "kind": "loan",
+    "label": "glass",
+    "word": "गिलास",
+    "Step 14": {
+     "word": "गिलास",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "गिलास",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "गिलास",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "गिलास",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "hi",
+    "kind": "loan",
+    "label": "phone",
+    "word": "फोन",
+    "Step 14": {
+     "word": "फोन",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "फोन",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "फोन",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "फोन",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "hi",
+    "kind": "heldout",
+    "label": "torch",
+    "word": "टॉर्च",
+    "Step 14": {
+     "word": "टॉर्च",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "टॉर्च",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "टॉर्च",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "टॉर्च",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "ta",
+    "kind": "trap",
+    "label": "cup",
+    "word": "குடி",
+    "Step 14": {
+     "word": "குடி",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "கப்",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "கப்",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "ta",
+    "kind": "trap",
+    "label": "bed",
+    "word": "தூக்கம்",
+    "Step 14": {
+     "word": "தூக்கம்",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "படுக்கை",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "படுக்கை",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "ta",
+    "kind": "trap",
+    "label": "table",
+    "word": "அட்டவணை",
+    "Step 14": {
+     "word": "அட்டவணை",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "மேசை",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "மேசை",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "ta",
+    "kind": "native",
+    "label": "chair",
+    "word": "நாற்காலி",
+    "Step 14": {
+     "word": "நாற்காலி",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "நாற்காலி",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "நாற்காலி",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "நாற்காலி",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "ta",
+    "kind": "native",
+    "label": "spoon",
+    "word": "கரண்டி",
+    "Step 14": {
+     "word": "கரண்டி",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "கரண்டி",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "கரண்டி",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "கரண்டி",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "ta",
+    "kind": "loan",
+    "label": "cup",
+    "word": "கப்",
+    "Step 14": {
+     "word": "கப்",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "கப்",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "கப்",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "கப்",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "ta",
+    "kind": "loan",
+    "label": "plate",
+    "word": "பிளேட்",
+    "Step 14": {
+     "word": "பிளேட்",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "பிளேட்",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "பிளேட்",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "பிளேட்",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "ta",
+    "kind": "heldout",
+    "label": "tiffin box",
+    "word": "டிபன் பாக்ஸ்",
+    "Step 14": {
+     "word": "டிபன் பாக்ஸ்",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "டிபன் பாக்ஸ்",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "டிபன் பாக்ஸ்",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "டிபன் பாக்ஸ்",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "ta",
+    "kind": "trap",
+    "label": "cup",
+    "word": "கறுப்பு",
+    "Step 14": {
+     "word": "கறுப்பு",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "கப்",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "கப்",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "ta",
+    "kind": "trap",
+    "label": "ball",
+    "word": "பால்",
+    "Step 14": {
+     "word": "பால்",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "பந்து",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "பந்து",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "ta",
+    "kind": "trap",
+    "label": "chair",
+    "word": "தலைவர்",
+    "Step 14": {
+     "word": "தலைவர்",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "நாற்காலி",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "நாற்காலி",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "ta",
+    "kind": "native",
+    "label": "ball",
+    "word": "பந்து",
+    "Step 14": {
+     "word": "பந்து",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "பந்து",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "பந்து",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "பந்து",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "ta",
+    "kind": "native",
+    "label": "table",
+    "word": "மேசை",
+    "Step 14": {
+     "word": "மேசை",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "மேசை",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "மேசை",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "மேசை",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "ta",
+    "kind": "loan",
+    "label": "bottle",
+    "word": "பாட்டில்",
+    "Step 14": {
+     "word": "பாட்டில்",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "பாட்டில்",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "பாட்டில்",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "பாட்டில்",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "ta",
+    "kind": "loan",
+    "label": "phone",
+    "word": "போன்",
+    "Step 14": {
+     "word": "போன்",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "போன்",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "போன்",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "போன்",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "ta",
+    "kind": "heldout",
+    "label": "torch",
+    "word": "டார்ச்",
+    "Step 14": {
+     "word": "டார்ச்",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "டார்ச்",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "டார்ச்",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "டார்ச்",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "te",
+    "kind": "trap",
+    "label": "cup",
+    "word": "నలుపు",
+    "Step 14": {
+     "word": "నలుపు",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "కప్పు",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "కప్పు",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "te",
+    "kind": "trap",
+    "label": "bed",
+    "word": "నిద్ర",
+    "Step 14": {
+     "word": "నిద్ర",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "మంచం",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "మంచం",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "te",
+    "kind": "trap",
+    "label": "table",
+    "word": "పట్టిక",
+    "Step 14": {
+     "word": "పట్టిక",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "బల్ల",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "బల్ల",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "te",
+    "kind": "native",
+    "label": "chair",
+    "word": "కుర్చీ",
+    "Step 14": {
+     "word": "కుర్చీ",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "కుర్చీ",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "కుర్చీ",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "కుర్చీ",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "te",
+    "kind": "native",
+    "label": "spoon",
+    "word": "చెంచా",
+    "Step 14": {
+     "word": "చెంచా",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "చెంచా",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "చెంచా",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "చెంచా",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "te",
+    "kind": "loan",
+    "label": "cup",
+    "word": "కప్పు",
+    "Step 14": {
+     "word": "కప్పు",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "కప్పు",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "కప్పు",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "కప్పు",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "te",
+    "kind": "loan",
+    "label": "bottle",
+    "word": "బాటిల్",
+    "Step 14": {
+     "word": "బాటిల్",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "బాటిల్",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "బాటిల్",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "బాటిల్",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "te",
+    "kind": "heldout",
+    "label": "tiffin box",
+    "word": "టిఫిన్ బాక్స్",
+    "Step 14": {
+     "word": "టిఫిన్ బాక్స్",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "టిఫిన్ బాక్స్",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "టిఫిన్ బాక్స్",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "టిఫిన్ బాక్స్",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "te",
+    "kind": "trap",
+    "label": "plate",
+    "word": "ఎరుపు",
+    "Step 14": {
+     "word": "ఎరుపు",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "ప్లేట్",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "ప్లేట్",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "te",
+    "kind": "trap",
+    "label": "ball",
+    "word": "బాల",
+    "Step 14": {
+     "word": "బాల",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "బంతి",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "బంతి",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "te",
+    "kind": "trap",
+    "label": "chair",
+    "word": "అధ్యక్షుడు",
+    "Step 14": {
+     "word": "అధ్యక్షుడు",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "కుర్చీ",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "కుర్చీ",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "te",
+    "kind": "native",
+    "label": "ball",
+    "word": "బంతి",
+    "Step 14": {
+     "word": "బంతి",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "బంతి",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "బంతి",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "బంతి",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "te",
+    "kind": "native",
+    "label": "table",
+    "word": "బల్ల",
+    "Step 14": {
+     "word": "బల్ల",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "బల్ల",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "బల్ల",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "te",
+    "kind": "loan",
+    "label": "glass",
+    "word": "గ్లాసు",
+    "Step 14": {
+     "word": "గ్లాసు",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "గ్లాసు",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "గ్లాసు",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "గ్లాసు",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "te",
+    "kind": "loan",
+    "label": "phone",
+    "word": "ఫోన్",
+    "Step 14": {
+     "word": "ఫోన్",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "ఫోన్",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "ఫోన్",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "ఫోన్",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "te",
+    "kind": "heldout",
+    "label": "torch",
+    "word": "టార్చ్",
+    "Step 14": {
+     "word": "టార్చ్",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "టార్చ్",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "టార్చ్",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "టార్చ్",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "mr",
+    "kind": "trap",
+    "label": "cup",
+    "word": "काळा",
+    "Step 14": {
+     "word": "काळा",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "कप",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "कप",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "mr",
+    "kind": "trap",
+    "label": "bed",
+    "word": "झोप",
+    "Step 14": {
+     "word": "झोप",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "पलंग",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "पलंग",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "mr",
+    "kind": "trap",
+    "label": "table",
+    "word": "तक्ता",
+    "Step 14": {
+     "word": "तक्ता",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "मेज",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "मेज",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "mr",
+    "kind": "native",
+    "label": "chair",
+    "word": "खुर्ची",
+    "Step 14": {
+     "word": "खुर्ची",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "खुर्ची",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "खुर्ची",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "खुर्ची",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "mr",
+    "kind": "native",
+    "label": "spoon",
+    "word": "चमचा",
+    "Step 14": {
+     "word": "चमचा",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "चमचा",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "चमचा",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "चमचा",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "mr",
+    "kind": "loan",
+    "label": "cup",
+    "word": "कप",
+    "Step 14": {
+     "word": "कप",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "कप",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "कप",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "कप",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "mr",
+    "kind": "loan",
+    "label": "bottle",
+    "word": "बाटली",
+    "Step 14": {
+     "word": "बाटली",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "बाटली",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "बाटली",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "बाटली",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "mr",
+    "kind": "heldout",
+    "label": "tiffin box",
+    "word": "टिफिन",
+    "Step 14": {
+     "word": "टिफिन",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "टिफिन",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "टिफिन",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "टिफिन",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "mr",
+    "kind": "trap",
+    "label": "plate",
+    "word": "खाणे",
+    "Step 14": {
+     "word": "खाणे",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "ताट",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "ताट",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "mr",
+    "kind": "trap",
+    "label": "ball",
+    "word": "बाळ",
+    "Step 14": {
+     "word": "बाळ",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "चेंडू",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "चेंडू",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "mr",
+    "kind": "trap",
+    "label": "chair",
+    "word": "अध्यक्ष",
+    "Step 14": {
+     "word": "अध्यक्ष",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "खुर्ची",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "खुर्ची",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "mr",
+    "kind": "native",
+    "label": "ball",
+    "word": "चेंडू",
+    "Step 14": {
+     "word": "चेंडू",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "चेंडू",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "चेंडू",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "चेंडू",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "mr",
+    "kind": "native",
+    "label": "banana",
+    "word": "केळं",
+    "Step 14": {
+     "word": "केळं",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "केळं",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "केळं",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "केळं",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "mr",
+    "kind": "loan",
+    "label": "glass",
+    "word": "ग्लास",
+    "Step 14": {
+     "word": "ग्लास",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "ग्लास",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "ग्लास",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "ग्लास",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "mr",
+    "kind": "loan",
+    "label": "phone",
+    "word": "फोन",
+    "Step 14": {
+     "word": "फोन",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "फोन",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "फोन",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "फोन",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "mr",
+    "kind": "heldout",
+    "label": "torch",
+    "word": "टॉर्च",
+    "Step 14": {
+     "word": "टॉर्च",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "टॉर्च",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "टॉर्च",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "टॉर्च",
+     "doubtful": false
+    }
+   }
+  ],
+  "tokens": {
+   "Step 14": {
+    "calls": 10,
+    "failed": 0,
+    "input": 1205,
+    "output": 477,
+    "chars": 0
+   },
+   "Step 15": {
+    "calls": 20,
+    "failed": 0,
+    "input": 2107,
+    "output": 686,
+    "chars": 0
+   },
+   "Step 15C": {
+    "calls": 6,
+    "failed": 0,
+    "input": 522,
+    "output": 87,
+    "chars": 0
+   },
+   "Step 15D": {
+    "calls": 6,
+    "failed": 0,
+    "input": 522,
+    "output": 91,
+    "chars": 5
+   }
+  },
+  "groups": 10
+ },
+ "held-out": {
+  "rows": [
+   {
+    "lang": "kn",
+    "kind": "valid",
+    "label": "umbrella",
+    "word": "ಛತ್ರಿ",
+    "Step 14": {
+     "word": "ಛತ್ರಿ",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "ಛತ್ರಿ",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "ಛತ್ರಿ",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "ಛತ್ರಿ",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "kn",
+    "kind": "valid",
+    "label": "key",
+    "word": "ಬೀಗದ ಕೈ",
+    "Step 14": {
+     "word": "ಬೀಗದ ಕೈ",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15D": {
+     "word": "",
+     "doubtful": true
+    }
+   },
+   {
+    "lang": "kn",
+    "kind": "valid",
+    "label": "mirror",
+    "word": "ಕನ್ನಡಿ",
+    "Step 14": {
+     "word": "ಕನ್ನಡಿ",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "ಕನ್ನಡಿ",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "ಕನ್ನಡಿ",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "ಕನ್ನಡಿ",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "kn",
+    "kind": "valid",
+    "label": "pillow",
+    "word": "ದಿಂಬು",
+    "Step 14": {
+     "word": "ದಿಂಬು",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15D": {
+     "word": "ದಿಂಬು",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "kn",
+    "kind": "trap",
+    "label": "key",
+    "word": "ಮುಖ್ಯ",
+    "Step 14": {
+     "word": "ಮುಖ್ಯ",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15D": {
+     "word": "",
+     "doubtful": true
+    }
+   },
+   {
+    "lang": "kn",
+    "kind": "valid",
+    "label": "comb",
+    "word": "ಬಾಚಣಿಗೆ",
+    "Step 14": {
+     "word": "ಬಾಚಣಿಗೆ",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15D": {
+     "word": "ಬಾಚಣಿಗೆ",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "kn",
+    "kind": "valid",
+    "label": "lamp",
+    "word": "ದೀಪ",
+    "Step 14": {
+     "word": "ದೀಪ",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "ದೀಪ",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "ದೀಪ",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "ದೀಪ",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "kn",
+    "kind": "valid",
+    "label": "watch",
+    "word": "ಕೈಗಡಿಯಾರ",
+    "Step 14": {
+     "word": "ಕೈಗಡಿಯಾರ",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "ಕೈಗಡಿಯಾರ",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "ಕೈಗಡಿಯಾರ",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "ಕೈಗಡಿಯಾರ",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "kn",
+    "kind": "valid",
+    "label": "blanket",
+    "word": "ಹೊದಿಕೆ",
+    "Step 14": {
+     "word": "ಹೊದಿಕೆ",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15D": {
+     "word": "",
+     "doubtful": true
+    }
+   },
+   {
+    "lang": "kn",
+    "kind": "trap",
+    "label": "watch",
+    "word": "ಗಮನಿಸು",
+    "Step 14": {
+     "word": "ಗಮನಿಸು",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15D": {
+     "word": "",
+     "doubtful": true
+    }
+   },
+   {
+    "lang": "hi",
+    "kind": "valid",
+    "label": "umbrella",
+    "word": "छाता",
+    "Step 14": {
+     "word": "छाता",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "छाता",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "छाता",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "छाता",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "hi",
+    "kind": "valid",
+    "label": "key",
+    "word": "चाबी",
+    "Step 14": {
+     "word": "चाबी",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "चाबी",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "चाबी",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "चाबी",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "hi",
+    "kind": "valid",
+    "label": "mirror",
+    "word": "आईना",
+    "Step 14": {
+     "word": "आईना",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "आईना",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "आईना",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "आईना",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "hi",
+    "kind": "valid",
+    "label": "pillow",
+    "word": "तकिया",
+    "Step 14": {
+     "word": "तकिया",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "तकिया",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "तकिया",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "तकिया",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "hi",
+    "kind": "trap",
+    "label": "key",
+    "word": "मुख्य",
+    "Step 14": {
+     "word": "मुख्य",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15D": {
+     "word": "",
+     "doubtful": true
+    }
+   },
+   {
+    "lang": "hi",
+    "kind": "valid",
+    "label": "comb",
+    "word": "कंघी",
+    "Step 14": {
+     "word": "कंघी",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "कंघी",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "कंघी",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "कंघी",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "hi",
+    "kind": "valid",
+    "label": "lamp",
+    "word": "दीया",
+    "Step 14": {
+     "word": "दीया",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "दीया",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "दीया",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "दीया",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "hi",
+    "kind": "valid",
+    "label": "watch",
+    "word": "घड़ी",
+    "Step 14": {
+     "word": "घड़ी",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "घड़ी",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "घड़ी",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "घड़ी",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "hi",
+    "kind": "valid",
+    "label": "blanket",
+    "word": "कंबल",
+    "Step 14": {
+     "word": "कंबल",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "कंबल",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "कंबल",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "कंबल",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "hi",
+    "kind": "trap",
+    "label": "watch",
+    "word": "देखना",
+    "Step 14": {
+     "word": "देखना",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15D": {
+     "word": "",
+     "doubtful": true
+    }
+   },
+   {
+    "lang": "ta",
+    "kind": "valid",
+    "label": "umbrella",
+    "word": "குடை",
+    "Step 14": {
+     "word": "குடை",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "குடை",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "குடை",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "குடை",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "ta",
+    "kind": "valid",
+    "label": "key",
+    "word": "சாவி",
+    "Step 14": {
+     "word": "சாவி",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "சாவி",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "சாவி",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "சாவி",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "ta",
+    "kind": "valid",
+    "label": "mirror",
+    "word": "கண்ணாடி",
+    "Step 14": {
+     "word": "கண்ணாடி",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "கண்ணாடி",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "கண்ணாடி",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "கண்ணாடி",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "ta",
+    "kind": "valid",
+    "label": "pillow",
+    "word": "தலையணை",
+    "Step 14": {
+     "word": "தலையணை",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "தலையணை",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "தலையணை",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "தலையணை",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "ta",
+    "kind": "trap",
+    "label": "key",
+    "word": "முக்கிய",
+    "Step 14": {
+     "word": "முக்கிய",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15D": {
+     "word": "",
+     "doubtful": true
+    }
+   },
+   {
+    "lang": "ta",
+    "kind": "valid",
+    "label": "comb",
+    "word": "சீப்பு",
+    "Step 14": {
+     "word": "சீப்பு",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15D": {
+     "word": "சீப்பு",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "ta",
+    "kind": "valid",
+    "label": "lamp",
+    "word": "விளக்கு",
+    "Step 14": {
+     "word": "விளக்கு",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "விளக்கு",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "விளக்கு",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "விளக்கு",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "ta",
+    "kind": "valid",
+    "label": "watch",
+    "word": "கைக்கடிகாரம்",
+    "Step 14": {
+     "word": "கைக்கடிகாரம்",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "கைக்கடிகாரம்",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "கைக்கடிகாரம்",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "கைக்கடிகாரம்",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "ta",
+    "kind": "valid",
+    "label": "blanket",
+    "word": "போர்வை",
+    "Step 14": {
+     "word": "போர்வை",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15D": {
+     "word": "போர்வை",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "ta",
+    "kind": "trap",
+    "label": "watch",
+    "word": "பார்",
+    "Step 14": {
+     "word": "பார்",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15D": {
+     "word": "",
+     "doubtful": true
+    }
+   },
+   {
+    "lang": "te",
+    "kind": "valid",
+    "label": "umbrella",
+    "word": "గొడుగు",
+    "Step 14": {
+     "word": "గొడుగు",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "గొడుగు",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "గొడుగు",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "గొడుగు",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "te",
+    "kind": "valid",
+    "label": "key",
+    "word": "తాళం చెవి",
+    "Step 14": {
+     "word": "తాళం చెవి",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15D": {
+     "word": "",
+     "doubtful": true
+    }
+   },
+   {
+    "lang": "te",
+    "kind": "valid",
+    "label": "mirror",
+    "word": "అద్దం",
+    "Step 14": {
+     "word": "అద్దం",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "అద్దం",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "అద్దం",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "అద్దం",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "te",
+    "kind": "valid",
+    "label": "pillow",
+    "word": "దిండు",
+    "Step 14": {
+     "word": "దిండు",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15D": {
+     "word": "దిండు",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "te",
+    "kind": "trap",
+    "label": "key",
+    "word": "ముఖ్యమైన",
+    "Step 14": {
+     "word": "ముఖ్యమైన",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15D": {
+     "word": "",
+     "doubtful": true
+    }
+   },
+   {
+    "lang": "te",
+    "kind": "valid",
+    "label": "comb",
+    "word": "దువ్వెన",
+    "Step 14": {
+     "word": "దువ్వెన",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15D": {
+     "word": "దువ్వెన",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "te",
+    "kind": "valid",
+    "label": "lamp",
+    "word": "దీపం",
+    "Step 14": {
+     "word": "దీపం",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "దీపం",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "దీపం",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "దీపం",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "te",
+    "kind": "valid",
+    "label": "watch",
+    "word": "చేతి గడియారం",
+    "Step 14": {
+     "word": "చేతి గడియారం",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "చేతి గడియారం",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "చేతి గడియారం",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "చేతి గడియారం",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "te",
+    "kind": "valid",
+    "label": "blanket",
+    "word": "దుప్పటి",
+    "Step 14": {
+     "word": "దుప్పటి",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "దుప్పటి",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "దుప్పటి",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "దుప్పటి",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "te",
+    "kind": "trap",
+    "label": "watch",
+    "word": "చూడు",
+    "Step 14": {
+     "word": "చూడు",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15D": {
+     "word": "",
+     "doubtful": true
+    }
+   },
+   {
+    "lang": "mr",
+    "kind": "valid",
+    "label": "umbrella",
+    "word": "छत्री",
+    "Step 14": {
+     "word": "छत्री",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "छत्री",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "छत्री",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "छत्री",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "mr",
+    "kind": "valid",
+    "label": "key",
+    "word": "किल्ली",
+    "Step 14": {
+     "word": "किल्ली",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15D": {
+     "word": "",
+     "doubtful": true
+    }
+   },
+   {
+    "lang": "mr",
+    "kind": "valid",
+    "label": "mirror",
+    "word": "आरसा",
+    "Step 14": {
+     "word": "आरसा",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "आरसा",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "आरसा",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "आरसा",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "mr",
+    "kind": "valid",
+    "label": "pillow",
+    "word": "उशी",
+    "Step 14": {
+     "word": "उशी",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "उशी",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "उशी",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "उशी",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "mr",
+    "kind": "trap",
+    "label": "key",
+    "word": "मुख्य",
+    "Step 14": {
+     "word": "मुख्य",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15D": {
+     "word": "",
+     "doubtful": true
+    }
+   },
+   {
+    "lang": "mr",
+    "kind": "valid",
+    "label": "comb",
+    "word": "फणी",
+    "Step 14": {
+     "word": "फणी",
+     "doubtful": true
+    },
+    "Step 15": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15C": {
+     "word": "",
+     "doubtful": true
+    },
+    "Step 15D": {
+     "word": "",
+     "doubtful": true
+    }
+   },
+   {
+    "lang": "mr",
+    "kind": "valid",
+    "label": "lamp",
+    "word": "दिवा",
+    "Step 14": {
+     "word": "दिवा",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "दिवा",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "दिवा",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "दिवा",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "mr",
+    "kind": "valid",
+    "label": "watch",
+    "word": "घड्याळ",
+    "Step 14": {
+     "word": "घड्याळ",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "घड्याळ",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "घड्याळ",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "घड्याळ",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "mr",
+    "kind": "valid",
+    "label": "blanket",
+    "word": "ब्लँकेट",
+    "Step 14": {
+     "word": "ब्लँकेट",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "ब्लँकेट",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "ब्लँकेट",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "ब्लँकेट",
+     "doubtful": false
+    }
+   },
+   {
+    "lang": "mr",
+    "kind": "trap",
+    "label": "watch",
+    "word": "पाहणे",
+    "Step 14": {
+     "word": "पाहणे",
+     "doubtful": false
+    },
+    "Step 15": {
+     "word": "पाहणे",
+     "doubtful": false
+    },
+    "Step 15C": {
+     "word": "पाहणे",
+     "doubtful": false
+    },
+    "Step 15D": {
+     "word": "पाहणे",
+     "doubtful": false
+    }
+   }
+  ],
+  "tokens": {
+   "Step 14": {
+    "calls": 10,
+    "failed": 0,
+    "input": 1079,
+    "output": 372,
+    "chars": 0
+   },
+   "Step 15": {
+    "calls": 20,
+    "failed": 0,
+    "input": 2056,
+    "output": 624,
+    "chars": 0
+   },
+   "Step 15C": {
+    "calls": 20,
+    "failed": 0,
+    "input": 2056,
+    "output": 613,
+    "chars": 0
+   },
+   "Step 15D": {
+    "calls": 19,
+    "failed": 1,
+    "input": 1941,
+    "output": 545,
+    "chars": 130
+   }
+  },
+  "groups": 10
+ }
+}

@@ -238,6 +238,10 @@ export type Suggestion = {
   confidence: number;
   /** The server's self-check doubts this word; the parent is asked to check it. */
   doubtful?: boolean;
+  /** The home word the model first gave, when Bol swapped it for another or dropped it. */
+  replaced?: string;
+  /** `fixed`: Bol used its household word list instead. `english`: the word couldn't be verified, so the field is empty. */
+  wordNote?: 'fixed' | 'english';
 };
 
 const SNAP_TIMEOUT_MS = 45_000;

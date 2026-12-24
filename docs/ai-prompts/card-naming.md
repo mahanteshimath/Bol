@@ -47,7 +47,9 @@ For each word, in order, give its literal English meaning in 1–3 words, as a d
 Return ONLY JSON: {"glosses":["...", "..."]}
 ```
 
-Before the Gloss call, a home word that is an accepted everyday loanword for the card's English label (`functions/bol/src/makeCards/loanwords.ts`: chair, cup, glass, plate, bottle, table, phone and others, in Kannada, Hindi, Tamil, Telugu and Marathi script) is not sent at all, so it can't be false-flagged. A Romanized word never matches the list.
+Before the Gloss call the household lexicon ([../LEXICON.md](../LEXICON.md), `lexicon.ts`, which includes the everyday-loanword list in `loanwords.ts`) is consulted. A word it lists for the card's label is accepted and not sent at all. If the label is listed but the word is not, the word is replaced by the lexicon's preferred word and the card carries `wordNote: "fixed"` and the model's original in `replaced`. A Romanized word never matches. Only words for labels the lexicon does not list are sent to the Gloss call.
+
+Amazon Translate is a second reader of the words Nova doubted: it is asked only about those words, in one request (`TranslateText`, source language = the board language, target English), under one more scan on `ai_quota`. A word is accepted if either reader gives its English label back, unless a reader's meaning was a colour or a verb ("to …"), which vetoes the acceptance. A word still in doubt after the re-prompt is blanked: the card shows the English word, carries `wordNote: "english"` and `doubtful: true`, and the parent is asked to type the word their family says.
 
 ## Everyday noun
 

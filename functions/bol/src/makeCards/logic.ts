@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { lexiconVerdict } from './lexicon';
 import { isLoanword, normalizeWord } from './loanwords';
 
 /** Bounding box in 0–1 image coordinates (Rekognition's shape, lowercase keys). */
@@ -111,6 +112,14 @@ export type Suggestion = {
   confidence: number;
   /** The self-check doubts this word: the parent sees "check this word". */
   doubtful?: boolean;
+  /** The home word the model first gave, when Bol swapped it for another or dropped it. */
+  replaced?: string;
+  /**
+   * Why `labelLocal` is not the model's word. `fixed`: the household lexicon has a different word
+   * for this object and it was used. `english`: the word could not be verified, so the card shows
+   * the English word and the parent is asked.
+   */
+  wordNote?: 'fixed' | 'english';
 };
 
 /** Joins named cards back to their boxes; drops skipped people and repeated words. */
@@ -152,6 +161,15 @@ const SYNONYMS = [
   ['pitcher', 'jug'],
   ['roti', 'chapati', 'flatbread'],
   ['pan', 'tawa', 'griddle'],
+  ['watch', 'wristwatch', 'clock'],
+  ['pillow', 'cushion'],
+  ['blanket', 'quilt', 'duvet'],
+  ['mirror', 'lookingglass'],
+  ['umbrella', 'parasol'],
+  ['phone', 'mobile', 'cellphone', 'telephone'],
+  ['fridge', 'refrigerator'],
+  ['cycle', 'bicycle', 'bike'],
+  ['tiffin', 'lunchbox'],
 ];
 const CANON = new Map(SYNONYMS.flatMap((g) => g.map((w) => [stem(w), g[0]] as const)));
 const FILLER = new Set(['a', 'an', 'the', 'of', 'to', 'some']);
@@ -164,9 +182,21 @@ const canon = (text: string) =>
     .join(' ');
 
 /** An English gloss of the home word means the card's English label ("tumbler" ~ "cup", "hand bag" ~ "handbag", "black" ≁ "cup"). */
-export const sameThing = (gloss: string, label: string) =>
-  agrees(canon(gloss), [canon(label)]) ||
-  canon(gloss).replace(/ /g, '') === canon(label).replace(/ /g, '');
+export const sameThing = (gloss: string, label: string) => {
+  // "to watch" and "watch (to look at)" are the verb, not the thing: a gloss that says "to …" never
+  // names a noun label.
+  if (/(^|\()\s*to\s/i.test(gloss.trim()) && !/^to\b/i.test(label.trim())) return false;
+  const [g, l] = [canon(gloss).replace(/ /g, ''), canon(label).replace(/ /g, '')];
+  return (
+    agrees(canon(gloss), [canon(label)]) ||
+    g === l ||
+    // A compound that ends in the label: "wristwatch" is a watch, "teacup" is a cup.
+    (l.length >= 4 && g.endsWith(l))
+  );
+};
+/** One gloss, or several readings of the same word (Nova, Amazon Translate): any of them may agree. */
+export const sameThingAny = (gloss: string | readonly string[], label: string) =>
+  [gloss].flat().some((g) => sameThing(g, label));
 
 /** `{"glosses":["glass","black"]}` → ['glass', 'black']; undefined when the reply doesn't fit `count`. */
 export function parseGlosses(text: string, count: number): string[] | undefined {
@@ -211,37 +241,91 @@ export const sameSpelling = (a: string, b: string) => {
 // re-prompt may not clear these, because a model that half-knows the word can echo it back.
 const NOT_A_THING =
   /^to\b|\b(?:black|white|red|blue|green|yellow|brown|gr[ae]y|pink|purple|colou?rs?|dark)\b/i;
+/** A reading that says "to …" (a verb) or a colour is a different sense, whatever the other reader says. */
+const isNotAThing = (gloss: string) => NOT_A_THING.test(gloss) || /(^|\()\s*to\s/i.test(gloss);
 /** One text-only Nova call: English object labels → the one everyday home word for each (see NOUN). */
 export type Suggest = (objects: string[], language: string) => Promise<string[] | undefined>;
+/** Reads home words back into English; undefined when it couldn't run. */
+export type Reader = (
+  words: string[],
+  language: string,
+) => Promise<(string | string[])[] | undefined>;
+export type CheckOptions = {
+  /** false = skip the household lexicon (the Step 15 behaviour, for benchmarks). Default true. */
+  lexicon?: boolean;
+  /**
+   * A second, independent reader (Amazon Translate), asked only about the words the first reader
+   * doubted. A word either reader reads back as its label is accepted, so this can only remove
+   * doubts, and it costs nothing on a scene where every word passes.
+   */
+  second?: Reader;
+};
+/** A card whose home word could not be verified: it shows the English word and asks the parent. */
+const useEnglish = (s: Suggestion): Suggestion => ({
+  ...s,
+  labelLocal: '',
+  replaced: s.labelLocal.trim() || undefined,
+  wordNote: 'english',
+  doubtful: true,
+});
 /**
- * Third check, after the self-check, in three steps:
- *  1. A home word on the everyday-loanword list for the card's label (ಚೇರ್ for chair) is valid and
- *     is not sent to Nova: a dictionary-style gloss of these says "unknown" or a lookalike.
- *  2. The other words are read back into English (`translate`, one text-only call). A gloss that
- *     isn't the card's English label doubts the card (ಕಪ್ಪು "black" on a cup).
+ * Third check, after the self-check, in four steps:
+ *  1. The household lexicon (lexicon.ts, which includes the loanword list). A word in it for the
+ *     card's label is valid and is not sent to Nova. If the label is in the lexicon but the word is
+ *     not one of its words, the word is replaced by the lexicon's preferred word (a wrong-sense
+ *     word such as ಕಪ್ಪು "black" on a cup never reaches the card). No Nova call is needed.
+ *  2. Labels the lexicon does not know: the home words are read back into English (`translate`, one
+ *     text-only call). A gloss that isn't the card's English label doubts the card.
  *  3. Doubted cards get one constrained re-prompt (`suggest`): the one everyday home noun for the
  *     physical object, with the doubted word left out of the question. If the card's word is that
- *     word it was a valid spoken word and the doubt is dropped; otherwise the badge stays. A doubt
- *     whose literal meaning is a colour or a verb is never dropped.
- * An empty home word is flagged without asking. English boards are skipped. If `translate` couldn't
- * run, cards are left as they were; if `suggest` couldn't run, the doubts stand.
+ *     word the doubt is dropped; a doubt whose literal meaning is a colour or a verb never is.
+ *  4. A word still in doubt, or an empty one, falls back to English: `labelLocal` is blanked, the
+ *     card keeps the "check this word" badge, and the parent can type the home word.
+ * English boards are skipped. If `translate` couldn't run, cards the lexicon doesn't know are left
+ * as they were; if `suggest` couldn't run, the doubts stand.
  */
 export async function backTranslateCheck(
   cards: readonly Suggestion[],
   language: string,
-  translate: (words: string[], language: string) => Promise<string[] | undefined>,
+  translate: Reader,
   suggest?: Suggest,
+  opts: CheckOptions = {},
 ): Promise<Suggestion[]> {
   if (language === 'en') return [...cards];
-  const known = (s: Suggestion) => isLoanword(s.labelLocal, s.label, language);
-  const asked = cards.filter((s) => s.labelLocal.trim() && !known(s));
+  const useLexicon = opts.lexicon !== false;
+  const verdicts = cards.map((s) =>
+    useLexicon
+      ? lexiconVerdict(s.labelLocal, s.label, language)
+      : isLoanword(s.labelLocal, s.label, language)
+        ? ({ kind: 'known' } as const)
+        : ({ kind: 'unknown' } as const),
+  );
+  const asked = cards.filter((s, i) => verdicts[i].kind === 'unknown' && s.labelLocal.trim());
   const glosses = asked.length
     ? await translate(
         asked.map((s) => s.labelLocal),
         language,
       )
     : [];
-  const doubted = glosses ? asked.filter((s, i) => !sameThing(glosses[i] ?? '', s.label)) : [];
+  // Everything the readers said about each asked word, for the colour/verb guard below.
+  const readings = new Map<Suggestion, string[]>(
+    asked.map((s, i) => [s, [glosses?.[i] ?? ''].flat()] as const),
+  );
+  let doubted = glosses ? asked.filter((s, i) => !sameThingAny(glosses[i] ?? '', s.label)) : [];
+  if (doubted.length && opts.second) {
+    const again = await opts.second(
+      doubted.map((s) => s.labelLocal),
+      language,
+    );
+    if (again) {
+      doubted.forEach((s, j) => readings.get(s)?.push(...[again[j] ?? ''].flat()));
+      // Either reader may accept a word, unless a reader named a verb or colour sense for it.
+      doubted = doubted.filter(
+        (s, j) =>
+          (readings.get(s) ?? []).some(isNotAThing) || !sameThingAny(again[j] ?? '', s.label),
+      );
+    }
+  }
   const everyday =
     doubted.length && suggest
       ? await suggest(
@@ -252,13 +336,22 @@ export async function backTranslateCheck(
   const cleared = new Set(
     doubted.filter(
       (s, j) =>
-        !NOT_A_THING.test(glosses?.[asked.indexOf(s)] ?? '') &&
+        !(readings.get(s) ?? []).some(isNotAThing) &&
         sameSpelling(everyday?.[j] ?? '', s.labelLocal),
     ),
   );
-  return cards.map((s) => {
+  return cards.map((s, i) => {
+    const v = verdicts[i];
+    if (v.kind === 'known') return s;
+    if (v.kind === 'replace')
+      return {
+        ...s,
+        labelLocal: v.word,
+        replaced: s.labelLocal.trim() || undefined,
+        wordNote: 'fixed',
+      };
     const wrong = !s.labelLocal.trim() || (doubted.includes(s) && !cleared.has(s));
-    return wrong ? { ...s, doubtful: true } : s;
+    return wrong ? useEnglish(s) : s;
   });
 }
 /**
@@ -314,16 +407,16 @@ export function inScript(word: string, language: string) {
 
 /**
  * Free script check after the self-check: a card whose home-language word is not in the board
- * language's script is flagged (e.g. Hindi in Latin letters, Punjabi script on an English/Hindi
- * board, or mixed scripts). English boards still normalise `labelLocal` to the English `label`.
+ * language's script (Hindi in Latin letters, Punjabi script on a Hindi board, mixed scripts) falls
+ * back to English and is flagged. English boards still normalise `labelLocal` to the English `label`.
  */
 export const checkScript = (cards: readonly Suggestion[], language: string): Suggestion[] =>
   cards.map((s) => {
     const wrong = !inScript(s.labelLocal || (language === 'en' ? s.label : ''), language);
-    const out = language === 'en' ? { ...s, labelLocal: s.label } : s;
-    return wrong ? { ...out, doubtful: true } : out;
+    if (language === 'en')
+      return wrong ? { ...s, labelLocal: s.label, doubtful: true } : { ...s, labelLocal: s.label };
+    return wrong ? useEnglish(s) : s;
   });
-
 /**
  * Second check: cards the free check can't trust go to `verify` (one short Nova yes/no call over
  * their crops). `verify` returns undefined when it couldn't run (quota spent, call failed): those

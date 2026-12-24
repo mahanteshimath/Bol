@@ -12,7 +12,14 @@ import { inScript } from '../functions/bol/src/makeCards/logic';
 import { isLoanword, normalizeWord } from '../functions/bol/src/makeCards/loanwords';
 import { parseCsv, percentile } from './bench-score';
 
-export type BenchCard = { label: string; labelLocal: string; doubtful?: boolean };
+export type BenchCard = {
+  label: string;
+  labelLocal: string;
+  doubtful?: boolean;
+  /** The model's home word, when Bol replaced it (lexicon) or blanked it (English fallback). */
+  replaced?: string;
+  wordNote?: 'fixed' | 'english';
+};
 export type BenchRun = { seconds: number; error?: string; cards: BenchCard[] };
 export type BenchScene = {
   file: string;
@@ -31,7 +38,15 @@ export type Cost = {
   verifyInputTokens: number;
   verifyOutputTokens: number;
   checkTokensLogged: boolean;
-  usd: { rekognition: number; nova: number; total: number; verifyPerScene: number };
+  /** Characters sent to Amazon Translate (the second reader), from the function log. */
+  translateChars: number;
+  usd: {
+    rekognition: number;
+    nova: number;
+    translate: number;
+    total: number;
+    verifyPerScene: number;
+  };
 };
 export type BenchRaw = {
   date: string;
@@ -43,7 +58,13 @@ export type BenchRaw = {
 export type Rate = { hit: number; of: number };
 
 // Published us-east-1 prices (docs/COST.md).
-export const PRICE = { detectLabels: 0.001, novaIn: 0.00006 / 1000, novaOut: 0.00024 / 1000 };
+export const PRICE = {
+  detectLabels: 0.001,
+  novaIn: 0.00006 / 1000,
+  novaOut: 0.00024 / 1000,
+  // Amazon Translate list price as recalled, $15 per million characters: confirm on the pricing page.
+  translateChar: 15 / 1_000_000,
+};
 
 const yn = (v = '') => (/^y/i.test(v.trim()) ? true : /^n/i.test(v.trim()) ? false : undefined);
 const COLS = {
@@ -66,6 +87,12 @@ export type Summary = {
   validFalseFlag: Rate;
   validFalseFlagByLang: Record<Lang, Rate>;
   loanwordFalseFlag: Rate;
+  /** Home words shown on cards that are correct, of all home words shown (blanked words are not shown). */
+  shownAccuracy: Rate;
+  /** Cards that fell back to English. */
+  english: number;
+  /** Valid words Bol replaced by a lexicon word. */
+  validFixed: number;
   unreferenced: string[];
   cost?: Cost;
 };
@@ -89,6 +116,9 @@ export function summarize(raw: BenchRaw, precheck: Record<string, string>[]): Su
     validFalseFlag: rate(),
     validFalseFlagByLang: { hi: rate(), kn: rate() },
     loanwordFalseFlag: rate(),
+    shownAccuracy: rate(),
+    english: 0,
+    validFixed: 0,
     unreferenced: [],
     cost: raw.cost,
   };
@@ -100,34 +130,50 @@ export function summarize(raw: BenchRaw, precheck: Record<string, string>[]): Su
       const col = COLS[lang];
       const rows = precheck.filter((r) => r.file === s.file);
       for (const c of run.cards) {
-        const flagged = !!c.doubtful;
-        if (!inScript(c.labelLocal, lang)) {
+        // The model's own word is what the pre-check judged; Bol may have swapped or blanked it since.
+        const original = c.replaced ?? c.labelLocal;
+        const handled = !!c.doubtful || !!c.wordNote;
+        const showsWrong = !c.wordNote; // a wrong word is only gone if it was replaced or blanked
+        if (c.wordNote === 'english') out.english++;
+        const shown = (right: boolean) => {
+          if (c.wordNote === 'english') return;
+          out.shownAccuracy.of++;
+          if (right) out.shownAccuracy.hit++;
+        };
+        if (!inScript(original, lang)) {
           out.script.of++;
-          if (flagged) out.script.hit++;
+          if (handled) out.script.hit++;
+          shown(!showsWrong);
           continue;
         }
-        const row = rows.find((r) => same(r[col.word], c.labelLocal));
-        const fixed = rows.find((r) => same(r[col.fix], c.labelLocal) && r.english === c.label);
+        const row = rows.find((r) => same(r[col.word], original));
+        const fixed = rows.find((r) => same(r[col.fix], original) && r.english === c.label);
         const right = row ? yn(row[col.right]) : fixed ? true : undefined;
         if (right === undefined) {
-          out.unreferenced.push(`${s.file} ${lang} ${c.label}/${c.labelLocal || '(empty)'}`);
+          out.unreferenced.push(`${s.file} ${lang} ${c.label}/${original || '(empty)'}`);
         } else if (!right) {
           out.meaning.of++;
           out.meaningByLang[lang].of++;
-          if (flagged) {
+          if (handled) {
             out.meaning.hit++;
             out.meaningByLang[lang].hit++;
           }
+          shown(!showsWrong);
         } else {
+          // A valid word counts as a false alarm when Bol flagged it or dropped it for English;
+          // swapping it for the lexicon's word is not (the card still shows a right word).
+          const alarm = !!c.doubtful || c.wordNote === 'english';
           out.validFalseFlag.of++;
           out.validFalseFlagByLang[lang].of++;
-          if (flagged) {
+          if (alarm) {
             out.validFalseFlag.hit++;
             out.validFalseFlagByLang[lang].hit++;
           }
-          if (isLoanword(c.labelLocal, c.label, lang)) {
+          if (c.wordNote === 'fixed') out.validFixed++;
+          shown(true);
+          if (isLoanword(original, c.label, lang)) {
             out.loanwordFalseFlag.of++;
-            if (flagged) out.loanwordFalseFlag.hit++;
+            if (alarm) out.loanwordFalseFlag.hit++;
           }
         }
       }
@@ -176,7 +222,8 @@ export function readCost(
     verifyInputTokens: 0,
     verifyOutputTokens: 0,
     checkTokensLogged: false,
-    usd: { rekognition: 0, nova: 0, total: 0, verifyPerScene: 0 },
+    translateChars: 0,
+    usd: { rekognition: 0, nova: 0, translate: 0, total: 0, verifyPerScene: 0 },
   };
   for (const line of lines) {
     try {
@@ -190,11 +237,13 @@ export function readCost(
         glossTokens?: Tok;
         nounTokens?: Tok;
         checkTokens?: Tok;
+        translateChars?: number;
       };
       if (m.event !== 'makeCards') continue;
       cost.events++;
       if (m.mode === 'scene') cost.sceneEvents++;
       if (m.checkTokens) cost.checkTokensLogged = true;
+      cost.translateChars += m.translateChars ?? 0;
       for (const x of [m.tokens, m.glossTokens, m.nounTokens, m.checkTokens]) {
         cost.inputTokens += x?.inputTokens ?? 0;
         cost.outputTokens += x?.outputTokens ?? 0;
@@ -209,11 +258,14 @@ export function readCost(
   }
   const rekognition = (cost.sceneEvents + benchDetectLabels) * PRICE.detectLabels;
   const nova = cost.inputTokens * PRICE.novaIn + cost.outputTokens * PRICE.novaOut;
-  const verify = cost.verifyInputTokens * PRICE.novaIn + cost.verifyOutputTokens * PRICE.novaOut;
+  const translate = cost.translateChars * PRICE.translateChar;
+  const verify =
+    cost.verifyInputTokens * PRICE.novaIn + cost.verifyOutputTokens * PRICE.novaOut + translate;
   cost.usd = {
     rekognition,
     nova,
-    total: rekognition + nova,
+    translate,
+    total: rekognition + nova + translate,
     verifyPerScene: cost.events ? verify / cost.events : 0,
   };
   void scenes;
@@ -223,63 +275,45 @@ export function readCost(
 const usd = (x: number, d = 4) => `$${x.toFixed(d)}`;
 const num = (x: number) => (Number.isFinite(x) ? x.toFixed(1) : 'n/a');
 
-/** The Step 14 (before) vs Step 15 (after) table for docs/BENCHMARK.md. */
-export function comparisonTable(before: Summary, after: Summary) {
+/** The Step 14 / Step 15 / ... comparison table for docs/BENCHMARK.md: one column per run. */
+export function comparisonTable(columns: [name: string, s: Summary][]) {
   const cost = (s: Summary) =>
     s.cost
       ? `${usd(s.cost.usd.total)}${s.cost.checkTokensLogged ? '' : ' (excl. self-check tokens, not logged then)'}`
       : 'not recorded';
   const verify = (s: Summary) => (s.cost ? usd(s.cost.usd.verifyPerScene, 6) : 'not recorded');
-  const row = (name: string, b: string, a: string) => `| ${name} | ${b} | ${a} |`;
-  const meaning = (s: Summary) => `${pct(s.meaning)} (${frac(s.meaning)})`;
-  const valid = (s: Summary) => `${pct(s.validFalseFlag)} (${frac(s.validFalseFlag)})`;
-  const loan = (s: Summary) =>
-    s.loanwordFalseFlag.of
-      ? `${pct(s.loanwordFalseFlag)} (${frac(s.loanwordFalseFlag)})`
-      : 'none in set';
+  const row = (name: string, f: (s: Summary) => string) =>
+    `| ${name} | ${columns.map(([, s]) => f(s)).join(' | ')} |`;
+  const r = (x: Rate) => `${pct(x)} (${frac(x)})`;
   return [
-    '| Measure | Step 14 (before) | Step 15 (after) |',
-    '|---|---|---|',
-    row('Total scenes', String(before.scenes), String(after.scenes)),
-    row('Indian household scenes', String(before.indianScenes), String(after.indianScenes)),
-    row(
-      'Cards suggested (Hindi run / Kannada run)',
-      `${before.cards.hi} / ${before.cards.kn}`,
-      `${after.cards.hi} / ${after.cards.kn}`,
-    ),
+    `| Measure | ${columns.map(([n]) => n).join(' | ')} |`,
+    `|---|${columns.map(() => '---|').join('')}`,
+    row('Total scenes', (s) => String(s.scenes)),
+    row('Indian household scenes', (s) => String(s.indianScenes)),
+    row('Cards suggested (Hindi run / Kannada run)', (s) => `${s.cards.hi} / ${s.cards.kn}`),
     row(
       'Cards per scene (Hindi / Kannada)',
-      `${num(before.cardsPerScene.hi)} / ${num(before.cardsPerScene.kn)}`,
-      `${num(after.cardsPerScene.hi)} / ${num(after.cardsPerScene.kn)}`,
+      (s) => `${num(s.cardsPerScene.hi)} / ${num(s.cardsPerScene.kn)}`,
     ),
     row(
       'Latency, upload to suggestions: median / p90 (s)',
-      `${num(before.seconds.median)} / ${num(before.seconds.p90)}`,
-      `${num(after.seconds.median)} / ${num(after.seconds.p90)}`,
+      (s) => `${num(s.seconds.median)} / ${num(s.seconds.p90)}`,
     ),
-    row('Exact cost of the run (USD, from logs and call counts)', cost(before), cost(after)),
-    row('Verification cost per scene (gloss + re-prompt tokens)', verify(before), verify(after)),
-    row(
-      'Script-error catch (wrong or Romanized script)',
-      `${pct(before.script)} (${frac(before.script)})`,
-      `${pct(after.script)} (${frac(after.script)})`,
-    ),
-    row('Wrong-meaning catch (all Indian-language cards)', meaning(before), meaning(after)),
-    row(
-      '… Hindi / Kannada',
-      `${frac(before.meaningByLang.hi)} / ${frac(before.meaningByLang.kn)}`,
-      `${frac(after.meaningByLang.hi)} / ${frac(after.meaningByLang.kn)}`,
-    ),
-    row(
-      'Valid-card false-flag (every baseline false flag was a loanword)',
-      valid(before),
-      valid(after),
-    ),
+    row('Exact cost of the run (USD, from logs and call counts)', cost),
+    row('Verification cost per scene (read-back + re-prompt tokens)', verify),
+    row('Script-error catch (wrong or Romanized script)', (s) => r(s.script)),
+    row('Wrong-meaning catch (all Indian-language cards)', (s) => r(s.meaning)),
+    row('… Hindi / Kannada', (s) => `${frac(s.meaningByLang.hi)} / ${frac(s.meaningByLang.kn)}`),
+    row('Valid-card false alarm (flagged, or dropped for English)', (s) => r(s.validFalseFlag)),
     row(
       '… Hindi / Kannada (Step 14 measured Kannada at 4/16)',
-      `${frac(before.validFalseFlagByLang.hi)} / ${frac(before.validFalseFlagByLang.kn)}`,
-      `${frac(after.validFalseFlagByLang.hi)} / ${frac(after.validFalseFlagByLang.kn)}`,
+      (s) => `${frac(s.validFalseFlagByLang.hi)} / ${frac(s.validFalseFlagByLang.kn)}`,
     ),
-    row('… of which words on the loanword list', loan(before), loan(after)),
+    row('Shown-word accuracy (correct home words ÷ home words shown)', (s) => r(s.shownAccuracy)),
+    row('Cards that fell back to English', (s) => String(s.english)),
+    row('Valid words Bol swapped for the lexicon word', (s) => String(s.validFixed)),
+    row('… of which words on the loanword list', (s) =>
+      s.loanwordFalseFlag.of ? r(s.loanwordFalseFlag) : 'none in set',
+    ),
   ].join('\n');
 }

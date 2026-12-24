@@ -1,4 +1,5 @@
 import { BedrockRuntimeClient, ConverseCommand } from '@aws-sdk/client-bedrock-runtime';
+import { TranslateClient, TranslateTextCommand } from '@aws-sdk/client-translate';
 import { NOVA_MODEL_ID } from './config';
 import { parseGlosses, parseWordList } from './logic';
 import { GLOSS, LANGUAGE_NAMES, NOUN, render } from './prompt';
@@ -28,6 +29,29 @@ export async function askGlosses(bedrock: BedrockRuntimeClient, words: string[],
   const glosses = parseGlosses(text, words.length);
   if (!glosses) throw new Error('Gloss reply could not be parsed');
   return { glosses, usage };
+}
+
+/**
+ * The same words read back into English by Amazon Translate: a second, independent reader. Words go
+ * in one request, one per line (at most a scene's 8 cards, far under the 10,000-byte limit). Throws
+ * when the lines don't come back one for one. Single words have no context, so Translate is only a
+ * vote next to Nova's gloss, never the source of a card's word.
+ */
+export async function askTranslateGlosses(
+  client: TranslateClient,
+  words: string[],
+  language: string,
+) {
+  const res = await client.send(
+    new TranslateTextCommand({
+      Text: words.map((w) => w.replace(/\s*\n\s*/g, ' ')).join('\n'),
+      SourceLanguageCode: language,
+      TargetLanguageCode: 'en',
+    }),
+  );
+  const lines = (res.TranslatedText ?? '').split(/\r?\n/).map((l) => l.trim());
+  if (lines.length !== words.length) throw new Error('Translate lines did not match the words');
+  return { glosses: lines, characters: words.join('\n').length };
 }
 
 /** English object labels → the one everyday home word for each (the NOUN prompt). Throws when the reply doesn't fit. */

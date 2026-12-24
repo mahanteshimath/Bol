@@ -1,5 +1,9 @@
 # Keeping Bol live for judging (plan only)
 
+## Compute role permissions (updated 24 Dec 2026)
+
+The production role `bol-production-amplify` also allows `translate:TranslateText` (region-pinned to us-east-1), for the second reader in the card word check ([infra/compute-role-policy.production.json](../infra/compute-role-policy.production.json), statement `Translate`). It was applied with `aws iam put-role-policy`; the preview role was not changed, so a preview deployment of this code reads words with Nova only.
+
 ## Status, 24 Dec 2026: production is live
 
 Production was deployed on 24 Dec 2026 at **https://bol.amplify.app** (deployment `yqohlugm1n`, then `qiu0i6ansn`), following the steps in section 3 below with your approval: bucket `bol-gen3-media-prod-686112930486`, role `bol-production-amplify`, production secrets, 10 migrations on an empty database, bridge stack `bol-bridge-production` and the uptime check moved to the production URL. Results: [EVIDENCE.md](EVIDENCE.md#production-verification-24-dec-2026). The preview environment stays up. Sections 3 and 4 below are the original plan; section 4's "stay on preview" advice is superseded. Pausing and resuming: [RESUME.md](RESUME.md).

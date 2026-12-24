@@ -96,56 +96,107 @@ Step 15 changes how the app checks the home-language word on a card. The aim: ca
 
 Caveats that matter: the loanword list was written from general household vocabulary but includes the four words that were Step 14's false flags (chair, spoon, pan, pitcher), so the photo-set Kannada drop from 4/16 to 0/17 is partly measured on words the fix was built for; the 10 held-out loanwords (tiffin box and torch in five languages) are the fair test of the re-prompt (0/10). Nova Lite also does not know some correct native words (ಲೋಟ for glass, బల్ల for table were flagged in every run) and misses the Hindi `सारणी` (a data "table"), whose literal meaning is the label itself. Bedrock replies vary a little between runs even at temperature 0, which is why the word set was run three times. A first design that accepted any of three words from the re-prompt was tried and dropped: Nova's lists held the wrong word in 2nd or 3rd place and it cleared 3 real traps.
 
-### Photo set, Step 14 vs Step 15
+### Step 15C and 15D: shown-word accuracy of 95% (24 Dec 2026)
+
+A third change set, measured the same day: (15C) a household lexicon ([LEXICON.md](LEXICON.md)) that accepts listed words and replaces a wrong-sense word with the right one, and an English fallback (a word still in doubt is blanked and the card shows the English word with "Check this word"); (15D) Amazon Translate as a second reader of the words Nova doubts. The headline number is **shown-word accuracy**: of the home-language words that end up on cards, how many are right. A wrong word counts as shown if it is still on the card, flagged or not; a word replaced by the right one, or blanked for English, does not. **Native coverage** is the other side: how many words stay in the home language.
+
+| Set (production code, real Nova Lite and Translate)                         | Words | Step 14 | Step 15       | Step 15C      | Step 15D          |
+| --------------------------------------------------------------------------- | ----- | ------- | ------------- | ------------- | ----------------- |
+| Held-out words, five languages, **fair test**                               | 50    | 80.0%   | 96.7% (29/30) | 96.7% (29/30) | **97.2% (35/36)** |
+| … native coverage (correct home word still shown)                           | 50    | 80.0%   | 58.0%         | 58.0%         | 70.0%             |
+| Photo set on production (Hindi + Kannada)                                   | 47    | 62.5%   | 63.8%         | n/a           | **95.7% (45/47)** |
+| Development words (used while the lexicon was written, **not** a fair test) | 80    | 62.5%   | 98.0%         | 100%          | 100%              |
+
+What each step did, from the tables below: **the English fallback** is what lifts shown-word accuracy from about 80% to 97%: a word nobody can confirm is no longer shown. **The lexicon** removes wrong-sense words in the 90 listed labels without a model call (all 30 development traps handled; it is also why the photo run needed only 4 characters of Translate). **Translate** raises native coverage in the long tail from 58% to 70% (held-out false alarms 11/40 to 5/40) because it knows many Kannada, Telugu and Marathi words that Nova Lite does not.
+
+Honest limits:
+
+- **Confidence.** 35 of 36 and 45 of 47 are small samples: the 95% confidence interval for each reaches down to about 86%. The target is met on these sets, not proven.
+- **Both reference lists are the author's, and the lexicon is unreviewed** (see [LEXICON.md](LEXICON.md)). The photo reference is the AI pre-check. Native-speaker review is still pending everywhere.
+- **Wrong-meaning catch on the photo set is still 5/7 (71.4%).** The two misses are `blackboard` and `hot chocolate`: the word is the right word for its own English label, and the pre-check calls the card wrong because the object was misnamed. Reading the word back cannot see that. They are also the 2 wrong words in the 45/47.
+- **Cost.** Photo run: $0.0402, check cost $0.000006 a scene (under the $0.0001 target). The held-out set, where every label is outside the lexicon, cost about $0.00021 a scene, mostly Translate: above the target in that worst case. Translate's price here is the list price as I recall it; confirm it.
+- **One escape remains** in the held-out set: Marathi `पाहणे` ("to watch") for a watch, because both readers returned the English word "watch" or its -ing form and a noun/verb homograph cannot be told apart word for word.
+- **A 30% English fallback in the long tail** (valid words nobody could confirm, e.g. ಬಾಚಣಿಗೆ for comb) is the cost of being safe. Growing the lexicon and native review are what move it.
+
+### Photo set, Step 14 / Step 15 / Step 15C+D (production)
 
 <!-- step15 -->
 
-| Measure                                                          | Step 14 (before)                                   | Step 15 (after) |
-| ---------------------------------------------------------------- | -------------------------------------------------- | --------------- |
-| Total scenes                                                     | 12                                                 | 12              |
-| Indian household scenes                                          | 1                                                  | 1               |
-| Cards suggested (Hindi run / Kannada run)                        | 25 / 24                                            | 25 / 24         |
-| Cards per scene (Hindi / Kannada)                                | 2.1 / 2.0                                          | 2.1 / 2.0       |
-| Latency, upload to suggestions: median / p90 (s)                 | 6.9 / 8.8                                          | 7.2 / 9.8       |
-| Exact cost of the run (USD, from logs and call counts)           | $0.0397 (excl. self-check tokens, not logged then) | $0.0403         |
-| Verification cost per scene (gloss + re-prompt tokens)           | $0.000011                                          | $0.000010       |
-| Script-error catch (wrong or Romanized script)                   | 100.0% (11/11)                                     | 100.0% (12/12)  |
-| Wrong-meaning catch (all Indian-language cards)                  | 71.4% (5/7)                                        | 80.0% (4/5)     |
-| … Hindi / Kannada                                                | 0/0 / 5/7                                          | 0/0 / 4/5       |
-| Valid-card false-flag (every baseline false flag was a loanword) | 16.7% (5/30)                                       | 3.3% (1/30)     |
-| … Hindi / Kannada (Step 14 measured Kannada at 4/16)             | 1/14 / 4/16                                        | 1/13 / 0/17     |
-| … of which words on the loanword list                            | 27.8% (5/18)                                       | 5.3% (1/19)     |
+| Measure                                                     | Step 14                                            | Step 15        | Step 15C/D     |
+| ----------------------------------------------------------- | -------------------------------------------------- | -------------- | -------------- |
+| Total scenes                                                | 12                                                 | 12             | 12             |
+| Indian household scenes                                     | 1                                                  | 1              | 1              |
+| Cards suggested (Hindi run / Kannada run)                   | 25 / 24                                            | 25 / 24        | 25 / 24        |
+| Cards per scene (Hindi / Kannada)                           | 2.1 / 2.0                                          | 2.1 / 2.0      | 2.1 / 2.0      |
+| Latency, upload to suggestions: median / p90 (s)            | 6.9 / 8.8                                          | 7.2 / 9.8      | 7.1 / 9.2      |
+| Exact cost of the run (USD, from logs and call counts)      | $0.0397 (excl. self-check tokens, not logged then) | $0.0403        | $0.0402        |
+| Verification cost per scene (read-back + re-prompt tokens)  | $0.000011                                          | $0.000010      | $0.000006      |
+| Script-error catch (wrong or Romanized script)              | 100.0% (11/11)                                     | 100.0% (12/12) | 100.0% (11/11) |
+| Wrong-meaning catch (all Indian-language cards)             | 71.4% (5/7)                                        | 80.0% (4/5)    | 71.4% (5/7)    |
+| … Hindi / Kannada                                           | 0/0 / 5/7                                          | 0/0 / 4/5      | 0/0 / 5/7      |
+| Valid-card false alarm (flagged, or dropped for English)    | 16.7% (5/30)                                       | 3.3% (1/30)    | 3.2% (1/31)    |
+| … Hindi / Kannada (Step 14 measured Kannada at 4/16)        | 1/14 / 4/16                                        | 1/13 / 0/17    | 1/14 / 0/17    |
+| Shown-word accuracy (correct home words ÷ home words shown) | 62.5% (30/48)                                      | 63.8% (30/47)  | 95.7% (45/47)  |
+| Cards that fell back to English                             | 0                                                  | 0              | 2              |
+| Valid words Bol swapped for the lexicon word                | 0                                                  | 0              | 2              |
+| … of which words on the loanword list                       | 27.8% (5/18)                                       | 5.3% (1/19)    | 5.3% (1/19)    |
 
-Step 14: `bench/results/raw-v2.json` (2026-12-23T17:14:12.727Z). Step 15: `bench/results/raw-v3.json` (2026-12-24T15:12:55.263Z) against https://bol.amplify.app/api.
+Step 14: `bench/results/raw-v2.json` (2026-12-23T17:14:12.727Z, https://preview-hyw5--bol.amplify.app/api).
 
-Word reference: the AI pre-check `bench/CARD_REVIEW_PRECHECK.csv`, not a native-speaker review.
+Step 15: `bench/results/raw-v3.json` (2026-12-24T15:12:55.263Z, https://bol.amplify.app/api).
 
-Cards with no pre-check row are not counted (Step 14: 1, Step 15: 2).
+Step 15C/D: `bench/results/raw-v4.json` (2026-12-24T16:53:26.458Z, https://bol.amplify.app/api).
+
+Word reference: the AI pre-check `bench/CARD_REVIEW_PRECHECK.csv`, not a native-speaker review. A card is judged by the word the model first gave; a word Bol swapped or blanked counts as handled.
+
+Cards with no pre-check row are not counted (Step 14: 1, Step 15: 2, Step 15C/D: 0).
 <!-- /step15 -->
 
 ### Word-level check, five languages (latest of the three runs; raw per-word results in `bench/results/words-v3-run1.json` to `-run3.json`)
 
 <!-- words -->
 
-| Language     | Wrong-meaning catch, Step 14 | Wrong-meaning catch, Step 15 | Valid-word false-flag, Step 14 | Valid-word false-flag, Step 15 |
-| ------------ | ---------------------------- | ---------------------------- | ------------------------------ | ------------------------------ |
-| kn           | 6/6 (100.0%)                 | 6/6 (100.0%)                 | 1/10 (10.0%)                   | 1/10 (10.0%)                   |
-| hi           | 5/6 (83.3%)                  | 5/6 (83.3%)                  | 0/10 (0.0%)                    | 0/10 (0.0%)                    |
-| ta           | 5/6 (83.3%)                  | 6/6 (100.0%)                 | 0/10 (0.0%)                    | 0/10 (0.0%)                    |
-| te           | 6/6 (100.0%)                 | 6/6 (100.0%)                 | 2/10 (20.0%)                   | 1/10 (10.0%)                   |
-| mr           | 6/6 (100.0%)                 | 6/6 (100.0%)                 | 0/10 (0.0%)                    | 0/10 (0.0%)                    |
-| **All five** | 28/30 (93.3%)                | 29/30 (96.7%)                | 3/50 (6.0%)                    | 2/50 (4.0%)                    |
+**development set: 80 words (30 traps, 50 valid), five languages, 10 scene-sized groups**
 
-| Valid words by kind      | False-flag, Step 14 | False-flag, Step 15 |
-| ------------------------ | ------------------- | ------------------- |
-| Native word              | 2/20 (10.0%)        | 2/20 (10.0%)        |
-| Loanword on the list     | 1/20 (5.0%)         | 0/20 (0.0%)         |
-| Loanword not on the list | 0/10 (0.0%)         | 0/10 (0.0%)         |
+| Outcome                                                         | Step 14                   | Step 15                   | Step 15C                 | Step 15D                 |
+| --------------------------------------------------------------- | ------------------------- | ------------------------- | ------------------------ | ------------------------ |
+| **Accuracy** (traps handled + valid kept or changed) ÷ all      | **93.8%** (75/80)         | **96.3%** (77/80)         | **100.0%** (80/80)       | **100.0%** (80/80)       |
+| Traps handled                                                   | 28/30 (93.3%)             | 29/30 (96.7%)             | 30/30 (100.0%)           | 30/30 (100.0%)           |
+| … replaced by the right word or shown in English                | 0                         | 29                        | 30                       | 30                       |
+| … flagged only (the wrong word stays on the card)               | 28                        | 0                         | 0                        | 0                        |
+| Traps that escaped (wrong word, no flag)                        | 2                         | 1                         | 0                        | 0                        |
+| **Shown-word accuracy** (correct home words ÷ home words shown) | **62.5%** (50/80)         | **98.0%** (48/49)         | **100.0%** (80/80)       | **100.0%** (80/80)       |
+| Native coverage (correct home word shown ÷ all words)           | 62.5% (50/80)             | 60.0% (48/80)             | 100.0% (80/80)           | 100.0% (80/80)           |
+| Shown in English instead                                        | 0                         | 31                        | 0                        | 0                        |
+| Valid words kept as they were                                   | 47/50                     | 48/50                     | 50/50                    | 50/50                    |
+| Valid words swapped for the lexicon word                        | 0                         | 0                         | 0                        | 0                        |
+| False alarms (valid word flagged; Step 15C shows English)       | 3/50 (6.0%)               | 2/50 (4.0%)               | 0/50 (0.0%)              | 0/50 (0.0%)              |
+| Wrong word still on a flagged card                              | 28                        | 0                         | 0                        | 0                        |
+| Nova Lite calls, exact cost a scene                             | 10 (0 unparsed), 0.000019 | 20 (0 unparsed), 0.000029 | 6 (0 unparsed), 0.000005 | 6 (0 unparsed), 0.000013 |
 
-Words: 80 (30 traps, 50 valid) in 10 scene-sized groups. Reference: the author's list in `bench/words/word-pairs.json`, not a native-speaker review.
-Traps not caught in Step 15: hi table/सारणी.
-Valid words flagged in Step 15: kn native glass/ಲೋಟ; te native table/బల్ల.
-Nova Lite calls and exact cost (token counts from Bedrock, published prices): Step 14 logic 10 calls, $0.000188 ($0.000019 a scene); Step 15 logic 20 calls, $0.000292 ($0.000029 a scene); extra per scene $0.000010.
+Missed or false-alarmed in Step 15C: none.
+
+**held-out set: 50 words (10 traps, 40 valid), five languages, 10 scene-sized groups**
+
+| Outcome                                                         | Step 14                   | Step 15                   | Step 15C                  | Step 15D                  |
+| --------------------------------------------------------------- | ------------------------- | ------------------------- | ------------------------- | ------------------------- |
+| **Accuracy** (traps handled + valid kept or changed) ÷ all      | **74.0%** (37/50)         | **76.0%** (38/50)         | **76.0%** (38/50)         | **88.0%** (44/50)         |
+| Traps handled                                                   | 9/10 (90.0%)              | 9/10 (90.0%)              | 9/10 (90.0%)              | 9/10 (90.0%)              |
+| … replaced by the right word or shown in English                | 0                         | 9                         | 9                         | 9                         |
+| … flagged only (the wrong word stays on the card)               | 9                         | 0                         | 0                         | 0                         |
+| Traps that escaped (wrong word, no flag)                        | 1                         | 1                         | 1                         | 1                         |
+| **Shown-word accuracy** (correct home words ÷ home words shown) | **80.0%** (40/50)         | **96.7%** (29/30)         | **96.7%** (29/30)         | **97.2%** (35/36)         |
+| Native coverage (correct home word shown ÷ all words)           | 80.0% (40/50)             | 58.0% (29/50)             | 58.0% (29/50)             | 70.0% (35/50)             |
+| Shown in English instead                                        | 0                         | 20                        | 20                        | 14                        |
+| Valid words kept as they were                                   | 28/40                     | 29/40                     | 29/40                     | 35/40                     |
+| Valid words swapped for the lexicon word                        | 0                         | 0                         | 0                         | 0                         |
+| False alarms (valid word flagged; Step 15C shows English)       | 12/40 (30.0%)             | 11/40 (27.5%)             | 11/40 (27.5%)             | 5/40 (12.5%)              |
+| Wrong word still on a flagged card                              | 9                         | 0                         | 0                         | 0                         |
+| Nova Lite calls, exact cost a scene                             | 10 (0 unparsed), 0.000015 | 20 (0 unparsed), 0.000027 | 20 (0 unparsed), 0.000027 | 19 (1 unparsed), 0.000220 |
+
+Missed or false-alarmed in Step 15C: kn false alarm key/ಬೀಗದ ಕೈ; kn false alarm pillow/ದಿಂಬು; kn false alarm comb/ಬಾಚಣಿಗೆ; kn false alarm blanket/ಹೊದಿಕೆ; ta false alarm comb/சீப்பு; ta false alarm blanket/போர்வை; te false alarm key/తాళం చెవి; te false alarm pillow/దిండు; te false alarm comb/దువ్వెన; mr false alarm key/किल्ली; mr false alarm comb/फणी; mr ESCAPE watch/पाहणे.
+
+References: the author's own word lists in `bench/words/`, not a native-speaker review. Step 14 and Step 15 only flag (the word stays on the card); Step 15C and 15D also replace a word the lexicon knows is wrong and fall back to English. The development set was used while the lexicon was written, so only the held-out set is a fair test.
 <!-- /words -->
 
 ### Native-speaker review summary
