@@ -68,6 +68,18 @@ Run 24 Dec 19:17:39 to 19:18:40: **3 passed** (`playwright.txt`). The three test
 
 `npm run lint`: no warnings. `npm run typecheck`: passes. `npm test`: **97 passed (14 files)** = the 86 earlier tests plus 11 new ones for the cold-wake retry and banner (`src/lib/wake.test.ts`). `npm run build`: passes (`dist-server/server.mjs` 4.5 MB).
 
+### Phone walkthrough after the age and first-login-tour update (24 Dec 2026)
+
+Deployment `ji5923qhvk` on https://bol.amplify.app, a scripted Chromium run on a Pixel 7 viewport signed in to a test account. **19 of 19 checks passed**, with no uncaught page errors, and nothing was created or deleted in the account:
+
+- The tour opens on step 1 of 5, advances through all five steps, closes after the last, and does not reappear on reload.
+- Settings → Quick tour → "Show the tour" reopens it, and Escape closes it.
+- The age field accepts 82 and 149 and rejects 150 and 0 (checked with the browser's validity state; the form was not submitted).
+- Home, the child's board (8 Hindi and English core words), the weekly report page and `/demo` all load.
+- The board takes 5 to 10 seconds to open and shows "Opening the board…" first.
+
+Screenshots: [home](screenshots/mobile-home.png), [tour step 1](screenshots/mobile-tour-1-welcome.png), [tour step 3](screenshots/mobile-tour-3-snap-a-scene.png), [age field](screenshots/mobile-add-person-age.png), [board](screenshots/mobile-board.png), [report](screenshots/mobile-report.png).
+
 ### Production setup checks
 
 - `https://bol.amplify.app` and `/demo`, `/demo?lang=kn`, `/demo/report`, `/privacy`, `/app/board`, `/alexa/link` all answer 200 with the app shell (1,009 bytes), so a reload does not 404; `/api/health` answers `200 {"ok":true}`.
