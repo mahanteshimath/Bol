@@ -88,13 +88,14 @@ flowchart LR
   API --> REK[Amazon Rekognition]
   API --> BED[Amazon Bedrock<br/>Nova Lite]
   API --> POL[Amazon Polly]
+  API --> TR[Amazon Translate<br/>second reader for card words]
   T[Therapist] -->|verified email, active 90-day share| API
   BR[Bridge Lambda] --> API
   EV[EventBridge Scheduler<br/>Sunday 20:00 IST] --> BR
   AX[Alexa directives<br/>Bol Help skill] -.-> BR
 ```
 
-Amplify Gen 3 provides the website, Better Auth, PostgreSQL and the Data API. Bol's Node.js 24 compute serves its API; it calls AWS AI services and signs private S3 media URLs after checking the caller. The external bridge (`infra/bridge.yaml`, deployed as the `bol-bridge-production` and `bol-bridge-preview` stacks) runs the Sunday report on an EventBridge Scheduler schedule and forwards the **Bol Help** Alexa Smart Home skill's directives to production's `/api/alexa/directive` ([docs/ALEXA.md](docs/ALEXA.md)). Card suggestions get a second AI check, and doubtful ones are marked "Check this word" for the parent.
+Amplify Gen 3 provides the website, Better Auth, PostgreSQL and the Data API. Bol's Node.js 24 compute serves its API; it calls AWS AI services and signs private S3 media URLs after checking the caller. The external bridge (`infra/bridge.yaml`, deployed as the `bol-bridge-production` and `bol-bridge-preview` stacks) runs the Sunday report on an EventBridge Scheduler schedule and forwards the **Bol Help** Alexa Smart Home skill's directives to production's `/api/alexa/directive` ([docs/ALEXA.md](docs/ALEXA.md)). Card suggestions are checked against a household word list, and any word still in doubt is read back by Nova Lite and Amazon Translate; a word nobody can confirm is shown in English and marked "Check this word" for the parent.
 
 | Service                               | Bol uses it for                                                                                |
 | ------------------------------------- | ---------------------------------------------------------------------------------------------- |
@@ -102,6 +103,7 @@ Amplify Gen 3 provides the website, Better Auth, PostgreSQL and the Data API. Bo
 | PostgreSQL RLS                        | Owner-only tables, share metadata, and server-only quota/Alexa tables                          |
 | Amazon S3                             | Private photos and recordings, accessed with short-lived presigned URLs                        |
 | Rekognition, Bedrock Nova Lite, Polly | Scene cards, coach notes, and fallback speech                                                  |
+| Amazon Translate                      | Second reader for doubted card words (production)                                              |
 | EventBridge Scheduler + bridge Lambda | Sunday report schedule; Alexa Smart Home forwarding for the Bol Help skill (production)        |
 
 More detail, including the three main flows and the design decisions, is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
