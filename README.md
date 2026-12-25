@@ -2,11 +2,11 @@
 
 [![CI](https://github.com/mahanteshimath/Bol/actions/workflows/ci.yml/badge.svg)](https://github.com/mahanteshimath/Bol/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**A talking board built from a child's own world.** A parent photographs the breakfast table and Bol turns it into picture cards in the family's language. Every card speaks in the parent's own voice. It works offline, and the cards never move.
+**A talking board built from their own world.** A parent photographs the breakfast table and Bol turns it into picture cards in the family's language. Every card speaks in the parent's own voice. It works offline, and the cards never move.
 
 Bol is a communication tool for families. It is not therapy and does not diagnose anything.
 
-Read the story behind it on AWS Builder Center: [Bol: a talking board built from a child's own world](https://builder.aws.com/project/3NpCaU0BkBWOrAAc4w9Hexb6gpg/bol-a-talking-board-built-from-a-childs-own-world).
+Read the story behind it on AWS Builder Center: [Bol: a talking board built from their own world](https://builder.aws.com/project/3NpCaU0BkBWOrAAc4w9Hexb6gpg/bol-a-talking-board-built-from-their-own-world).
 
 [![Watch the Bol demo on YouTube](https://img.youtube.com/vi/l8xkL36WP2w/hqdefault.jpg)](https://youtu.be/l8xkL36WP2w)
 
@@ -23,7 +23,7 @@ Read the story behind it on AWS Builder Center: [Bol: a talking board built from
 | Live demo (no account)              | https://bol.amplify.app/demo                                                                                                        |
 | Demo video                          | https://youtu.be/l8xkL36WP2w (under 3 minutes, with voiceover)                                                                      |
 | Phone screen recording (GIF)        | [brag-output/BOL.gif](brag-output/BOL.gif) (97 s, no audio)                                                                         |
-| Article                             | [AWS Builder Center](https://builder.aws.com/project/3NpCaU0BkBWOrAAc4w9Hexb6gpg/bol-a-talking-board-built-from-a-childs-own-world) |
+| Article                             | [AWS Builder Center](https://builder.aws.com/project/3NpCaU0BkBWOrAAc4w9Hexb6gpg/bol-a-talking-board-built-from-their-own-world) |
 | How it was built                    | [docs/AGENT_TOOLKIT.md](docs/AGENT_TOOLKIT.md), step by step with the AWS Agent Toolkit                                             |
 | Architecture, cost                  | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/COST.md](docs/COST.md)                                                          |
 
@@ -50,7 +50,7 @@ Bol (बोल) means "speak". The aim is that a person who can't talk says what
 
 Where Avaz and Jellow add photo cards one at a time, Bol starts from the child's real things:
 
-- **Snap a scene.** One photo of the breakfast table becomes several cards at once, usually 4 to 6 (at most 8). Amazon Rekognition finds the things in the photo, and Amazon Nova Lite names each one in the home language and in English. Priya ticks the cards she wants, fixes a word if needed, and the cards are on the board.
+- **Snap a scene.** One photo of the breakfast table can become several cards at once, up to 8. On the 12-scene production benchmark it averaged about 2 cards a photo, so a parent usually takes two or three snaps to fill a row. Amazon Rekognition finds the things in the photo, and Amazon Nova Lite names each one in the home language and in English. Priya ticks the cards she wants, fixes a word if needed, and the cards are on the board.
 - **Amma's voice.** Each card plays a recording of up to 3 seconds that Priya makes by pressing and holding the record button. Bol doesn't clone voices. Until a card has a recording, a computer voice (Amazon Polly) fills in.
 - **Sentence strip.** Tapped cards line up in a strip of up to 6 words. **Speak** says the whole sentence, with buttons to undo the last word or clear the strip.
 - **Core words ready from day one.** Every new board starts with core words (_I want_, _more_, _stop_, _help_, _all done_, _yes_, _no_, _go_) in the home language. Cards are colour-coded by kind: people, actions, things, describing, social and places.
@@ -164,20 +164,20 @@ The `scripts/verify-*.ts` checks create and delete temporary preview users and d
 
 ## Quality
 
-- `npm run lint`, `npm run typecheck`, `npm test` (86 unit tests) and `npm run build` run in [CI](.github/workflows/ci.yml) on every push. The demo browser test passes on a 412 × 915 viewport against the Gen 3 preview and fails on any request that leaves the site.
+- `npm run lint`, `npm run typecheck`, `npm test` (97 unit tests) and `npm run build` run in [CI](.github/workflows/ci.yml) on every push. The Playwright tests pass against production (https://bol.amplify.app) on a phone viewport, 24 Dec 2026: the demo works signed out, switch scanning picks a quick need in two presses, the demo switches through all six languages, and any request that leaves the site fails the test.
 - `BoardGrid.test.tsx` and `grid.test.ts` fail if a card ever moves: on tap, on glow, on resize or when a card is added.
-- Lighthouse 12 (mobile), three runs per page on the current Gen 3 preview build, 23 Dec 2026:
+- Lighthouse 13.9.1 (mobile), three runs per page on production, 24 Dec 2026:
 
   | Page    | Performance | Accessibility | Best practices | SEO |
   | ------- | ----------- | ------------- | -------------- | --- |
-  | `/`     | 89, 89, 89  | 100           | 100            | 100 |
-  | `/demo` | 86, 88, 87  | 100           | 100            | 100 |
+  | `/`     | 91, 92, 91  | 100           | 100            | 100 |
+  | `/demo` | 84, 79, 78  | 100           | 100            | 100 |
 
-  Layout shift is 0 on both pages; LCP is 1.85–1.86 s on `/` and 2.0–2.5 s on `/demo`. Performance moves a few points between runs with network timing; the ranges are from three runs each.
+  Layout shift is 0 on both pages; LCP is 1.7 s on `/` and 2.3–2.5 s on `/demo`. Performance moves a few points between runs with network timing; the ranges are from three runs each.
 
-- Live checks against the Gen 3 preview, 23 Dec 2026: `verify-isolation` 19/19, `verify-makecards` 11/11, `verify-speak` 8/8, `verify-report` 19/19 (including the Sunday bridge run) and `verify-share` 19/19. Each script creates and deletes its own test users.
+- Live checks against production, 24 Dec 2026, all 77 passed: `verify-isolation` 19/19, `verify-makecards` 12/12, `verify-speak` 8/8, `verify-report` 19/19 (including the Sunday bridge run) and `verify-share` 19/19. Each script creates and deletes its own test users.
 
-- Accuracy run on 20 CC0 photos of Indian homes against the preview (`scripts/measure-cards.ts`): 20 cards suggested, 1 flagged "check this word", 2.7 s a photo on average (11/20 English labels verified against the photos; native-speaker review is pending). A 12-photo multi-object home-scene set is staged in `scripts/measure-photos/sources.json` for the next run. See [docs/MEASUREMENTS.md](docs/MEASUREMENTS.md).
+- Card-word accuracy on production, 24 Dec 2026 (`scripts/bench-cards.ts`, 12 CC0 multi-object scenes, 1 of them an Indian home): 95.7% of the home-language words shown were correct (45/47), and 97.2% (35/36) on held-out words. A native Hindi and Kannada speaker marked all 42 words she reviewed correct (Hindi 23/23, Kannada 19/19). The word check catches 5 of 7 wrong meanings on the photos; the other two are objects the vision step named wrong. Median 7.1 s from upload to suggestions. The full run cost $0.04. See [docs/BENCHMARK.md](docs/BENCHMARK.md).
 
 - Tap targets are at least 48 px, and every card has a screen-reader label in both languages. axe (WCAG 2.1 AA) finds no issues on the signed-in pages.
 
