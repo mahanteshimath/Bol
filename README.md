@@ -11,6 +11,7 @@ Read the story behind it on AWS Builder Center: [Bol: a talking board built from
 [![Watch the Bol demo on YouTube](https://img.youtube.com/vi/hat6-OETeHM/hqdefault.jpg)](https://youtu.be/hat6-OETeHM)
 
 <p>
+  <img src="brag-output/BOL.gif" width="250" alt="Screen recording of Bol on a phone: sign in, photograph a computer mouse, accept the suggested Hindi card माउस (mouse), then tap it on the board to speak">
   <img src="docs/proof/demo-board.png" width="250" alt="A Hindi board: the sentence strip reads 'मुझे चाहिए पानी केला' above a grid of picture cards">
   <img src="docs/proof/demo-snap.jpg" width="250" alt="Snap a scene: a breakfast-table photo with numbered boxes around the pancake, a jug, a cup and a fork, and the first suggested card, पैनकेक (pancake)">
   <img src="docs/proof/demo-report.png" width="250" alt="A weekly report: taps, new words and two-word sentences against last week, with bar charts">
@@ -21,6 +22,7 @@ Read the story behind it on AWS Builder Center: [Bol: a talking board built from
 | Live app (Amplify Gen 3 production) | https://bol.amplify.app                                                                                                             |
 | Live demo (no account)              | https://bol.amplify.app/demo                                                                                                        |
 | Demo video                          | https://youtu.be/hat6-OETeHM (under 3 minutes, with voiceover)                                                                      |
+| Phone screen recording (GIF)        | [brag-output/BOL.gif](brag-output/BOL.gif) (97 s, no audio)                                                                         |
 | Article                             | [AWS Builder Center](https://builder.aws.com/project/3NpCaU0BkBWOrAAc4w9Hexb6gpg/bol-a-talking-board-built-from-a-childs-own-world) |
 | How it was built                    | [docs/AGENT_TOOLKIT.md](docs/AGENT_TOOLKIT.md), step by step with the AWS Agent Toolkit                                             |
 | Architecture, cost                  | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/COST.md](docs/COST.md)                                                          |
