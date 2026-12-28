@@ -1,8 +1,8 @@
 import { BedrockRuntimeClient, ConverseCommand } from '@aws-sdk/client-bedrock-runtime';
 import { TranslateClient, TranslateTextCommand } from '@aws-sdk/client-translate';
-import { NOVA_MODEL_ID } from './config';
-import { parseGlosses, parseWordList } from './logic';
-import { GLOSS, LANGUAGE_NAMES, NOUN, render } from './prompt';
+import { DETECT_MODEL_ID, NOVA_MODEL_ID } from './config';
+import { parseGlosses, parseObjects, parseWordList } from './logic';
+import { DETECT, GLOSS, LANGUAGE_NAMES, NOUN, render } from './prompt';
 
 export type Usage = { inputTokens?: number; outputTokens?: number };
 
@@ -18,6 +18,23 @@ async function converseText(bedrock: BedrockRuntimeClient, text: string, maxToke
   return { text: res.output?.message?.content?.[0]?.text ?? '', usage: res.usage as Usage };
 }
 
+/** The second detector: named boxes for the objects in one scene JPEG (the DETECT prompt). */
+export async function askObjects(bedrock: BedrockRuntimeClient, photo: Uint8Array) {
+  const res = await bedrock.send(
+    new ConverseCommand({
+      modelId: DETECT_MODEL_ID,
+      messages: [
+        {
+          role: 'user',
+          content: [{ image: { format: 'jpeg', source: { bytes: photo } } }, { text: DETECT }],
+        },
+      ],
+      inferenceConfig: { maxTokens: 900, temperature: 0 },
+    }),
+  );
+  const text = res.output?.message?.content?.map((c) => c.text ?? '').join('') ?? '';
+  return { objects: parseObjects(text), usage: res.usage as Usage };
+}
 /** Home words → their literal English meanings (the GLOSS prompt). Throws when the reply doesn't fit. */
 export async function askGlosses(bedrock: BedrockRuntimeClient, words: string[], language: string) {
   const languageName = LANGUAGE_NAMES[language] ?? language;

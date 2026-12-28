@@ -22,7 +22,7 @@ export function localStamp(now = new Date()) {
   };
 }
 
-/** AWSJSON can come back as a string or an already-parsed object. */
+/** `taps` can arrive as a JSON string or an already-parsed object. */
 export function parseTaps(taps: unknown): Taps {
   if (typeof taps === 'string') return parseTaps(JSON.parse(taps));
   return taps && typeof taps === 'object' ? (taps as Taps) : {};

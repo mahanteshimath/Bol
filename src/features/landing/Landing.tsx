@@ -20,12 +20,15 @@ export default function Landing() {
       >
         Try the demo
       </Link>
-      <Link to="/app" className="text-lg font-medium text-slate-900 underline">
+      <Link
+        to="/app"
+        className="inline-flex min-h-12 items-center px-6 text-lg font-medium text-slate-900 underline"
+      >
         Sign in
       </Link>
       <p className="text-sm text-slate-600">
         A communication tool for families.{' '}
-        <Link to="/privacy" className="underline">
+        <Link to="/privacy" className="inline-flex min-h-12 items-center px-2 underline">
           Privacy
         </Link>
       </p>

@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { canResize, coreIcon, CORE_WORDS, freeCells, seedCoreCards } from './grid';
+import {
+  canResize,
+  coreIcon,
+  CORE_WORDS,
+  defaultTicks,
+  freeCells,
+  seedCoreCards,
+  wordKey,
+} from './grid';
 
 const card = (gridRow: number, gridCol: number, isCore = false) => ({ gridRow, gridCol, isCore });
 
@@ -38,6 +46,24 @@ describe('freeCells', () => {
   it('returns nothing when the board is full', () => {
     const full = Array.from({ length: 12 }, (_, i) => card(Math.floor(i / 3), i % 3));
     expect(freeCells(full, 3, 4)).toEqual([]);
+  });
+});
+
+describe('defaultTicks', () => {
+  const onBoard = new Set(['Cup', 'water'].map(wordKey));
+
+  it('leaves words already on the board unticked', () => {
+    expect(defaultTicks(['cups', 'spoon', 'Water '], onBoard, 10)).toEqual([false, true, false]);
+  });
+
+  it('ticks no more than the board can hold', () => {
+    expect(defaultTicks(['cup', 'spoon', 'jar', 'pan'], onBoard, 2)).toEqual([
+      false,
+      true,
+      true,
+      false,
+    ]);
+    expect(defaultTicks(['spoon'], onBoard, 0)).toEqual([false]);
   });
 });
 

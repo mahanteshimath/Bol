@@ -12,8 +12,10 @@ Rules:
 - No brand names.
 - Return ONLY valid JSON.`;
 
-export const USER = `Language: {{language}} ({{languageName}}). Crops in order: [image_1, image_2, ...]. Rekognition hints (may be wrong): {{hints_json}}.
+export const USER = `Language: {{language}} ({{languageName}}). Crops in order: [image_1, image_2, ...]. Detector hints (may be wrong): {{hints_json}}.
 Return: {"cards":[{"index":1,"label":"...","labelLocal":"...","category":"things","confidence":0.0,"skip":false}]}`;
+// The second detector: one call with the whole scene, for the objects Rekognition doesn't box.
+export const DETECT = `This photo is from a home. Find the separate physical objects in it that someone could point at to ask for or talk about. Give each its specific everyday name in one or two words, such as spoon or bowl, never a group word such as food, utensils, furniture, items or decor. Include small objects. List each kind of object once, choosing its clearest example. Leave out people, body parts, walls, floor, ceiling, windows and the table or surface things are resting on. At most 10, the most prominent first. Return ONLY JSON: {"objects":[{"name":"spoon","box":[120,340,480,610]}]}. Every box is exactly four integers from 0 to 1000: left, top, right, bottom.`;
 
 // The self-check: one short yes/no per doubtful crop, sent after the crops it names.
 export const CHECK = `Each image above was labelled for a child's picture card. Does each image clearly show the labelled thing? {{pairs}}.

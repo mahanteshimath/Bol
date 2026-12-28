@@ -3,7 +3,7 @@ import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { ErrorState, Loading } from '../../components/States';
 import { useBoard, useBoardMedia } from '../../hooks/useBoard';
 import { useOnline } from '../../hooks/useOnline';
-import { createCard, updateCard, type Card } from '../../lib/api';
+import { createCard, newVoice, updateCard, type Card } from '../../lib/api';
 import type { BoardSnapshot } from '../../lib/db';
 import {
   CATEGORY_COLORS,
@@ -12,7 +12,7 @@ import {
   type Category,
   type Language,
 } from '../../lib/grid';
-import { cropToCard, removeMedia, uploadMedia } from '../../lib/media';
+import { cropToCard, isMediaKey, removeMedia, uploadMedia } from '../../lib/media';
 import { queueUsage } from '../../lib/sync';
 import { localStamp } from '../../lib/usage';
 import { BoardGrid } from './BoardGrid';
@@ -109,13 +109,21 @@ export default function EditBoard() {
               if (inQueue) setStep(step + 1);
             }}
           />
+          <EditWords
+            key={`words-${selected.id}`}
+            card={selected}
+            disabled={!online}
+            onSaved={reload}
+          />
           {!selected.isCore && <HideToggle card={selected} disabled={!online} onChanged={reload} />}
         </section>
       )}
 
       <section className="space-y-2">
         <h2 className="text-xl font-semibold">Board</h2>
-        <p className="text-slate-600">Tap a card to record your voice for it. Cards never move.</p>
+        <p className="text-slate-600">
+          Tap a card to record your voice or change its words. Cards never move.
+        </p>
         <BoardGrid
           cards={cards}
           columns={board.columns ?? 4}
@@ -130,6 +138,109 @@ export default function EditBoard() {
         />
       </section>
     </div>
+  );
+}
+
+/**
+ * Fix a card's words after it is on the board. The card keeps its place. A computer voice is made
+ * again for the new word; a parent's recording is kept. Core words keep their English name.
+ */
+function EditWords({
+  card,
+  disabled,
+  onSaved,
+}: {
+  card: Card;
+  disabled: boolean;
+  onSaved: () => void;
+}) {
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState<{ ok: boolean; text: string }>();
+
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const label = card.isCore ? card.label : String(f.get('label')).trim();
+    const labelLocal = String(f.get('labelLocal')).trim() || null;
+    const reworded = label !== card.label || labelLocal !== (card.labelLocal || null);
+    setSaving(true);
+    setMessage(undefined);
+    try {
+      await updateCard({
+        id: card.id,
+        label,
+        labelLocal,
+        ...(!card.isCore && { category: f.get('category') as Category }),
+        ...(reworded && newVoice(card)),
+      });
+      if (reworded && card.audioSource === 'polly' && isMediaKey(card.audioKey))
+        void removeMedia(card.audioKey).catch(() => undefined);
+      setMessage({ ok: true, text: 'Saved' });
+      onSaved();
+    } catch (err) {
+      setMessage({ ok: false, text: (err as Error).message });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <details className="rounded-xl ring-2 ring-slate-200">
+      <summary className="flex min-h-12 cursor-pointer items-center px-4 text-lg font-semibold">
+        Change the words
+      </summary>
+      <form onSubmit={(e) => void submit(e)} className="space-y-3 p-4 pt-0">
+        {!card.isCore && (
+          <label className="block font-medium">
+            Word in English
+            <input
+              name="label"
+              required
+              maxLength={30}
+              pattern=".*\S.*"
+              defaultValue={card.label}
+              className={field}
+            />
+          </label>
+        )}
+        <label className="block font-medium">
+          Word in {LANGUAGES[card.language as Language]}
+          <input
+            name="labelLocal"
+            maxLength={30}
+            defaultValue={card.labelLocal ?? ''}
+            className={field}
+          />
+        </label>
+        {!card.isCore && (
+          <label className="block font-medium">
+            Kind of word
+            <select name="category" defaultValue={card.category} className={field}>
+              {Object.keys(CATEGORY_COLORS).map((c) => (
+                <option key={c} value={c}>
+                  {c[0].toUpperCase() + c.slice(1)}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        {card.audioSource === 'parent' && (
+          <p className="text-sm text-slate-600">
+            Your recording stays. Record again if the word you say has changed.
+          </p>
+        )}
+        <div className="flex items-center gap-3">
+          <button disabled={disabled || saving} className={`${button} bg-slate-900 text-white`}>
+            {saving ? 'Saving…' : 'Save words'}
+          </button>
+          {message && (
+            <span role="status" className={message.ok ? 'text-green-800' : 'text-red-800'}>
+              {message.text}
+            </span>
+          )}
+        </div>
+      </form>
+    </details>
   );
 }
 

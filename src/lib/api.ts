@@ -113,13 +113,17 @@ export function childInput(f: FormData) {
     name: String(f.get('name')).trim(),
     age: Number.isInteger(age) && age > 0 && age < 150 ? age : null,
     primaryLanguage: f.get('primaryLanguage') as Language,
-    secondLanguage: (f.get('secondLanguage') as Language) || null,
   };
 }
 
+/** Fields that drop a card's computer voice, so a new one is made from its new word. */
+export const newVoice = (card: Pick<Card, 'audioSource'>) =>
+  card.audioSource === 'polly' ? { audioKey: null, audioSource: 'none' as const } : {};
+
 /**
  * Saves a profile. A new home language also renames the 8 core words, which Bol wrote; the parent's
- * own cards keep the names the parent gave them.
+ * own cards keep the names the parent gave them. Computer voices of the renamed words are made
+ * again; a parent's recording is never thrown away.
  */
 export async function saveProfile(child: Child, input: ReturnType<typeof childInput>) {
   const saved = await updateChild({ id: child.id, ...input });
@@ -134,6 +138,7 @@ export async function saveProfile(child: Child, input: ReturnType<typeof childIn
             id: c.id,
             labelLocal: words.get(c.imageKey)!.labelLocal,
             language: input.primaryLanguage,
+            ...newVoice(c),
           }),
         ),
     );

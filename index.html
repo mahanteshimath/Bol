@@ -11,10 +11,31 @@
       content="Bol: a talking board built from the world of the person you care for, child or adult, in your own voice. A communication tool for families and caregivers."
     />
     <meta name="theme-color" content="#0f172a" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://bol.amplify.app/" />
+    <meta property="og:title" content="Bol: a talking board from their own world" />
+    <meta
+      property="og:description"
+      content="Photograph the breakfast table and get picture cards in the family's language, each speaking in the parent's own voice. It works offline, and the cards never move."
+    />
+    <meta property="og:image" content="https://bol.amplify.app/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
     <title>Bol: a talking board from their own world</title>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Shown until the app loads (and to readers that don't run scripts); React replaces it. -->
+    <div id="root">
+      <main class="mx-auto max-w-xl space-y-4 p-6 text-center">
+        <h1 class="text-3xl font-bold">Bol: a talking board built from their own world</h1>
+        <p class="text-lg">
+          For a child or an adult who finds it hard to speak. A parent photographs the breakfast
+          table, Bol turns it into picture cards in the family's language (Kannada, Hindi, Tamil,
+          Telugu, Marathi or English), and every card can speak in the parent's own voice. It works
+          offline, and the cards never move.
+        </p>
+        <p>Loading… <a class="underline" href="/demo">Try the demo</a></p>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -63,8 +63,8 @@ try {
     );
   }
   check(
-    'scene: 3-8 cards, no error',
-    !scene.error && scene.cards.length >= 3 && scene.cards.length <= 8,
+    'scene: 3-10 cards, no error',
+    !scene.error && scene.cards.length >= 3 && scene.cards.length <= 10,
   );
   check(
     'scene: every card has a local-script word',

@@ -21,7 +21,7 @@ const friendly = (e: NonNullable<AuthError>) =>
 const input = 'w-full rounded-lg border border-slate-300 px-3 py-2 text-base';
 const button =
   'w-full rounded-lg bg-slate-900 px-4 py-3 text-base font-semibold text-white disabled:opacity-60';
-const linkButton = 'text-sm font-medium text-slate-700 underline';
+const linkButton = 'min-h-12 text-sm font-medium text-slate-700 underline';
 
 /** Shows `children(signOut)` to a signed-in parent and the sign-in forms to everyone else. */
 export function AuthGate({ children }: { children: (signOut: () => Promise<void>) => ReactNode }) {
@@ -35,10 +35,16 @@ export function AuthGate({ children }: { children: (signOut: () => Promise<void>
   const [busy, setBusy] = useState(false);
 
   async function check() {
-    const user = (await backend.auth.getSession()).data?.session?.user;
-    // Stands in for the old post-confirmation trigger: every account gets its `parent` profile once.
-    if (user) await ensureProfile(user.id);
-    setSignedIn(!!user);
+    try {
+      const user = (await backend.auth.getSession()).data?.session?.user;
+      // Every account gets its `parent` profile once, on first sign-in.
+      if (user) await ensureProfile(user.id);
+      setSignedIn(!!user);
+    } catch {
+      // Never leave the page on "Loading…": show the sign-in form and say why.
+      setError("We couldn't reach Bol just now. Please check your connection.");
+      setSignedIn(false);
+    }
   }
   useEffect(() => {
     void check();

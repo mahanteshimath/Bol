@@ -31,7 +31,6 @@ test-results
 
 # amplify
 .amplify
-amplifyconfiguration*
 
 # /brag working files (raw captures, render project, caches); brag.mp4 + copy are committed
 brag-output/capture/

@@ -8,7 +8,9 @@ import {
   checkScript,
   iou,
   MAX_CARDS,
+  mergeCandidates,
   parseGlosses,
+  parseObjects,
   parseReply,
   parseVerdicts,
   pickCandidates,
@@ -19,7 +21,7 @@ import {
   type Candidate,
   type Suggestion,
 } from './logic';
-import { CHECK, GLOSS, NOUN, render, SYSTEM, USER } from './prompt';
+import { CHECK, DETECT, GLOSS, NOUN, render, SYSTEM, USER } from './prompt';
 
 /** The gloss and re-prompt path on its own (the household lexicon off), as in Step 15. */
 const glossCheck = (
@@ -45,7 +47,7 @@ describe('pickCandidates', () => {
     expect(c.map((x) => x.hints)).toEqual([['Cup', 'Mug'], ['Spoon']]);
   });
 
-  it('keeps at most 8', () => {
+  it('keeps at most MAX_CARDS', () => {
     const many = Array.from({ length: 12 }, (_, i) => ({
       Name: `Thing${i}`,
       Confidence: 90,
@@ -65,6 +67,82 @@ describe('pickCandidates', () => {
   });
 });
 
+describe('parseObjects', () => {
+  it('reads named boxes on a 0–1000 scale', () => {
+    expect(parseObjects('{"objects":[{"name":"Spoon","box":[250,500,500,750]}]}')).toEqual([
+      { name: 'spoon', box: { left: 0.25, top: 0.5, width: 0.25, height: 0.25 } },
+    ]);
+  });
+  it('reads "bbox" or "label" too: one reply can mix the keys', () => {
+    const reply = `{"objects":[{"name":"skillet","box":[0,0,250,250]},
+      {"name":"bowl","bbox":[250,0,500,250]},{"label":"garlic","bounding_box":[500,0,750,250]}]}`;
+    expect(parseObjects(reply).map((o) => o.name)).toEqual(['skillet', 'bowl', 'garlic']);
+  });
+  it('keeps the good objects from a fenced, cut-off or badly closed reply', () => {
+    const reply =
+      '```json\n{"objects":[{"name":"cup","box":[0,0,500,500]}]], {"name":"jar","box":[1,2]}, {"name":"pan","box":[500,500,900,900]}, {"name":"kn';
+    expect(parseObjects(reply).map((o) => o.name)).toEqual(['cup', 'pan']);
+  });
+  it('returns nothing for a reply without objects', () => {
+    expect(parseObjects('I cannot help with that.')).toEqual([]);
+  });
+});
+describe('mergeCandidates', () => {
+  const box = (left: number, top: number, size = 0.2): Box => ({
+    left,
+    top,
+    width: size,
+    height: size,
+  });
+  const rek = (name: string, b: Box): Candidate => ({ box: b, hints: [name], score: 1, seen: 0.9 });
+  it('puts objects both found first, then vision-only, then Rekognition-only', () => {
+    const merged = mergeCandidates(
+      [rek('Plant', box(0.7, 0.7)), rek('Coffee Cup', box(0, 0))],
+      [
+        { name: 'frying pan', box: box(0.4, 0) },
+        { name: 'pitcher', box: box(0.01, 0.01) },
+      ],
+    );
+    expect(merged.map((c) => c.hints)).toEqual([
+      ['pitcher', 'Coffee Cup'],
+      ['frying pan'],
+      ['Plant'],
+    ]);
+  });
+  it('drops people, group words, specks and backdrops, and keeps one card per name', () => {
+    const merged = mergeCandidates(
+      [],
+      [
+        { name: 'person', box: box(0, 0) },
+        { name: 'food', box: box(0.3, 0) },
+        { name: 'crumb', box: box(0.6, 0, 0.02) },
+        { name: 'wall hanging', box: box(0, 0, 0.9) },
+        { name: 'bowl', box: box(0, 0.5) },
+        { name: 'bowls', box: box(0.3, 0.5) },
+        { name: 'spoon', box: box(0.6, 0.5, 0.08) },
+      ],
+    );
+    expect(merged.map((c) => c.hints[0])).toEqual(['bowl', 'spoon']);
+  });
+  it('keeps at most MAX_CARDS and falls back to Rekognition when the vision model found nothing', () => {
+    const many = Array.from({ length: 12 }, (_, i) => ({
+      name: `thing ${String.fromCharCode(97 + i)}`,
+      box: box((i % 4) * 0.25, Math.floor(i / 4) * 0.3),
+    }));
+    expect(mergeCandidates([], many)).toHaveLength(MAX_CARDS);
+    expect(mergeCandidates([rek('Cup', box(0, 0))], []).map((c) => c.hints)).toEqual([['Cup']]);
+  });
+  it('trusts a vision-model find that Nova names the same way, without a second call', async () => {
+    const [candidate] = mergeCandidates([], [{ name: 'spoon', box: box(0, 0) }]);
+    const verify = async () => [false];
+    const [card] = await selfCheck(
+      [{ box: candidate.box, label: 'spoon', labelLocal: '', category: 'things', confidence: 0.9 }],
+      [candidate],
+      verify,
+    );
+    expect(card.doubtful).toBe(false);
+  });
+});
 describe('iou', () => {
   const a: Box = { left: 0, top: 0, width: 0.5, height: 0.5 };
   it('is 1 for the same box, 0 when apart and 1/3 for half overlap', () => {
@@ -117,6 +195,7 @@ describe('prompt', () => {
       doc.split(`## ${heading}`)[1].match(/```text\n([\s\S]*?)\n```/)![1];
     expect(block('System')).toBe(SYSTEM);
     expect(block('User')).toBe(USER);
+    expect(block('Detect')).toBe(DETECT);
     expect(block('Check')).toBe(CHECK);
     expect(block('Gloss')).toBe(GLOSS);
     expect(block('Everyday noun')).toBe(NOUN);

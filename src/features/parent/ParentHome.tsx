@@ -144,31 +144,28 @@ function ChildSummary({ child }: { child: Child }) {
     <section className="rounded-2xl bg-white p-6 shadow-sm">
       <div className="mb-4 flex flex-wrap items-baseline gap-x-3">
         <h2 className="text-xl font-semibold">{child.name}</h2>
-        <span className="text-slate-600">
-          {LANGUAGES[child.primaryLanguage as Language]}
-          {child.secondLanguage && ` + ${LANGUAGES[child.secondLanguage as Language]}`}
-        </span>
+        <span className="text-slate-600">{LANGUAGES[child.primaryLanguage as Language]}</span>
         <Link
           to={`/app/snap?child=${child.id}`}
-          className="ml-auto rounded-xl bg-green-700 px-4 py-2 font-semibold text-white"
+          className="ml-auto inline-flex min-h-12 items-center rounded-xl bg-green-700 px-4 font-semibold text-white"
         >
           Snap a scene
         </Link>
         <Link
           to={`/app/edit?child=${child.id}`}
-          className="rounded-xl px-4 py-2 font-semibold ring-2 ring-slate-300"
+          className="inline-flex min-h-12 items-center rounded-xl px-4 font-semibold ring-2 ring-slate-300"
         >
           Edit cards
         </Link>
         <Link
           to={`/app/report?child=${child.id}`}
-          className="rounded-xl px-4 py-2 font-semibold ring-2 ring-slate-300"
+          className="inline-flex min-h-12 items-center rounded-xl px-4 font-semibold ring-2 ring-slate-300"
         >
           Weekly report
         </Link>
         <Link
           to={`/app/board?child=${child.id}`}
-          className="rounded-xl bg-slate-900 px-4 py-2 font-semibold text-white"
+          className="inline-flex min-h-12 items-center rounded-xl bg-slate-900 px-4 font-semibold text-white"
         >
           Open board
         </Link>

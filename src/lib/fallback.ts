@@ -9,7 +9,7 @@ export const needsParentVoice = (card: Pick<Card, 'language' | 'labelLocal'>) =>
   card.language !== 'en' && !(card.language === 'hi' && card.labelLocal?.trim());
 
 /**
- * Gives every card with no recording a Polly voice, saved as media/{identityId}/audio/{cardId}-polly.mp3,
+ * Gives every card with no recording a Polly voice, saved under media/{userId}/audio/,
  * so no card is ever silent. Runs when a board loads online. Returns true if any card changed.
  * After any failure it pauses for 10 minutes instead of retrying on every reload.
  */
@@ -26,7 +26,9 @@ export async function fillMissingVoices(cards: readonly Card[]): Promise<boolean
         pausedUntil = Date.now() + 10 * 60_000;
         break;
       }
-      const audioKey = await uploadMedia('audio', `${card.id}-polly`, res.audio);
+      // A new name each time: other phones keep their copy by key, and a renamed card must not
+      // go on playing the old word.
+      const audioKey = await uploadMedia('audio', `${card.id}-polly-${Date.now()}`, res.audio);
       await updateCard({ id: card.id, audioKey, audioSource: 'polly' });
       changed = true;
     }

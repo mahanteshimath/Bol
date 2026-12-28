@@ -38,9 +38,14 @@ export function flushUsage(): Promise<void> {
   if (!navigator.onLine) return Promise.resolve();
   return (flushing ??= (async () => {
     for (const g of groupByDay(await db.events.toArray())) {
-      const existing = await getUsageDay(g.childId, g.date);
-      await saveUsageDay(existing?.id, g.childId, g.date, mergeUsage(existing, g.events));
-      await db.events.bulkDelete(g.events.map((e) => e.id!));
+      // Each day on its own: one that can't be saved must not hold back all the others.
+      try {
+        const existing = await getUsageDay(g.childId, g.date);
+        await saveUsageDay(existing?.id, g.childId, g.date, mergeUsage(existing, g.events));
+        await db.events.bulkDelete(g.events.map((e) => e.id!));
+      } catch (e) {
+        console.warn('Usage sync will retry', e);
+      }
     }
   })()
     .catch((e) => console.warn('Usage sync will retry', e))

@@ -6,7 +6,9 @@ import { useOnline } from '../../hooks/useOnline';
 import { createCard, snapPhoto, type Suggestion } from '../../lib/api';
 import {
   CATEGORY_COLORS,
+  defaultTicks,
   freeCells,
+  wordKey,
   LANGUAGES,
   type Category,
   type Cell,
@@ -71,6 +73,8 @@ export default function Snap() {
   if (error) return <ErrorState message={error} onRetry={reload} />;
   if (!snapshot) return <Loading label="Loading…" />;
   const { child, board, cards } = snapshot;
+  const onBoard = new Set(cards.map((c) => wordKey(c.label)));
+  const free = freeCells(cards, board.columns ?? 4, board.rows ?? 5).length;
 
   async function thumbOf(source: ImageBitmap, box: Box) {
     const blob = await cropToCard(source, box);
@@ -99,7 +103,7 @@ export default function Snap() {
       sceneKey.current = await uploadMedia('scenes', crypto.randomUUID(), jpeg);
       setPhoto({ url, bitmap: bmp });
       setProgress(
-        mode === 'scene' ? 'Finding and naming things… about 10 seconds' : 'Naming your card…',
+        mode === 'scene' ? 'Finding and naming things… about 15 seconds' : 'Naming your card…',
       );
 
       let suggestions: Suggestion[] = [];
@@ -114,12 +118,17 @@ export default function Snap() {
       } catch (err) {
         setMessage(`${(err as Error).message} You can also draw a box and type the word yourself.`);
       }
+      const ticks = defaultTicks(
+        suggestions.map((s) => s.label),
+        onBoard,
+        free,
+      );
       setItems(
         await Promise.all(
-          suggestions.map(async (s) => ({
+          suggestions.map(async (s, i) => ({
             ...s,
             id: crypto.randomUUID(),
-            checked: true,
+            checked: ticks[i],
             thumb: await thumbOf(bmp, s.box),
           })),
         ),
@@ -164,13 +173,18 @@ export default function Snap() {
     const chosen = items.filter((i) => i.checked);
     if (chosen.some((i) => !i.label.trim()))
       return setMessage('Type a word in English for every ticked card, or untick it.');
-    setSaving(true);
-    setMessage('');
     const cells = freeCells(
       [...cards, ...placed.current.map((c) => ({ ...c, isCore: false }))],
       board.columns ?? 4,
       board.rows ?? 5,
     );
+    // Say so before anything is saved, not halfway through.
+    if (chosen.length > cells.length)
+      return setMessage(
+        `The board has ${cells.length} free space${cells.length === 1 ? '' : 's'}. Untick some cards, or choose a bigger board size in Settings.`,
+      );
+    setSaving(true);
+    setMessage('');
     try {
       for (const item of chosen) {
         const cell = cells.shift();
@@ -233,7 +247,7 @@ export default function Snap() {
         <section className="space-y-4 rounded-2xl bg-white p-6 shadow-sm">
           <p className="text-lg">
             Take one photo of a table or a room. Bol finds the things in it and makes picture cards
-            in about 10 seconds. You can change every word before anything is saved.
+            in a few seconds. You can change every word before anything is saved.
           </p>
           <div
             role="group"
@@ -290,8 +304,8 @@ export default function Snap() {
             </label>
           </div>
           <p className="text-sm text-slate-600">
-            Your photos are private to your account, and Bol leaves people out of cards. Up to 30
-            scans a day.
+            Your photos are private to your account, and Bol leaves people out of cards. You have 30
+            scans a day; a photo with words Bol needs to double-check can use more than one.
           </p>
         </section>
       )}
@@ -330,6 +344,13 @@ export default function Snap() {
           </div>
 
           {items.length > 0 && (
+            <p role="status" className="text-lg font-medium">
+              {items.length === 1 ? 'Bol suggests 1 card.' : `Bol suggests ${items.length} cards.`}{' '}
+              Your board has {free} free space{free === 1 ? '' : 's'}.
+            </p>
+          )}
+
+          {items.length > 0 && (
             <ol className="space-y-3" aria-label="Suggested cards">
               {items.map((item, n) => (
                 <li
@@ -353,6 +374,11 @@ export default function Snap() {
                     className="h-20 w-20 shrink-0 rounded-lg object-cover"
                   />
                   <div className="grid min-w-0 flex-1 gap-2 sm:grid-cols-3">
+                    {onBoard.has(wordKey(item.label)) && (
+                      <p className="rounded-lg bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-800 sm:col-span-3">
+                        Already on the board. Tick it only if you want a second card.
+                      </p>
+                    )}
                     {item.doubtful && (
                       <p className="rounded-lg bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-900 sm:col-span-3">
                         {item.wordNote === 'english'

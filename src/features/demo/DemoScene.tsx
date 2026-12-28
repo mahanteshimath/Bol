@@ -21,7 +21,7 @@ export default function DemoScene() {
       <h1 className="text-2xl font-bold">Snap a scene</h1>
       <p className="text-lg">
         On your own board you take one photo of a table or a room. Bol finds the things in it and
-        makes picture cards in about 10 seconds, and you can change every word before anything is
+        makes picture cards in a few seconds, and you can change every word before anything is
         saved.
       </p>
 

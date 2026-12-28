@@ -2,11 +2,12 @@ import { BedrockRuntimeClient, ConverseCommand } from '@aws-sdk/client-bedrock-r
 import { DetectLabelsCommand, RekognitionClient } from '@aws-sdk/client-rekognition';
 import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { adjustQuota, db, must, UUID } from '../shared/backend';
-import { MAX_PER_DAY, NOVA_MODEL_ID } from './config';
-import { cropJpeg, decodeJpeg } from './crop';
+import { DETECT_MODEL_ID, MAX_CHECKS_PER_DAY, MAX_PER_DAY, NOVA_MODEL_ID } from './config';
+import { cropJpeg, decodeJpeg, type Raster } from './crop';
 import {
   backTranslateCheck,
   checkScript,
+  mergeCandidates,
   parseReply,
   parseVerdicts,
   pickCandidates,
@@ -18,7 +19,7 @@ import {
   type Suggestion,
 } from './logic';
 import { TranslateClient } from '@aws-sdk/client-translate';
-import { askEverydayWords, askGlosses, askTranslateGlosses, type Usage } from './nova';
+import { askEverydayWords, askGlosses, askObjects, askTranslateGlosses, type Usage } from './nova';
 import { CHECK, LANGUAGE_NAMES, render, SYSTEM, USER } from './prompt';
 
 type Args = { imageKey: string; mode: 'single' | 'scene'; childId: string };
@@ -30,7 +31,38 @@ const bedrock = new BedrockRuntimeClient({ region: process.env.BEDROCK_REGION })
 const translateClient = new TranslateClient({ region: process.env.BEDROCK_REGION });
 
 const MAX_IMAGE_BYTES = 6 * 1024 * 1024;
+const MAX_MODEL_BYTES = 3.5 * 1024 * 1024; // Converse refuses larger images.
 const fail = (error: string): Result => ({ error, cards: [] });
+/**
+ * Both detectors at once. Either one alone is enough to carry on: a model the role may not call, or
+ * a passing error, costs some objects and never the whole scan. Throws only when both fail.
+ */
+async function findObjects(photo: Uint8Array, raster: Raster) {
+  const [rek, vision] = await Promise.allSettled([
+    rekognition.send(
+      new DetectLabelsCommand({ Image: { Bytes: photo }, MinConfidence: 70, MaxLabels: 30 }),
+    ),
+    DETECT_MODEL_ID
+      ? askObjects(
+          bedrock,
+          photo.length <= MAX_MODEL_BYTES ? photo : cropJpeg(raster, WHOLE_IMAGE, 1280),
+        )
+      : Promise.resolve(undefined),
+  ]);
+  if (vision.status === 'rejected')
+    console.warn('Second detector failed', (vision.reason as Error).name);
+  const seen = vision.status === 'fulfilled' ? vision.value : undefined;
+  if (rek.status === 'rejected') {
+    if (!seen?.objects.length) throw rek.reason;
+    console.warn('Rekognition failed', (rek.reason as Error).name);
+  }
+  const boxed = rek.status === 'fulfilled' ? pickCandidates(rek.value.Labels ?? []) : [];
+  return {
+    candidates: mergeCandidates(boxed, seen?.objects ?? []),
+    counts: { rekognition: boxed.length, vision: seen?.objects.length ?? 0 },
+    usage: seen?.usage,
+  };
+}
 
 async function nameCrops(candidates: Candidate[], crops: Uint8Array[], language: string) {
   const languageName = LANGUAGE_NAMES[language] ?? language;
@@ -54,7 +86,7 @@ async function nameCrops(candidates: Candidate[], crops: Uint8Array[], language:
         modelId: NOVA_MODEL_ID,
         system: [{ text: render(SYSTEM, { language, languageName }) }],
         messages: [{ role: 'user', content }],
-        inferenceConfig: { maxTokens: 1000, temperature: attempt ? 0.3 : 0 },
+        inferenceConfig: { maxTokens: 1500, temperature: attempt ? 0.3 : 0 },
       }),
     );
     tokens = {
@@ -74,12 +106,13 @@ async function nameCrops(candidates: Candidate[], crops: Uint8Array[], language:
 }
 
 type Extra = { check?: Usage; gloss?: Usage; noun?: Usage; translateChars?: number };
-const scan = (uid: string) => (by: 1 | -1) => adjustQuota(uid, 'scan', by, MAX_PER_DAY);
+const checkQuota = (uid: string) => (by: 1 | -1) =>
+  adjustQuota(uid, 'check', by, MAX_CHECKS_PER_DAY);
 
-/** The self-check's Nova yes/no over the doubtful crops; one more scan on ai_quota, given back if it fails. */
+/** The self-check's Nova yes/no over the doubtful crops; counted on its own quota, given back if it fails. */
 function checkCrops(uid: string, crops: Uint8Array[], labels: string[], extra: Extra) {
   return withQuota(
-    scan(uid),
+    checkQuota(uid),
     async () => {
       const pairs = labels.map((l, i) => `image_${i + 1}: ${JSON.stringify(l)}`).join(', ');
       const res = await bedrock.send(
@@ -106,10 +139,10 @@ function checkCrops(uid: string, crops: Uint8Array[], labels: string[], extra: E
     'self-check',
   );
 }
-/** The back-translation check's Nova call: home words → English glosses; one more scan on ai_quota, given back if it fails. */
+/** The back-translation check's Nova call: home words → English glosses; counted on its own quota, given back if it fails. */
 const glossWords = (uid: string, words: string[], language: string, extra: Extra) =>
   withQuota(
-    scan(uid),
+    checkQuota(uid),
     async () => {
       const { glosses, usage } = await askGlosses(bedrock, words, language);
       extra.gloss = usage;
@@ -118,12 +151,12 @@ const glossWords = (uid: string, words: string[], language: string, extra: Extra
     'back-translation check',
   );
 /**
- * Amazon Translate as a second reader, asked only about the words Nova doubted. One more scan on
- * ai_quota, given back if it fails; a word it reads back as its label is accepted.
+ * Amazon Translate as a second reader, asked only about the words Nova doubted. Counted on the
+ * checks quota, given back if it fails; a word it reads back as its label is accepted.
  */
 const translateWords = (uid: string, words: string[], language: string, extra: Extra) =>
   withQuota(
-    scan(uid),
+    checkQuota(uid),
     async () => {
       const { glosses, characters } = await askTranslateGlosses(translateClient, words, language);
       extra.translateChars = characters;
@@ -133,11 +166,11 @@ const translateWords = (uid: string, words: string[], language: string, extra: E
   );
 /**
  * The polysemy re-prompt (only when the gloss doubted a word): everyday home nouns for the physical
- * objects. One more scan on ai_quota, given back if it fails; when the cap is reached the doubts stand.
+ * objects. Counted on the checks quota, given back if it fails; when the cap is reached the doubts stand.
  */
 const everydayWords = (uid: string, objects: string[], language: string, extra: Extra) =>
   withQuota(
-    scan(uid),
+    checkQuota(uid),
     async () => {
       const { words, usage } = await askEverydayWords(bedrock, objects, language);
       extra.noun = usage;
@@ -174,20 +207,19 @@ export async function makeCards(uid: string, args: Partial<Args>): Promise<Resul
 
   if (!(await adjustQuota(uid, 'scan', 1, MAX_PER_DAY))) return fail('QUOTA_EXCEEDED');
   try {
-    const timing = { rekognition: 0, nova: 0, check: 0 };
+    const timing = { detect: 0, nova: 0, check: 0 };
     let candidates: Candidate[] = [];
+    let detected: Awaited<ReturnType<typeof findObjects>> | undefined;
+    const raster = decodeJpeg(photo);
     if (mode === 'scene') {
       const t = Date.now();
-      const { Labels = [] } = await rekognition.send(
-        new DetectLabelsCommand({ Image: { Bytes: photo }, MinConfidence: 70, MaxLabels: 30 }),
-      );
-      timing.rekognition = Date.now() - t;
-      candidates = pickCandidates(Labels);
+      detected = await findObjects(photo, raster);
+      timing.detect = Date.now() - t;
+      candidates = detected.candidates;
     }
     // One card from the whole photo: what "single" means, and the fallback when a scene has no objects.
     if (!candidates.length) candidates = [{ box: WHOLE_IMAGE, hints: [], score: 1 }];
 
-    const raster = decodeJpeg(photo);
     const crops = candidates.map((c) => cropJpeg(raster, c.box, c.box === WHOLE_IMAGE ? 512 : 256));
     const t = Date.now();
     const { named, tokens } = await nameCrops(candidates, crops, language);
@@ -221,6 +253,8 @@ export async function makeCards(uid: string, args: Partial<Args>): Promise<Resul
         event: 'makeCards',
         mode,
         candidates: candidates.length,
+        detected: detected?.counts,
+        detectTokens: detected?.usage,
         cards: cards.length,
         doubtful: cards.filter((x) => x.doubtful).length,
         ms: { total: Date.now() - started, ...timing },

@@ -134,7 +134,7 @@ export default function Report() {
         <h1 className="mr-auto text-2xl font-bold">Weekly report</h1>
         {children.length > 1 && (
           <label className="font-medium print:hidden">
-            Child{' '}
+            Person{' '}
             <select
               value={child.id}
               onChange={(e) => setParams({ child: e.target.value })}

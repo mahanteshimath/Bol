@@ -57,7 +57,7 @@ export function must<T>(res: { data: T; error: unknown }): T {
  */
 export async function adjustQuota(
   owner: string,
-  kind: 'scan' | 'speak' | 'report',
+  kind: 'scan' | 'check' | 'speak' | 'report',
   by: 1 | -1,
   max: number,
 ): Promise<boolean> {

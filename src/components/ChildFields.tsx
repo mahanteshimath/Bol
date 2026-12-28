@@ -4,7 +4,7 @@ import { LANGUAGES, type Language } from '../lib/grid';
 const languageOptions = Object.entries(LANGUAGES) as [Language, string][];
 const field = 'mt-1 block min-h-12 w-full rounded-xl border border-slate-300 px-3 text-lg';
 
-/** Name, age and languages, for adding a child and for editing one (read them with childInput). */
+/** Name, age and home language, for adding a person and for editing one (read them with childInput). */
 export function ChildFields({ child }: { child?: Child }) {
   return (
     <>
@@ -38,17 +38,6 @@ export function ChildFields({ child }: { child?: Child }) {
           defaultValue={child?.primaryLanguage ?? 'kn'}
           className={field}
         >
-          {languageOptions.map(([code, name]) => (
-            <option key={code} value={code}>
-              {name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="block font-medium">
-        Second language (optional)
-        <select name="secondLanguage" defaultValue={child?.secondLanguage ?? ''} className={field}>
-          <option value="">None</option>
           {languageOptions.map(([code, name]) => (
             <option key={code} value={code}>
               {name}

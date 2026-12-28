@@ -174,10 +174,10 @@ export default function Demo() {
             Pictures: Twemoji by Twitter and contributors (CC-BY 4.0). Breakfast photo: Unsplash,
             via Wikimedia Commons (CC0).
           </p>
-          <button type="button" onClick={context.reset} className="underline">
+          <button type="button" onClick={context.reset} className="min-h-12 pr-4 underline">
             Reset the demo
           </button>{' '}
-          <Link to="/" className="underline">
+          <Link to="/" className="inline-flex min-h-12 items-center underline">
             Back to start
           </Link>
         </footer>

@@ -215,6 +215,22 @@ export function freeCells(cards: readonly Placed[], columns: number, rows: numbe
   return free;
 }
 
+/** The same word however it was typed: "Cup", "cup " and "cups" are one. */
+export const wordKey = (label: string) => label.toLowerCase().trim().replace(/e?s$/, '');
+
+/**
+ * Which suggested cards start ticked: not the ones already on the board, and no more than the board
+ * has room for.
+ */
+export function defaultTicks(
+  labels: readonly string[],
+  onBoard: ReadonlySet<string>,
+  free: number,
+) {
+  let left = free;
+  return labels.map((label) => left > 0 && !onBoard.has(wordKey(label)) && left-- > 0);
+}
+
 /** Resizing never moves a card, so a size is only allowed if every placed card still fits. */
 export function canResize(cards: readonly Placed[], columns: number, rows: number) {
   return cards.every((c) => c.isCore || (c.gridRow < rows && c.gridCol < columns));

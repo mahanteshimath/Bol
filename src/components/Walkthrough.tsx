@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { alreadySeen, markSeen, SHOW_EVENT } from './walkthroughState';
 
-
 const STEPS = [
   {
     title: 'Welcome to Bol',
@@ -9,7 +8,7 @@ const STEPS = [
   },
   {
     title: '1. Add the person you care for',
-    body: 'Enter their first name, age (optional) and home language. Bol sets up a board with 8 everyday words like Yes, No, Help and Water.',
+    body: 'Enter their first name, age (optional) and home language. Bol sets up a board with 8 everyday words like Yes, No, Help and More.',
   },
   {
     title: '2. Snap a scene',
@@ -21,10 +20,9 @@ const STEPS = [
   },
   {
     title: '4. Edit cards and read the weekly report',
-    body: 'Rename or remove cards, or record your own voice. The weekly report shows which words are used most and how it is going.',
+    body: 'Change a card’s word, hide it, or record your own voice. The weekly report shows which words are used most and how it is going.',
   },
 ];
-
 
 /** A short first-login tour. Shows once per device, and the parent can skip it at any step. */
 export function Walkthrough() {

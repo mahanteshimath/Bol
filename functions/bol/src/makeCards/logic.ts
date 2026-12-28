@@ -4,8 +4,18 @@ import { isLoanword, normalizeWord } from './loanwords';
 
 /** Bounding box in 0–1 image coordinates (Rekognition's shape, lowercase keys). */
 export type Box = { left: number; top: number; width: number; height: number };
-/** `seen`: Rekognition's best confidence (0–1) for this box; 0 when there was no detection. */
-export type Candidate = { box: Box; hints: string[]; score: number; seen?: number };
+/**
+ * `seen`: Rekognition's best confidence (0–1) for this box; 0 when there was no detection.
+ * `vision`: the second detector (a vision model) found this object and gave it its first hint.
+ */
+export type Candidate = {
+  box: Box;
+  hints: string[];
+  score: number;
+  seen?: number;
+  vision?: boolean;
+};
+export type Detected = { name: string; box: Box };
 
 type RekLabel = {
   Name?: string;
@@ -17,10 +27,20 @@ type RekLabel = {
   }[];
 };
 
-export const MAX_CARDS = 8;
+export const MAX_CARDS = 10;
 const MIN_AREA = 0.01; // Smaller than 1% of the photo is too small to be a recognisable card.
 const MAX_AREA = 0.6; // Bigger than 60% is the backdrop (a table or wall), not a thing to point at.
 const MERGE_IOU = 0.6;
+// The vision model boxes spoons and fruit tightly, so it may go smaller than Rekognition's floor.
+const MIN_VISION_AREA = 0.004;
+// Two detectors draw the same object a little differently.
+const SAME_OBJECT_IOU = 0.5;
+// Words for a group or a backdrop: a child can't point at "food" or "decor".
+const GROUP_WORDS = new Set([
+  ...['food', 'utensil', 'utensils', 'cutlery', 'furniture', 'item', 'items', 'personal items'],
+  ...['object', 'objects', 'decor', 'decoration', 'surface', 'tablecloth', 'countertop'],
+  ...['kitchenware', 'tableware', 'light fixture'],
+]);
 
 // People and body parts are never labelled (privacy); room words are scenery, not cards.
 const SKIP = new Set([
@@ -77,6 +97,72 @@ export function pickCandidates(labels: readonly RekLabel[]): Candidate[] {
 }
 
 export const WHOLE_IMAGE: Box = { left: 0, top: 0, width: 1, height: 1 };
+/**
+ * The vision model's reply → named boxes. Each `{...}` object is read on its own, so a stray
+ * bracket or a reply cut off at the token limit loses one object instead of all of them.
+ */
+export function parseObjects(text: string): Detected[] {
+  const found: Detected[] = [];
+  for (const [literal] of text.matchAll(/\{[^{}]*\}/g)) {
+    try {
+      const o = JSON.parse(literal) as Record<string, unknown>;
+      // The model changes key names, even within one reply.
+      const label = o.name ?? o.label;
+      const raw = o.box ?? o.bbox ?? o.bbox_2d ?? o.bounding_box;
+      if (typeof label !== 'string' || !Array.isArray(raw) || raw.length !== 4) continue;
+      if (!raw.every((v) => typeof v === 'number' && Number.isFinite(v))) continue;
+      const [x1, y1, x2, y2] = (raw as number[]).map((v) => Math.min(Math.max(v, 0), 1000) / 1000);
+      const name = label.trim().toLowerCase().slice(0, 40);
+      const width = Math.abs(x2 - x1);
+      const height = Math.abs(y2 - y1);
+      if (name && width && height)
+        found.push({ name, box: { left: Math.min(x1, x2), top: Math.min(y1, y2), width, height } });
+    } catch {
+      // Not an object of ours.
+    }
+  }
+  return found;
+}
+/** "Cups" and "cup", "sticky notes" and "sticky note" are one card. */
+const singular = (w: string) =>
+  w
+    .toLowerCase()
+    .trim()
+    .replace(/(ss|ch|sh|x)es$/, '$1')
+    .replace(/([^s])s$/, '$1');
+/**
+ * Puts the two detectors together. An object both found comes first, then those only the vision
+ * model found (in its order, most prominent first), then those only Rekognition found. One card per
+ * name, so seven bowls on a thali don't use up the ten places.
+ */
+export function mergeCandidates(
+  rek: readonly Candidate[],
+  detected: readonly Detected[],
+): Candidate[] {
+  const both: Candidate[] = [];
+  const visionOnly: Candidate[] = [];
+  const unclaimed = [...rek];
+  for (const { name, box } of detected) {
+    const area = box.width * box.height;
+    if (SKIP.has(name) || GROUP_WORDS.has(name) || area < MIN_VISION_AREA || area > MAX_AREA)
+      continue;
+    const i = unclaimed.findIndex((c) => iou(c.box, box) > SAME_OBJECT_IOU);
+    if (i >= 0) {
+      const [c] = unclaimed.splice(i, 1);
+      both.push({ ...c, hints: [name, ...c.hints], vision: true });
+    } else if (![...both, ...visionOnly].some((c) => iou(c.box, box) > MERGE_IOU))
+      visionOnly.push({ box, hints: [name], score: area, seen: 0, vision: true });
+  }
+  const names = new Set<string>();
+  return [...both, ...visionOnly, ...unclaimed]
+    .filter((c) => {
+      const key = singular(c.hints[0] ?? '');
+      if (names.has(key)) return false;
+      names.add(key);
+      return true;
+    })
+    .slice(0, MAX_CARDS);
+}
 
 const CATEGORIES = ['people', 'actions', 'things', 'describing', 'social', 'places'] as const;
 const NamedCard = z.object({
@@ -375,9 +461,15 @@ export async function withQuota<T>(
   }
 }
 
-/** First check, free: Rekognition saw the same thing with high confidence and Nova was sure of its word. */
+/**
+ * First check, free: a detector saw the same thing (Rekognition with high confidence, or the vision
+ * model) and Nova was sure of its word.
+ */
 export const trusted = (s: Suggestion, c: Candidate | undefined) =>
-  !!c && (c.seen ?? 0) >= SEEN_OK && s.confidence >= NAMED_OK && agrees(s.label, c.hints);
+  !!c &&
+  (!!c.vision || (c.seen ?? 0) >= SEEN_OK) &&
+  s.confidence >= NAMED_OK &&
+  agrees(s.label, c.hints);
 
 /** "1 yes\n2 no" → [true, false]; a missing or unclear line counts as no. */
 export function parseVerdicts(text: string, count: number): boolean[] {

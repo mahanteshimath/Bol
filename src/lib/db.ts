@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
+import { voiceMonkey } from './alexa';
 import type { Board, Card, Child } from './api';
 import type { Day } from './stats';
 import type { UsageEvent } from './usage';
@@ -26,5 +27,6 @@ export const LAST_CHILD = 'bol:lastChild';
 /** Removes everything Bol keeps on this device (used on sign-out). */
 export async function clearDevice() {
   localStorage.removeItem(LAST_CHILD);
+  voiceMonkey.set(undefined); // Or the next family's sentences would be said on this family's Echo.
   await Promise.all(db.tables.map((t) => t.clear()));
 }

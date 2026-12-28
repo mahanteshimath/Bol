@@ -34,7 +34,10 @@ export default function Board() {
   useUsageSync();
 
   const toParent = (
-    <Link to="/app" className="mt-4 inline-block text-lg font-semibold underline">
+    <Link
+      to="/app"
+      className="mt-4 inline-flex min-h-12 items-center text-lg font-semibold underline"
+    >
       Go to caregiver home
     </Link>
   );

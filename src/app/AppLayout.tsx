@@ -3,6 +3,7 @@ import { WakeBanner } from '../components/WakeBanner';
 import { OfflineBadge } from '../components/OfflineBadge';
 import { Walkthrough } from '../components/Walkthrough';
 import { clearDevice } from '../lib/db';
+import { flushUsage } from '../lib/sync';
 import { AuthGate } from './AuthGate';
 
 const links = [
@@ -27,16 +28,16 @@ export default function AppLayout() {
                 to={l.to}
                 end={l.end}
                 className={({ isActive }) =>
-                  `rounded-lg px-3 py-2 text-sm font-medium ${isActive ? 'bg-slate-900 text-white' : 'text-slate-700'}`
+                  `inline-flex min-h-12 items-center rounded-lg px-3 text-base font-medium ${isActive ? 'bg-slate-900 text-white' : 'text-slate-700'}`
                 }
               >
                 {l.label}
               </NavLink>
             ))}
             <button
-              // The device copy of the board belongs to this parent: remove it before signing out.
-              onClick={() => void clearDevice().finally(signOut)}
-              className="rounded-lg px-3 py-2 text-sm text-slate-700"
+              // Send the taps still waiting, then remove the device copy: it belongs to this parent.
+              onClick={() => void flushUsage().then(clearDevice).finally(signOut)}
+              className="min-h-12 rounded-lg px-3 text-base text-slate-700"
             >
               Sign out
             </button>

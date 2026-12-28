@@ -6,7 +6,7 @@ const sections: [string, string[]][] = [
     [
       'Their first name, age and languages.',
       'The cards on the board: the words, the photos you take and the voice recordings you make.',
-      'How many times each card was tapped each day and at what time of day (morning, afternoon or evening). Bol never listens to the room.',
+      'How many times each card was tapped, by day and hour. Bol never listens to the room.',
       'The weekly reports, and the email addresses you share a board with.',
     ],
   ],
@@ -27,18 +27,26 @@ const sections: [string, string[]][] = [
   [
     'When a computer helps',
     [
-      'Snap a scene sends the photo to Amazon Rekognition to find things in it, and crops of it to Amazon Bedrock (Nova Lite) to name them in your language.',
+      'Snap a scene sends the photo to Amazon Rekognition and to Amazon Bedrock (Amazon Nova models, in US Regions) to find things in it, and crops of it to Nova to name them in your language.',
       "The weekly note sends the week's tap counts, the most-tapped words, and their first name and age to Amazon Bedrock. Bedrock does not keep prompts or use them to train models.",
+      'If Bol is unsure of a word, that word may be sent to Amazon Translate to check it.',
       'If a card has no recording, its word may be sent to Amazon Polly for a computer voice.',
-      'Amazon Rekognition and Amazon Polly can keep what they process to improve AWS services unless the account owner turns on an AWS "AI services opt-out policy". The README explains how.',
-      'Each of these has a small daily limit. The demo never calls any of them.',
+      'Amazon Rekognition, Amazon Translate and Amazon Polly can keep what they process to improve AWS services unless the account owner turns on an AWS "AI services opt-out policy". The README explains how.',
+      'Each of these has a daily limit. The demo never calls any of them.',
+    ],
+  ],
+  [
+    'Alexa, only if you turn it on',
+    [
+      'With the Bol Help skill linked, pressing HELP tells Amazon Alexa to ring your Echo devices.',
+      'With a Voice Monkey token added, finished sentences, and the name on a HELP call, are sent to Voice Monkey (a separate company) so your Echo can say them. The token stays on that phone and is removed when you sign out.',
     ],
   ],
   [
     'Deleting',
     [
       'Settings → Delete everything removes every person, board, card, photo, recording, report and share you made, the copy on your phone, and your sign-in. It cannot be undone.',
-      'A daily counter used for the limits above holds no names, words or pictures and deletes itself within 3 days.',
+      'A daily counter used for the limits above holds no names, words or pictures. It is removed within two weeks, or at once when you delete everything.',
     ],
   ],
 ];
@@ -46,7 +54,7 @@ const sections: [string, string[]][] = [
 export default function Privacy() {
   return (
     <main className="mx-auto max-w-2xl space-y-6 p-6">
-      <Link to="/" className="font-semibold underline">
+      <Link to="/" className="inline-flex min-h-12 items-center font-semibold underline">
         ← Bol
       </Link>
       <h1 className="text-3xl font-bold">Privacy, in plain words</h1>
