@@ -66,7 +66,7 @@ The first run without the filter returned a net total of about $0.00 (-$0.000001
 - Nova Lite at $0.04 is the one line that is Bol's AI model, measured from usage types, not estimated.
 - The Cost Explorer API itself shows $0.10 of this account's charges (`AWS Cost Explorer`, API calls), so each re-run of these commands adds a fraction of a cent.
 - Amplify usage from `aws amplifygen3 app get --app bol`: backend status READY, **2.41 BCU-hours used this month** (allowance 100), last used 24 Dec 02:55 IST. The CLI has no usage or storage command for hosting vCPU-hours, data transfer or request counts; check the Amplify console (Billing, Usage) for those.
-- Compared with the per-family numbers above: the measured Bol-only spend is about $1.57 for a month of building, testing and verifying, which is below the $5 Bol budget (`bol-5usd`) and and one family's worst-case daily-limit cost above is about $2.80 a month ($1.35 scans + $1.44 voices + a few cents of reports).
+- Compared with the per-family numbers above: the measured Bol-only spend is about $1.57 for a month of building, testing and verifying, which is below the $5 Bol budget (`bol-5usd`) and one family's worst-case daily-limit cost above is about $3.30 a month ($1.80 scans + $1.44 voices + a few cents of word checks and reports).
 
 ## Card word check, 24 Dec 2026 (measured)
 

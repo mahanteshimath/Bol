@@ -8,7 +8,7 @@ Bol is a communication tool for families. It is not therapy and does not diagnos
 
 Read the story behind it on AWS Builder Center: [Bol: a talking board built from their own world](https://builder.aws.com/project/3NpCaU0BkBWOrAAc4w9Hexb6gpg/bol-a-talking-board-built-from-their-own-world).
 
-[![Watch the Bol demo on YouTube](https://img.youtube.com/vi/l8xkL36WP2w/hqdefault.jpg)](https://youtu.be/l8xkL36WP2w)
+[![Watch the Bol demo on YouTube](https://img.youtube.com/vi/Z1exoJ1osH4/hqdefault.jpg)](https://youtu.be/Z1exoJ1osH4)
 
 <p>
   <img src="brag-output/BOL.gif" width="250" alt="Screen recording of Bol on a phone: sign in, photograph a computer mouse, accept the suggested Hindi card माउस (mouse), then tap it on the board to speak">
@@ -21,7 +21,7 @@ Read the story behind it on AWS Builder Center: [Bol: a talking board built from
 | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | Live app (Amplify Gen 3 production) | https://bol.amplify.app                                                                                                          |
 | Live demo (no account)              | https://bol.amplify.app/demo                                                                                                     |
-| Demo video                          | https://youtu.be/l8xkL36WP2w (under 3 minutes, with voiceover)                                                                   |
+| Demo video (2:59)                   | [Youtube_Video](https://youtu.be/Z1exoJ1osH4) (with voiceover)                                                                   |
 | Phone screen recording (GIF)        | [brag-output/BOL.gif](brag-output/BOL.gif) (97 s, no audio)                                                                      |
 | Article                             | [AWS Builder Center](https://builder.aws.com/project/3NpCaU0BkBWOrAAc4w9Hexb6gpg/bol-a-talking-board-built-from-their-own-world) |
 | How it was built                    | [docs/AGENT_TOOLKIT.md](docs/AGENT_TOOLKIT.md), step by step with the AWS Agent Toolkit                                          |

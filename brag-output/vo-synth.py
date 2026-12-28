@@ -21,11 +21,11 @@ LINES = {
     "vo13b": "Now the rows light up, one by one. One press on a big switch picks the row. One more picks the word.",
     "vo14a": "Can't press at all? Rest a head mouse, or your eyes, on a card, and it picks itself.",
     "vo14b": "And if something's wrong, help sounds an alarm.",
-    "vo15": "Today, a Voice Monkey token lets Alexa speak each sentence, room to room. Coming next: help that rings every Echo in the house.",
+    "vo15": "Today, a Voice Monkey token lets Alexa speak each sentence, room to room. And with the Bol Alexa skill linked, help rings every Echo in the house.",
     "vo08": "Every Sunday, a weekly report: two hundred fourteen messages, up twenty two percent, eleven new words. Share it with a therapist, read only, for ninety days.",
     "vo09": "It works offline, installs like an app, and speaks six languages, from Kannada to Marathi.",
-    "vo10": "Lock the board so nothing changes by accident. A carer holds three seconds to unlock. One tap deletes everything.",
-    "vo11": "Under the hood: Amplify Gen 3, Postgres, and a Node J S twenty-four API on Amplify compute, with Rekognition, Bedrock and Polly. The Basic plan is free. A scene costs a sixth of a cent, and quotas cap a family near two dollars eighty a month. Accessibility: one hundred.",
+    "vo10": "Lock the board so nothing changes by accident. A carer holds three seconds to unlock. One button deletes everything.",
+    "vo11": "Under the hood: Amplify Gen 3, Postgres, and a Node J S twenty-four API on Amplify compute, with Rekognition, Bedrock and Polly. The Basic plan is free. A scene costs a fifth of a cent, and quotas cap a family near three dollars thirty a month. Accessibility: one hundred.",
     "vo12": "Bol. A voice built from your own world. My entry for the AWS Amplify Your Ideas Competition. Try the demo.",
 }
 # Dense lines read slightly faster so the cut stays under 2:55.
