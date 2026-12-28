@@ -62,7 +62,7 @@ Run 24 Dec 19:17:39 to 19:18:40: **3 passed** (`playwright.txt`). The three test
 
 - The first Lighthouse pass on the first production deployment scored `/demo` accessibility **98** (3 runs). Two audits failed: `label-content-name-mismatch` (a card's accessible name "पानी, water" had a comma the visible text doesn't) and `landmark-one-main` (no `<main>` on `/demo`). The old preview build scores the same 98 with the same two audits under this Lighthouse version, so they were not caused by this change. Fixed in `qiu0i6ansn` (name without the comma; `<main>` around the demo), and re-measured as 100 above.
 - `/demo` performance is lower than the 87–93 recorded on 23 Dec. The old preview build, measured in the same session with the same tool (19:27 to 19:28), scored **81, 82, 83** with TBT 280–340 ms, so the lower numbers come from the tool and network, not this change (the new build scored 78–84).
-- Speed Index (6.3 to 10.6 s) is inflated by this network's slow document timing; see the note in AGENT_TOOLKIT.md.
+- Speed Index (6.3 to 10.6 s) is inflated by this network's slow document timing: Lighthouse reports about 5.8 s for the document, while curl measures 0.3 s warm and 1.3 s cold.
 
 ### Unit tests and build (24 Dec 2026, local)
 

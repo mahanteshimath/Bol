@@ -17,15 +17,15 @@ Read the story behind it on AWS Builder Center: [Bol: a talking board built from
   <img src="docs/proof/demo-report.png" width="250" alt="A weekly report: taps, new words and two-word sentences against last week, with bar charts">
 </p>
 
-|                                     |                                                                                                                                     |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Live app (Amplify Gen 3 production) | https://bol.amplify.app                                                                                                             |
-| Live demo (no account)              | https://bol.amplify.app/demo                                                                                                        |
-| Demo video                          | https://youtu.be/l8xkL36WP2w (under 3 minutes, with voiceover)                                                                      |
-| Phone screen recording (GIF)        | [brag-output/BOL.gif](brag-output/BOL.gif) (97 s, no audio)                                                                         |
+|                                     |                                                                                                                                  |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Live app (Amplify Gen 3 production) | https://bol.amplify.app                                                                                                          |
+| Live demo (no account)              | https://bol.amplify.app/demo                                                                                                     |
+| Demo video                          | https://youtu.be/l8xkL36WP2w (under 3 minutes, with voiceover)                                                                   |
+| Phone screen recording (GIF)        | [brag-output/BOL.gif](brag-output/BOL.gif) (97 s, no audio)                                                                      |
 | Article                             | [AWS Builder Center](https://builder.aws.com/project/3NpCaU0BkBWOrAAc4w9Hexb6gpg/bol-a-talking-board-built-from-their-own-world) |
-| How it was built                    | [docs/AGENT_TOOLKIT.md](docs/AGENT_TOOLKIT.md), step by step with the AWS Agent Toolkit                                             |
-| Architecture, cost                  | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/COST.md](docs/COST.md)                                                          |
+| How it was built                    | [docs/AGENT_TOOLKIT.md](docs/AGENT_TOOLKIT.md), step by step with the AWS Agent Toolkit                                          |
+| Architecture, cost                  | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/COST.md](docs/COST.md)                                                       |
 
 ## The problem
 
@@ -50,7 +50,7 @@ Bol (बोल) means "speak". The aim is that a person who can't talk says what
 
 Where Avaz and Jellow add photo cards one at a time, Bol starts from the child's real things:
 
-- **Snap a scene.** One photo of the breakfast table can become several cards at once, up to 8. On the 12-scene production benchmark it averaged about 2 cards a photo, so a parent usually takes two or three snaps to fill a row. Amazon Rekognition finds the things in the photo, and Amazon Nova Lite names each one in the home language and in English. Priya ticks the cards she wants, fixes a word if needed, and the cards are on the board.
+- **Snap a scene.** One photo of the breakfast table can become several cards at once, up to 10. Amazon Rekognition and Amazon Nova 2 Lite both look for things in the photo, and Amazon Nova Lite names each one in the home language and in English. On the 12 benchmark photos, run locally on 28 Dec 2026, this gave about 5.5 suggestions a photo; Rekognition alone gave about 2. Priya ticks the cards she wants, fixes a word if needed, and the cards are on the board. Words can be changed later too.
 - **Amma's voice.** Each card plays a recording of up to 3 seconds that Priya makes by pressing and holding the record button. Bol doesn't clone voices. Until a card has a recording, a computer voice (Amazon Polly) fills in.
 - **Sentence strip.** Tapped cards line up in a strip of up to 6 words. **Speak** says the whole sentence, with buttons to undo the last word or clear the strip.
 - **Core words ready from day one.** Every new board starts with core words (_I want_, _more_, _stop_, _help_, _all done_, _yes_, _no_, _go_) in the home language. Cards are colour-coded by kind: people, actions, things, describing, social and places.
@@ -86,7 +86,7 @@ flowchart LR
   UI <-->|offline board, media and queued taps| IDB[(IndexedDB)]
   API -->|S3 presigned URLs| S3[(Private media bucket)]
   API --> REK[Amazon Rekognition]
-  API --> BED[Amazon Bedrock<br/>Nova Lite]
+  API --> BED[Amazon Bedrock<br/>Nova Lite and Nova 2 Lite]
   API --> POL[Amazon Polly]
   API --> TR[Amazon Translate<br/>second reader for card words]
   T[Therapist] -->|verified email, active 90-day share| API
@@ -97,14 +97,14 @@ flowchart LR
 
 Amplify Gen 3 provides the website, Better Auth, PostgreSQL and the Data API. Bol's Node.js 24 compute serves its API; it calls AWS AI services and signs private S3 media URLs after checking the caller. The external bridge (`infra/bridge.yaml`, deployed as the `bol-bridge-production` and `bol-bridge-preview` stacks) runs the Sunday report on an EventBridge Scheduler schedule and forwards the **Bol Help** Alexa Smart Home skill's directives to production's `/api/alexa/directive` ([docs/ALEXA.md](docs/ALEXA.md)). Card suggestions are checked against a household word list, and any word still in doubt is read back by Nova Lite and Amazon Translate; a word nobody can confirm is shown in English and marked "Check this word" for the parent.
 
-| Service                               | Bol uses it for                                                                                |
-| ------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| AWS Amplify Gen 3                     | Hosting, Node.js compute, Better Auth, PostgreSQL and the Data API                             |
-| PostgreSQL RLS                        | Owner-only tables, share metadata, and server-only quota/Alexa tables                          |
-| Amazon S3                             | Private photos and recordings, accessed with short-lived presigned URLs                        |
-| Rekognition, Bedrock Nova Lite, Polly | Scene cards, coach notes, and fallback speech                                                  |
-| Amazon Translate                      | Second reader for doubted card words (production)                                              |
-| EventBridge Scheduler + bridge Lambda | Sunday report schedule; Alexa Smart Home forwarding for the Bol Help skill (production)        |
+| Service                               | Bol uses it for                                                                         |
+| ------------------------------------- | --------------------------------------------------------------------------------------- |
+| AWS Amplify Gen 3                     | Hosting, Node.js compute, Better Auth, PostgreSQL and the Data API                      |
+| PostgreSQL RLS                        | Owner-only tables, share metadata, and server-only quota/Alexa tables                   |
+| Amazon S3                             | Private photos and recordings, accessed with short-lived presigned URLs                 |
+| Rekognition, Bedrock Nova, Polly      | Scene cards (Nova Lite and Nova 2 Lite), coach notes, and fallback speech               |
+| Amazon Translate                      | Second reader for doubted card words (production)                                       |
+| EventBridge Scheduler + bridge Lambda | Sunday report schedule; Alexa Smart Home forwarding for the Bol Help skill (production) |
 
 More detail, including the three main flows and the design decisions, is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
@@ -118,27 +118,60 @@ The commands assume a checkout of this repo.
 - The latest AWS CLI v2, with credentials for the account and `us-east-1`.
 - Docker or Finch only when using the local Amplify backend.
 
-### Deploy to preview
+### Run it on your machine
+
+The database and sign-in run locally in Docker. Photos, recordings and the AI calls use your AWS account, so you need one private S3 bucket (step 1 below) and Bedrock access to Amazon Nova Lite and Nova 2 Lite.
 
 ```powershell
 npm ci
 $env:AWS_PROFILE = "your-profile"
-aws amplifygen3 app list --region us-east-1
+aws amplifygen3 local run            # terminal 1: Postgres, sign-in, Data API and the web app on http://localhost:5173
+```
+
+```powershell
+# terminal 2: the Bol API. Copy .env.example to .env.local first and set MEDIA_BUCKET.
+$env:AWS_PROFILE = "your-profile"
+npm run api
+```
+
+Sign-up emails arrive at the local mail catcher, http://localhost:8025. `/demo` needs none of this.
+
+### Deploy to preview
+
+**1. Media bucket** (once). Private, with CORS for your site and for local development:
+
+```powershell
+$account = aws sts get-caller-identity --query Account --output text
+$bucket = "bol-media-$account"
+aws s3api create-bucket --bucket $bucket --region us-east-1
+aws s3api put-public-access-block --bucket $bucket --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
+'{"CORSRules":[{"AllowedOrigins":["http://localhost:5173","https://*.amplify.app"],"AllowedMethods":["GET","PUT"],"AllowedHeaders":["*"]}]}' | Set-Content cors.json
+aws s3api put-bucket-cors --bucket $bucket --cors-configuration file://cors.json
+```
+
+**2. App and variables** (once). `MEDIA_BUCKET` is required; `BRIDGE_SECRET` (32+ random characters) only for the Sunday report and Alexa:
+
+```powershell
+aws amplifygen3 create --name bol --region us-east-1
+aws amplifygen3 var set MEDIA_BUCKET $bucket -e preview --region us-east-1
+# Secrets are read from standard input. In bash (no trailing newline):
+#   printf %s "$BRIDGE_SECRET" | aws amplifygen3 var set BRIDGE_SECRET --secret -e preview
+```
+
+**3. Permissions** (once). The server code needs the S3, Rekognition, Bedrock and Polly actions in [infra/compute-role-policy.json](infra/compute-role-policy.json). Add `translate:TranslateText` (see the production policy) to use Amazon Translate as the second reader for doubted words; without it Nova checks them alone. Put your account ID and bucket name in a copy of it, attach it to a role for this environment, and select that role with `aws amplifygen3 env edit --role-arn <role> --role-permissions-mode full -e preview`.
+
+**4. Deploy:**
+
+```powershell
 npm run build
 aws amplifygen3 deploy --region us-east-1
 ```
 
-`deploy` targets `preview` by default. It applies the SQL migrations and prints the URL. A `production` deploy needs its own media bucket and secrets first, and a least-privilege compute role.
+`deploy` targets `preview` by default. It applies the SQL migrations and prints the URL. A `production` deploy needs its own bucket, secrets and role ([infra/compute-role-policy.production.json](infra/compute-role-policy.production.json)).
 
 The SPA fallback and client route rewrites are already in `amplify.jsonc`, so no console rewrite rule is needed. Add a route there if a new client-side path needs direct navigation.
 
-### Run locally
-
-```powershell
-aws amplifygen3 local run
-```
-
-This starts the local backend and the Vite dev server. For API-only development, `.env.example` documents the local environment values for `npm run dev` and `npm run api`; never commit `.env.local` or `.secrets/`.
+Never commit `.env.local` or `.secrets/`.
 
 ### Verify
 
@@ -155,14 +188,16 @@ The `scripts/verify-*.ts` checks create and delete temporary preview users and d
 
 ### Settings you might change
 
-| What                                     | Where                                                            | Default                 |
-| ---------------------------------------- | ---------------------------------------------------------------- | ----------------------- |
-| Bedrock model                            | `NOVA_MODEL_ID` in `functions/bol/src/makeCards/config.ts`       | `amazon.nova-lite-v1:0` |
-| Scans per parent per day                 | `MAX_PER_DAY` in `functions/bol/src/makeCards/config.ts`         | 30                      |
-| Computer-voice words per parent per day  | `MAX_PER_DAY` in `functions/bol/src/speakFallback/handler.ts`    | 300                     |
-| "Generate report now" per parent per day | `MAX_NOW_PER_DAY` in `functions/bol/src/weeklyReport/handler.ts` | 3                       |
-| Therapist share length                   | `functions/bol/src/sharedAccess/access.ts`                       | 90 days                 |
-| Prompts                                  | `docs/ai-prompts/`                                               |                         |
+| What                                     | Where                                                            | Default                      |
+| ---------------------------------------- | ---------------------------------------------------------------- | ---------------------------- |
+| Naming and checking model                | `NOVA_MODEL_ID` in `functions/bol/src/makeCards/config.ts`       | `amazon.nova-lite-v1:0`      |
+| Second object detector (empty = off)     | `DETECT_MODEL_ID` variable                                       | `us.amazon.nova-2-lite-v1:0` |
+| Photos per parent per day                | `MAX_PER_DAY` in `functions/bol/src/makeCards/config.ts`         | 30                           |
+| Word checks per parent per day           | `MAX_CHECKS_PER_DAY` in `functions/bol/src/makeCards/config.ts`  | 120                          |
+| Computer-voice words per parent per day  | `MAX_PER_DAY` in `functions/bol/src/speakFallback/handler.ts`    | 300                          |
+| "Generate report now" per parent per day | `MAX_NOW_PER_DAY` in `functions/bol/src/weeklyReport/handler.ts` | 3                            |
+| Therapist share length                   | `functions/bol/src/sharedAccess/access.ts`                       | 90 days                      |
+| Prompts                                  | `docs/ai-prompts/`                                               |                              |
 
 ## Quality
 
@@ -181,7 +216,7 @@ The `scripts/verify-*.ts` checks create and delete temporary preview users and d
 
 - Card-word accuracy on production, 24 Dec 2026 (`scripts/bench-cards.ts`, 12 CC0 multi-object scenes, 1 of them an Indian home): 95.7% of the home-language words shown were correct (45/47), and 97.2% (35/36) on held-out words. A native Hindi and Kannada speaker marked all 42 words she reviewed correct (Hindi 23/23, Kannada 19/19). The word check catches 5 of 7 wrong meanings on the photos; the other two are objects the vision step named wrong. Median 7.1 s from upload to suggestions. The full run cost $0.04. See [docs/BENCHMARK.md](docs/BENCHMARK.md).
 
-- Tap targets are at least 48 px, and every card has a screen-reader label in both languages. axe (WCAG 2.1 AA) finds no issues on the signed-in pages.
+- Cards and board buttons are at least 48 px, and every card has a screen-reader label in both languages. axe (WCAG 2.1 AA) finds no issues on the signed-in pages.
 
 ## Cost
 
@@ -192,7 +227,7 @@ Amplify Gen 3's Basic plan is $0/month within its allowances. S3, Rekognition, B
 The Gen 3 [privacy page](https://bol.amplify.app/privacy) says this in plain words for parents:
 
 - Every row is owner-only. Photos and recordings sit under the parent's own S3 prefix, with no public links. Only a therapist the parent shares with can see that one board and its latest report, read-only, for 90 days.
-- The AI services see only what they need: a scene photo (Rekognition, Nova Lite), a single word (Polly), and the week's tap counts, top words, first name and age (Nova Lite). The demo calls none of them.
+- The AI services see only what they need: a scene photo (Rekognition, Amazon Nova), a single word (Polly, and Translate when Bol doubts it), and the week's tap counts, top words, first name and age (Nova Lite). Voice Monkey receives sentences only if the parent adds a token. The demo calls none of them.
 - **Settings → Delete everything** removes every row, file and the copy on the phone, and then the sign-in itself.
 - Bedrock doesn't keep prompts or use them for training. Rekognition and Polly may keep content to improve AWS services unless the account opts out. To opt out, attach an [AI services opt-out policy](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_ai-opt-out.html) from your AWS Organizations management account (an account on its own can create an organization of one):
 
@@ -208,7 +243,7 @@ The Gen 3 [privacy page](https://bol.amplify.app/privacy) says this in plain wor
 
 ## Built with the AWS Agent Toolkit
 
-Bol was built step by step in VS Code with the **AWS Agent Toolkit `aws-amplify` skill**. [docs/AGENT_TOOLKIT.md](docs/AGENT_TOOLKIT.md) records, for every step, which skill references were used, what changed, where the build departed from the plan and why, and how it was verified.
+Bol was built step by step in VS Code and Kiro IDE with the **AWS Agent Toolkit `aws-amplify` skill**. [docs/AGENT_TOOLKIT.md](docs/AGENT_TOOLKIT.md) records which skill references were used, what changed, where the build departed from the plan and why, and how it was verified.
 
 ## Contributing and licence
 

@@ -1,8 +1,8 @@
 # Card-naming prompt
 
-Used by the `makeCards` function (`amplify/functions/makeCards/prompt.ts`) with Amazon Nova Lite through the Bedrock Converse API. The two blocks below are the exact text sent. `logic.test.ts` fails if this file and the code drift apart.
+Used by `/api/make-cards` (`functions/bol/src/makeCards/prompt.ts`) with Amazon Nova models through the Bedrock Converse API. The blocks below are the exact text sent. `logic.test.ts` fails if this file and the code drift apart.
 
-Placeholders: `{{language}}` is the person's home-language code (for example `kn`), `{{languageName}}` its English name (for example `Kannada`), and `{{hints_json}}` the Rekognition label names for each crop, in crop order. Each crop is sent as an image block labelled `image_N:` just before the user text.
+Placeholders: `{{language}}` is the person's home-language code (for example `kn`), `{{languageName}}` its English name (for example `Kannada`), and `{{hints_json}}` the detectors' names for each crop, in crop order. Each crop is sent as an image block labelled `image_N:` just before the user text.
 
 Call settings: `temperature` 0, `maxTokens` 1000. If the reply isn't valid JSON for the schema, the call is retried once at temperature 0.3. The reply is validated with zod; unknown categories become `things`, and a missing `labelLocal` becomes an empty string the parent can fill in.
 
@@ -24,13 +24,21 @@ Rules:
 ## User
 
 ```text
-Language: {{language}} ({{languageName}}). Crops in order: [image_1, image_2, ...]. Rekognition hints (may be wrong): {{hints_json}}.
+Language: {{language}} ({{languageName}}). Crops in order: [image_1, image_2, ...]. Detector hints (may be wrong): {{hints_json}}.
 Return: {"cards":[{"index":1,"label":"...","labelLocal":"...","category":"things","confidence":0.0,"skip":false}]}
+```
+
+## Detect
+
+The second detector for scene photos (`askObjects` in `nova.ts`), sent with the whole photo to Amazon Nova 2 Lite (`DETECT_MODEL_ID`, `temperature` 0, `maxTokens` 900) at the same time as Rekognition `DetectLabels`. `mergeCandidates` in `logic.ts` puts the two results together: objects both found first, then those only Nova 2 Lite found, then those only Rekognition found, one per name, at most 10. If the call is refused or fails, Rekognition's boxes are used alone.
+
+```text
+This photo is from a home. Find the separate physical objects in it that someone could point at to ask for or talk about. Give each its specific everyday name in one or two words, such as spoon or bowl, never a group word such as food, utensils, furniture, items or decor. Include small objects. List each kind of object once, choosing its clearest example. Leave out people, body parts, walls, floor, ceiling, windows and the table or surface things are resting on. At most 10, the most prominent first. Return ONLY JSON: {"objects":[{"name":"spoon","box":[120,340,480,610]}]}. Every box is exactly four integers from 0 to 1000: left, top, right, bottom.
 ```
 
 ## Check
 
-The self-check (`selfCheck` in `logic.ts`). A card is trusted without it when Rekognition saw the box at 80% or more, Nova's own confidence is 0.6 or more, and Nova's word matches one of Rekognition's labels for the box. Every other card's crop is sent again as `image_N:` with this text, in one call (`temperature` 0, `maxTokens` 100). `{{pairs}}` is `image_1: "tumbler", image_2: "roti"`. A "no", or a missing line, marks the card "check this word" for the parent. The call counts as one more scan against `ai_quota`; if the quota is spent or the call fails, the unchecked cards are marked instead.
+The self-check (`selfCheck` in `logic.ts`). A card is trusted without it when a detector saw the object (Rekognition at 80% or more, or Nova 2 Lite), Nova's own confidence is 0.6 or more, and Nova's word matches one of the detectors' names for the box. Every other card's crop is sent again as `image_N:` with this text, in one call (`temperature` 0, `maxTokens` 100). `{{pairs}}` is `image_1: "tumbler", image_2: "roti"`. A "no", or a missing line, marks the card "check this word" for the parent. The call counts as one more scan against `ai_quota`; if the quota is spent or the call fails, the unchecked cards are marked instead.
 
 ```text
 Each image above was labelled for a child's picture card. Does each image clearly show the labelled thing? {{pairs}}.

@@ -40,11 +40,11 @@ The `/api` endpoints run in Amplify Gen 3's single Node.js 24 compute function, 
 | Media        | Private S3 bucket, keys `media/{userId}/`, presigned URLs from `/api/media/sign`                                                                           | `functions/bol/src/app.ts`                           |
 | Schedule     | EventBridge Scheduler → bridge Lambda → `/api/cron/weekly`                                                                                                 | `infra/bridge.yaml`                                  |
 
-The API reaches the Data API two ways: as the user (it forwards the browser's Better Auth JWT, so RLS applies exactly as in the app) and as `service_role` (SigV4) for server-only tables and cross-owner work, where every query filters by owner explicitly. The API verifies tokens against the backend's JWKS.
+The browser calls the Data API as the signed-in user, so RLS applies. The Bol API verifies the caller's token against the backend's JWKS and then uses the Data API as `service_role` (SigV4), which bypasses RLS, so every query it makes for a user filters by owner explicitly.
 
 ## The three main flows
 
-**Scene → board.** The phone shrinks the photo to a JPEG and uploads it with a short-lived URL to `media/{userId}/scenes/`. It calls `POST /api/make-cards` with its Better Auth token. The compute API checks ownership, spends quota through one atomic Postgres operation, uses Rekognition for boxes and Nova Lite for names, then returns suggestions. The parent reviews them; the browser crops saved cards from the same photo.
+**Scene → board.** The phone shrinks the photo to a JPEG and uploads it with a short-lived URL to `media/{userId}/scenes/`. It calls `POST /api/make-cards` with its Better Auth token. The compute API checks ownership, spends quota through one atomic Postgres operation, finds objects with Rekognition and Nova 2 Lite together, names each with Nova, then returns suggestions. The parent reviews them; the browser crops saved cards from the same photo.
 
 **Offline board and sync.** The board, its photos and its recordings are copied into IndexedDB, and recordings are decoded into memory when the board opens, so a tap speaks with no network. Taps and sentences queue on the phone and merge into that day's `usage_days` row every 60 seconds, on reconnect and on reopen. They leave the queue only after the row is saved. Child mode sits outside the sign-in screen, so an expired token offline never shows a login page.
 
@@ -53,7 +53,7 @@ The API reaches the Data API two ways: as the user (it forwards the browser's Be
 ## Design decisions
 
 - **Cards never move.** A child who can't read finds "water" by where it is. Nothing reorders, sorts or reflows the grid: not a tap, not glow, not a resize (a size that would push a card off is disabled), not a new card (it takes the next free cell). Frequent cards glow in place instead. `BoardGrid.test.tsx` and `grid.test.ts` guard this.
-- **Rekognition for boxes, Nova for words.** Rekognition gives pixel boxes for everyday objects for $0.001 a photo, but its labels are generic English ("Cutlery"). Nova Lite sees each crop and names it in the family's language ("चम्मच"), which no Rekognition label can do. The split also keeps the expensive call small: one Nova request per scene, with only the crops.
+- **Two detectors for boxes, Nova for words.** Rekognition gives pixel boxes for $0.001 a photo, but only for a limited set of object types, so a kitchen table often came back with three. Nova 2 Lite looks at the same photo and boxes the rest (spoons, jars, a mortar, small bowls). Nova then sees each crop and names it in the family's language ("चम्मच"). On the 12 benchmark photos this went from about 2 suggestions a photo to more than 5.
 - **The browser never calls an AI service.** Rekognition, Bedrock and Polly calls are in the server API. It verifies the caller's signed token and checks ownership in the database; atomic daily quotas live in the server-only `ai_quota` table. A failed call is refunded.
 - **The demo makes no AI or backend calls.** `/demo` is static files generated once by `scripts/build-demo-assets.ts`, and `e2e/demo.spec.ts` fails if it requests anything outside its own origin. A judge, or a curious parent, can't run up a bill or see anyone's data.
 - **Owner-only data.** PostgreSQL RLS restricts normal tables to `(select auth.uid())`, and media keys are scoped to `media/{userId}/`. The API checks active shares, verified email and expiry on every therapist request, then returns a read-only bundle with 15-minute photo links. The API's server-only database client bypasses RLS, so its queries explicitly filter by owner.
@@ -64,7 +64,7 @@ The API reaches the Data API two ways: as the user (it forwards the browser's Be
 
 ### Auth and roles
 
-- Better Auth email + password with verification, through `@aws-amplifygen3/backend-client-js` (`src/lib/backend.ts`). A small sign-in / sign-up / reset form keeps the earlier look.
+- Better Auth email + password with verification, through `@aws-amplifygen3/backend-client-js` (`src/lib/backend.ts`). The app has its own small sign-in, sign-up and reset form.
 - There are no triggers on `auth.user` in Gen 3, so the app upserts the caller's `profiles` row (role `parent`) on first sign-in; RLS allows only your own row.
 - **Child mode** (`/app/board`) is outside the sign-in screen: it reads the board from IndexedDB, then syncs, so an expired token offline never shows a login page.
 
@@ -86,20 +86,20 @@ The API reaches the Data API two ways: as the user (it forwards the browser's Be
 
 ### Snap a scene (`POST /api/make-cards`)
 
-1. **Browser** shrinks the photo to a JPEG of at most 2048 px (Rekognition accepts JPEG and PNG only) and uploads it to `media/{userId}/scenes/`, tagging the object with the owner's id.
-2. **API checks**: the child's `owner` is the caller; the photo's key is under the caller's prefix and its `owner` metadata matches; then one unit of the daily quota is spent with a single conditional upsert (30 per day per parent; a failed scan is refunded).
-3. **Rekognition** `DetectLabels` (confidence ≥ 70, up to 30 labels). Only labels with a bounding box count. People, body parts and room words are dropped, boxes under 1% or over 60% of the photo are dropped, boxes with IoU > 0.6 are merged, and the 8 best by confidence × area are kept. If nothing is left (or the mode is `single`) the whole photo becomes one card.
+1. **Browser** shrinks the photo to a JPEG of at most 2048 px (Rekognition accepts JPEG and PNG only) and uploads it to `media/{userId}/scenes/`.
+2. **API checks**: the child's `owner` is the caller and the photo's key is under the caller's prefix; then one unit of the daily quota is spent with a single conditional upsert (30 photos per day per parent; a failed scan is refunded). The word checks have their own counter (120 a day).
+3. **Two detectors run at once.** Rekognition `DetectLabels` (confidence ≥ 70, up to 30 labels; only labels with a bounding box count) and Nova 2 Lite through the `us.` inference profile. People, body parts, room and group words are dropped, as are specks and backdrops. Objects both found come first, then Nova's, then Rekognition's; one card per name, at most 10. If the Nova call is refused, Rekognition is used alone. If nothing is left (or the mode is `single`) the whole photo becomes one card.
 4. **Crops** are cut in the server with `jpeg-js` (pure JavaScript) because Nova needs to see each object. The parent's saved cards are cropped again in the browser, so the API never returns image data.
 5. **Nova Lite** names every crop in one Converse call using `docs/ai-prompts/card-naming.md`. The reply is validated with zod and retried once if it can't be parsed.
 6. The result is `{ error?, cards: [{ box, label, labelLocal, category, confidence }] }`. Known refusals come back as `error` (`QUOTA_EXCEEDED`, `NOT_FOUND`, `BAD_REQUEST`, `FAILED`).
 
-The parent reviews the suggestions on `/app/snap` (tick, rename, recolour, draw a missing box), then the cards take the next free cells and `/app/edit?queue=…` steps through recording a voice for each. If the scan can't run (quota, network, timeout), the same screen lets the parent draw a box and type the word by hand. The model ID lives in one constant, `NOVA_MODEL_ID` in `functions/bol/src/makeCards/config.ts`.
+The parent reviews the suggestions on `/app/snap` (tick, rename, recolour, draw a missing box), then the cards take the next free cells and `/app/edit?queue=…` steps through recording a voice for each. If the scan can't run (quota, network, timeout), the same screen lets the parent draw a box and type the word by hand. The model IDs live in `functions/bol/src/makeCards/config.ts` (`NOVA_MODEL_ID`, `DETECT_MODEL_ID`, `NAME_MODEL_ID`).
 
 ### Computer voice (`POST /api/speak`)
 
 1. The API reads the caller's own card row (text comes from the database, never the request, so it is not a free text-to-speech service) and spends one unit of a separate Polly quota (300 a day per parent).
 2. `pickSpeech` chooses what Polly says. Polly's Indian neural voice Kajal speaks English and Hindi. Hindi cards with a Hindi word are spoken in Hindi; every other card (Kannada, Tamil, Telugu, Marathi, which have no Polly voice) is spoken in English and flagged `needsRecording`.
-3. The MP3 comes back as base64 (about 5 KB). The browser saves it with the parent's own access at `media/{userId}/audio/{cardId}-polly.mp3` and sets `audioSource = 'polly'`, so the API needs no S3 write for this.
+3. The MP3 comes back as base64 (about 5 KB). The browser saves it with the parent's own access under `media/{userId}/audio/` (`{cardId}-polly-{time}.mp3`) and sets `audioSource = 'polly'`, so the API needs no S3 write for this. Renaming a card or changing the home language clears a computer voice so a new one is made.
 4. `src/lib/fallback.ts` runs this whenever a board loads online, for every card whose `audioSource` is `none`, one at a time. It re-reads each card first so a fresh recording is never replaced, and pauses for 10 minutes after a failure. A parent's recording always replaces a Polly one.
 
 **The demo** (`/demo`) is static: `scripts/build-demo-assets.ts` writes everything under `public/demo/` once (card pictures, Polly MP3s, a sample scene and week). It reuses `BoardGrid` and `SentenceStrip`, and keeps taps in React state only.
@@ -115,7 +115,7 @@ The parent reviews the suggestions on `/app/snap` (tick, rename, recolour, draw 
 
 ### Sharing with a therapist (`POST /api/shared`)
 
-A parent shares one child with one email for 90 days (`/app/settings`), which inserts a `shares` row (`"childId"`, `"therapistEmail"` lower-case, `"expiresAt"`, `active`). The parent can read, insert and delete their shares but never update them, so a share can't be handed to another owner.
+A parent shares one child with one email for 90 days (`/app/settings`), which inserts a `shares` row (`"childId"`, `"therapistEmail"` lower-case, `"expiresAt"`, `active`). The parent can read, insert and delete their shares and change only `active` (to stop sharing), so a share can't be moved to another child or owner.
 
 The therapist never gets a grant on the parent's tables. The API:
 
@@ -128,13 +128,13 @@ The therapist never gets a grant on the parent's tables. The API:
 ### Settings, deletion, privacy
 
 - **Settings**: profile (a new home language renames the 8 core words), glow, grid size (3 × 4, 4 × 5, 5 × 6; a size that would strand a card is disabled), sharing, a link to `/privacy`, and Delete everything.
-- **Delete everything**: the browser deletes the parent's `shares`, `usage_days`, `reports`, `cards`, `boards` and `children` rows through the Data API (RLS limits each delete to their own rows), then `POST /api/media/delete-all` removes every file under `media/{userId}/`. It is safe to run again after a failure. **Delete account** calls `POST /api/account/delete`, which clears the media and removes the Better Auth user with the admin client; any remaining rows go with `on delete cascade`. The device copy is cleared and it lands on `/?deleted=1`. `ai_quota` counters are not the parent's to delete; the weekly job prunes rows older than 7 days.
-- **Privacy page** (`/privacy`, public) says in plain words what is kept, where, who can see it, what goes to the AI services (a photo to Rekognition and Nova on Snap a scene; a word to Polly; tap counts, top words, first name and age for the weekly note) and how to delete it.
+- **Delete everything**: the browser deletes the parent's `shares`, `usage_days`, `reports`, `cards`, `boards` and `children` rows through the Data API (RLS limits each delete to their own rows), then `POST /api/media/delete-all` removes every file under `media/{userId}/`. It is safe to run again after a failure. **Delete account** calls `POST /api/account/delete`, which clears the media and removes the Better Auth user with the admin client; any remaining rows go with `on delete cascade`. The device copy is cleared and it lands on `/?deleted=1`. `ai_quota` counters go with the account; otherwise the weekly job prunes rows older than 7 days.
+- **Privacy page** (`/privacy`, public) says in plain words what is kept, where, who can see it, what goes to the AI services (a photo to Rekognition and Nova on Snap a scene; a doubted word to Translate; a word to Polly; tap counts, top words, first name and age for the weekly note), what goes to Alexa and Voice Monkey when turned on, and how to delete it.
 - An `ErrorBoundary` shows "Something went wrong. Your board is safe on this device." with a Reload button. Every signed-in page is its own chunk, so the landing page and the demo never download the backend client.
 
 ### CI and deploys
 
 - `.github/workflows/ci.yml` runs `npm ci`, lint, typecheck and the unit tests on every push and pull request, on the Node version in `.nvmrc`. It never talks to AWS.
 - Deploy with `aws amplifygen3 deploy` (default environment `preview`; it applies the SQL migrations). A production deploy and anything that costs money wait for the owner's go-ahead. Client routes and the SPA fallback are in `amplify.jsonc`, so no console rewrite rule is needed.
-- Backend settings reach the browser as `AMPLIFY_BACKEND_URL`, `AMPLIFY_BACKEND_PUBLISHABLE_KEY` and `VITE_BOL_API_URL`, inlined at build; only the publishable key is public. Secrets are Amplify Gen 3 secrets, never committed.
+- Backend settings reach the browser as `AMPLIFY_BACKEND_URL` and `AMPLIFY_BACKEND_PUBLISHABLE_KEY`, inlined at build; only the publishable key is public. Secrets are Amplify Gen 3 secrets, never committed.
 - **End-to-end tests** run against the local preview build by default, or against a deployed copy with `PW_BASE_URL`.

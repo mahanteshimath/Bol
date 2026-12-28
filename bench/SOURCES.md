@@ -2,7 +2,7 @@
 
 Every photo in `bench/photos/cc0/` is CC0 (public domain dedication) on Wikimedia Commons. Each was checked by eye: no people's faces. Your own photos go in `bench/photos/mine/` (git-ignored except `sources.json`) with licence `own`.
 
-The set has 12 scenes, not the 30 asked for. Sourcing more CC0 photos of Indian homes with no faces was too slow, so the 12 multi-object home scenes already staged in Step 12 were reused. Most are not Indian homes; only `karnataka-thali.jpg` is Indian. There are no bathroom, toy-corner or puja-shelf scenes yet. Add your own photos to close the gap.
+The set has 12 scenes, not the 30 asked for. Sourcing more CC0 photos of Indian homes with no faces was too slow, so the 12 multi-object home scenes already staged for measurement were reused. Most are not Indian homes; only `karnataka-thali.jpg` is Indian. There are no bathroom, toy-corner or puja-shelf scenes yet. Add your own photos to close the gap.
 
 | File                | Category        | Source                                                                                  | Licence |
 | ------------------- | --------------- | --------------------------------------------------------------------------------------- | ------- |

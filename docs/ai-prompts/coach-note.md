@@ -1,6 +1,6 @@
 # Coach-note prompt
 
-Used by the `weeklyReport` function (`amplify/functions/weeklyReport/prompt.ts`) with Amazon Nova Lite through the Bedrock Converse API. The two blocks below are the exact text sent. `note.test.ts` fails if this file and the code drift apart.
+Used by the weekly report (`functions/bol/src/weeklyReport/prompt.ts`) with Amazon Nova Lite through the Bedrock Converse API. The two blocks below are the exact text sent. `note.test.ts` fails if this file and the code drift apart.
 
 Placeholders: `{{childName}}` is the person's first name, `{{age}}` their age (or `unknown`), `{{stats_json}}` and `{{prev_stats_json}}` the week's numbers (total taps, new words, different words used, sentences of two or more cards, longest sentence, top words, taps by morning/afternoon/evening, taps per day) for this week and the week before.
 
