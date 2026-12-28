@@ -54,12 +54,12 @@ Where Avaz and Jellow add photo cards one at a time, Bol starts from the child's
 - **Amma's voice.** Each card plays a recording of up to 3 seconds that Priya makes by pressing and holding the record button. Bol doesn't clone voices. Until a card has a recording, a computer voice (Amazon Polly) fills in.
 - **Sentence strip.** Tapped cards line up in a strip of up to 6 words. **Speak** says the whole sentence, with buttons to undo the last word or clear the strip.
 - **Core words ready from day one.** Every new board starts with core words (_I want_, _more_, _stop_, _help_, _all done_, _yes_, _no_, _go_) in the home language. Cards are colour-coded by kind: people, actions, things, describing, social and places.
-- **Edit the board by hand.** In parent mode, add a single card from any photo, record or re-record a voice for any card, hide cards without deleting them, and choose a 3×4, 4×5 or 5×6 grid.
+- **Edit the board by hand.** In parent mode, add a single card from any photo, record or re-record a voice for any card, hide cards without deleting them, and choose a 2×2, 3×4, 4×5 or 5×6 grid.
 - **Caregiver lock.** The child's board fills the screen. Leaving it needs a 3-second press, so a stray tap can't close or change it.
 - **Cards never move.** Arjun learns where "water" is with his hand, not by reading. Bol never reorders, sorts or reflows the board, and resizing the grid refuses to push a card off. Instead, the cards Arjun usually wants at this hour of the day **glow**.
 - **A weekly report you can measure.** Taps (against last week), different words, new words, sentences and the longest one, top words and time of day, plus a short plain-language note. Priya can print it, save it as a PDF, or share the board and its report read-only with a therapist for 90 days.
 - **For anyone who can't tap well.** Per board, in Settings → Access: one-switch scanning (any key, a Bluetooth switch or a tap anywhere picks the lit row, then the lit card), dwell select (rest a head mouse or eye-gaze pointer on a card), big high-contrast tiles, a fixed row of quick needs (pain, toilet, water, help…), and a red **HELP** button that sounds an alarm. It suits an elderly parent or someone after a stroke as well as a child.
-- **One-click Alexa.** _Connect Alexa_ links the Bol Alexa skill so HELP rings a doorbell chime on every Echo in the house. Add a Voice Monkey token and the Echo also says each finished sentence aloud. Setup: [docs/ALEXA.md](docs/ALEXA.md). The **Bol Help** skill runs on production (https://bol.amplify.app); it is a development skill, so it is enabled from the Alexa app's _Dev_ skills on the developer account or for beta testers until it is certified.
+- **One-click Alexa.** _Connect Alexa_ links the Bol Alexa skill so HELP rings a doorbell chime on every Echo in the house. Add a Voice Monkey token and the Echo also says each finished sentence aloud. Setup: [docs/ALEXA.md](docs/ALEXA.md). The **Bol Help** skill runs on production (https://bol.amplify.app) and is certified, so any caregiver can enable it from the Alexa Skills Store.
 - **Works offline.** The board, photos and recordings live on the phone, and every tap speaks from memory. Taps sync when the phone is back online.
 - **A one-minute first-login tour.** The first time someone signs in on a device, five short steps explain adding a person, snapping a scene, opening the board and reading the report. It can be skipped, and replayed from Settings → Quick tour.
 - **Try it with no account.** [`/demo`](https://bol.amplify.app/demo) is a full Hindi board, a ready-made scene and a sample report. It makes no backend or AI calls.
@@ -73,6 +73,19 @@ Screenshots of the live app at https://bol.amplify.app on a phone-sized screen (
 | ![The welcome step of the first-login tour](docs/screenshots/mobile-tour-1-welcome.png) | ![Tour step 3: snap a scene](docs/screenshots/mobile-tour-3-snap-a-scene.png) | ![Home with the 8 core words in Hindi and English](docs/screenshots/mobile-home.png) | ![Add-a-person form with an age of 120](docs/screenshots/mobile-add-person-age.png) | ![The child's board with the sentence strip and Speak button](docs/screenshots/mobile-board.png) | ![The weekly report page before any report exists](docs/screenshots/mobile-report.png) |
 
 Card words can be in Kannada, Hindi, English, Tamil, Telugu or Marathi. Bol installs from the browser as an app (PWA), so there is no app store.
+
+## What families said, and what changed
+
+Four families tested Bol and asked for changes. All four are answered in the live app since 28 Dec 2026.
+
+| Family    | What they asked for                               | What Bol does now                                                                                                                                  |
+| --------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pune      | "2×2 beginner grid with extra-large tiles"        | A 2 × 2 board size in Settings, with extra-large picture tiles and words. The 8 core words keep their own rows.                                    |
+| Bengaluru | "one-tap PDF or WhatsApp share for our therapist" | **Share report** sits beside **Print or save as PDF**. It opens the phone's share sheet, where WhatsApp appears, with a short summary of the week. |
+| Chennai   | A child-lock                                      | It was already there: hold the lock for 3 seconds to leave child mode. A one-time hint now tells the caregiver.                                    |
+| Hyderabad | A two-card phrase bar                             | It was already there: the sentence strip takes up to 6 cards. A one-time hint now shows how to use it.                                             |
+
+Two of the four requests were already built, and the families hadn't found them. A board that already has picture cards outside the top-left four cells keeps its size, because Bol never moves a card.
 
 ## How it works
 
@@ -201,7 +214,7 @@ The `scripts/verify-*.ts` checks create and delete temporary preview users and d
 
 ## Quality
 
-- `npm run lint`, `npm run typecheck`, `npm test` (181 unit tests) and `npm run build` run in [CI](.github/workflows/ci.yml) on every push. The Playwright tests pass against production (https://bol.amplify.app) on a phone viewport, 24 Dec 2026: the demo works signed out, switch scanning picks a quick need in two presses, the demo switches through all six languages, and any request that leaves the site fails the test.
+- `npm run lint`, `npm run typecheck`, `npm test` (203 unit tests) and `npm run build` run in [CI](.github/workflows/ci.yml) on every push. The Playwright tests pass against production (https://bol.amplify.app) on a phone viewport, 24 Dec 2026: the demo works signed out, switch scanning picks a quick need in two presses, the demo switches through all six languages, and any request that leaves the site fails the test.
 - `BoardGrid.test.tsx` and `grid.test.ts` fail if a card ever moves: on tap, on glow, on resize or when a card is added.
 - Lighthouse 13.9.1 (mobile), three runs per page on production, 24 Dec 2026:
 
