@@ -252,6 +252,7 @@ function GridSize({ child }: { child: Child }) {
                 className="h-6 w-6"
               />
               {columns} × {rows}
+              {columns === 2 && ' (beginner, extra-large tiles)'}
             </label>
           ))}
         </div>

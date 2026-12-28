@@ -75,9 +75,10 @@ export function useAccess(root: RefObject<HTMLElement | null>, { scanMs, dwellMs
     const FIELDS = 'input, select, textarea';
     const skip = (t: EventTarget | null, also = '') =>
       t instanceof Element && !!t.closest(FIELDS + also);
-    // The whole board is the switch. Our own .click() calls are untrusted and pass through.
+    // The whole board is the switch. Our own .click() calls are untrusted and pass through, and so
+    // does a real tap on a [data-direct] button (the caregiver's "Got it"), which scanning also reaches.
     const onClick = (e: MouseEvent) => {
-      if (!e.isTrusted || skip(e.target, `, ${SKIP}`)) return;
+      if (!e.isTrusted || skip(e.target, `, ${SKIP}, [data-direct]`)) return;
       e.preventDefault();
       e.stopPropagation();
       onSwitch();

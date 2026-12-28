@@ -35,6 +35,7 @@ function Tile({
   selected,
   glow,
   big,
+  xl,
 }: {
   card: TileCard;
   images: Record<string, string>;
@@ -42,7 +43,19 @@ function Tile({
   selected?: boolean;
   glow?: boolean;
   big?: boolean;
+  /** A tile on the 2 × 2 board: words sized to match it. */
+  xl?: boolean;
 }) {
+  const long = (card.labelLocal || card.label).length > 9;
+  const wordSize = xl
+    ? long
+      ? 'text-2xl sm:text-3xl'
+      : 'text-3xl sm:text-5xl'
+    : long
+      ? 'text-sm'
+      : big
+        ? 'text-xl'
+        : 'text-base';
   return (
     <button
       type="button"
@@ -61,15 +74,16 @@ function Tile({
         <CardImage card={card} images={images} />
       </span>
       <span
-        className={`line-clamp-2 w-full leading-tight font-bold break-words ${
-          (big ? 'text-black ' : '') +
-          ((card.labelLocal || card.label).length > 9 ? 'text-sm' : big ? 'text-xl' : 'text-base')
-        }`}
+        className={`line-clamp-2 w-full leading-tight font-bold break-words ${big ? 'text-black ' : ''}${wordSize}`}
       >
         {card.labelLocal || card.label}
       </span>
       {card.labelLocal && card.labelLocal !== card.label && (
-        <span className="w-full truncate text-xs leading-tight text-slate-700">{card.label}</span>
+        <span
+          className={`w-full truncate leading-tight text-slate-700 ${xl ? 'text-lg sm:text-2xl' : 'text-xs'}`}
+        >
+          {card.label}
+        </span>
       )}
     </button>
   );
@@ -114,7 +128,7 @@ export function BoardGrid({
     at.get(`${Math.floor(i / columns)},${i % columns}`),
   );
 
-  const tile = (c: TileCard) => (
+  const tile = (c: TileCard, xl = false) => (
     <Tile
       key={c.id}
       card={c}
@@ -123,13 +137,14 @@ export function BoardGrid({
       selected={c.id === selectedId}
       glow={glowIds?.has(c.id)}
       big={big}
+      xl={xl}
     />
   );
   return (
     <div className="space-y-2">
       {!!needs?.length && (
         <div aria-label="Quick needs" role="group" className="grid grid-cols-4 gap-1">
-          {needs.map(tile)}
+          {needs.map((c) => tile(c))}
         </div>
       )}
       <div
@@ -137,7 +152,7 @@ export function BoardGrid({
         role="group"
         className={`grid grid-cols-4 gap-1 ${big ? '' : 'sm:grid-cols-8'}`}
       >
-        {core.map(tile)}
+        {core.map((c) => tile(c))}
       </div>
       <div
         aria-label="Picture cards"
@@ -147,7 +162,7 @@ export function BoardGrid({
       >
         {cells.map((c, i) =>
           c ? (
-            tile(c)
+            tile(c, columns === 2)
           ) : (
             <div
               key={`empty-${i}`}

@@ -20,6 +20,7 @@ export const CATEGORY_COLORS: Record<Category, string> = {
 };
 
 export const GRID_SIZES = [
+  { columns: 2, rows: 2 }, // Beginners: four extra-large tiles.
   { columns: 3, rows: 4 },
   { columns: 4, rows: 5 },
   { columns: 5, rows: 6 },
@@ -231,7 +232,10 @@ export function defaultTicks(
   return labels.map((label) => left > 0 && !onBoard.has(wordKey(label)) && left-- > 0);
 }
 
-/** Resizing never moves a card, so a size is only allowed if every placed card still fits. */
+/**
+ * Resizing never moves a card, so a size is only allowed if every placed card still fits. Hidden
+ * cards count too: they keep their cell, which must still exist when they are shown again.
+ */
 export function canResize(cards: readonly Placed[], columns: number, rows: number) {
   return cards.every((c) => c.isCore || (c.gridRow < rows && c.gridCol < columns));
 }

@@ -16,6 +16,7 @@ import { cropToCard, isMediaKey, removeMedia, uploadMedia } from '../../lib/medi
 import { queueUsage } from '../../lib/sync';
 import { localStamp } from '../../lib/usage';
 import { BoardGrid } from './BoardGrid';
+import { FROM_CAREGIVER } from './hints';
 import { VoiceRecorder } from './VoiceRecorder';
 
 const field = 'mt-1 block min-h-12 w-full rounded-xl border border-slate-300 px-3 text-lg';
@@ -50,7 +51,11 @@ export default function EditBoard() {
         <Link to={`/app/snap?child=${child.id}`} className={`${button} bg-green-700 text-white`}>
           Snap a scene
         </Link>
-        <Link to={`/app/board?child=${child.id}`} className={`${button} bg-slate-900 text-white`}>
+        <Link
+          to={`/app/board?child=${child.id}`}
+          state={FROM_CAREGIVER}
+          className={`${button} bg-slate-900 text-white`}
+        >
           Open board
         </Link>
       </div>

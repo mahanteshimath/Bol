@@ -123,7 +123,7 @@ function SharedChildView({ shareId }: { shareId: string }) {
         onTap={(c) => void voice.speak(c)}
       />
       {report ? (
-        <ReportView data={report} />
+        <ReportView data={report} allowShare={false} />
       ) : (
         <p className="rounded-2xl bg-white p-6 text-lg shadow-sm">No weekly report yet.</p>
       )}

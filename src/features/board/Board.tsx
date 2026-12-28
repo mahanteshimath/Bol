@@ -1,5 +1,5 @@
-import { useReducer, useRef } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useReducer, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { OfflineBadge } from '../../components/OfflineBadge';
 import { ErrorState, Loading } from '../../components/States';
 import { useBoard, useBoardMedia, useUsageSync } from '../../hooks/useBoard';
@@ -15,6 +15,8 @@ import { queueUsage } from '../../lib/sync';
 import { localStamp } from '../../lib/usage';
 import { voice } from '../../lib/voice';
 import { BoardGrid, HelpButton, SentenceStrip, type TileCard } from './BoardGrid';
+import { CaregiverHints } from './CaregiverHints';
+import { dismissHint, pendingHints } from './hints';
 import { LockButton } from './LockButton';
 
 /**
@@ -30,6 +32,9 @@ export default function Board() {
   const glowIds = useGlow(snapshot);
   const [sentence, dispatch] = useReducer(sentenceReducer<TileCard>, []);
   const root = useRef<HTMLElement>(null);
+  const location = useLocation();
+  // Decided once, as child mode opens from a caregiver page: a hint never appears mid-use.
+  const [hints, setHints] = useState(() => (location.state?.caregiver ? pendingHints() : []));
   useAccess(root, snapshot?.child ?? {});
   useUsageSync();
 
@@ -90,28 +95,40 @@ export default function Board() {
         <span className="ml-auto" />
         <LockButton onUnlock={() => navigate('/app')} />
       </div>
-      <SentenceStrip
-        sentence={sentence}
-        images={images}
-        onSpeak={speakSentence}
-        onUndo={() => dispatch({ type: 'undo' })}
-        onClear={() => dispatch({ type: 'clear' })}
-      />
-      <BoardGrid
-        cards={cards}
-        columns={board.columns ?? 4}
-        rows={board.rows ?? 5}
-        images={images}
-        onTap={tap}
-        glowIds={glowIds}
-        big={!!child.bigTiles}
-        needs={child.needsRow ? needCards(child.primaryLanguage as Language) : undefined}
-      />
-      {child.helpButton && <HelpButton onHelp={() => callForHelp(child.name, alexaHelp)} />}
-      {!cards.some((c) => !c.isCore) && (
-        <p className="mt-3 text-center text-slate-600">
-          Picture cards you add in caregiver home will appear here.
-        </p>
+      {hints.length ? (
+        <CaregiverHints
+          pending={hints}
+          onDismiss={(id) => {
+            dismissHint(id);
+            setHints((left) => left.filter((h) => h !== id));
+          }}
+        />
+      ) : (
+        <>
+          <SentenceStrip
+            sentence={sentence}
+            images={images}
+            onSpeak={speakSentence}
+            onUndo={() => dispatch({ type: 'undo' })}
+            onClear={() => dispatch({ type: 'clear' })}
+          />
+          <BoardGrid
+            cards={cards}
+            columns={board.columns ?? 4}
+            rows={board.rows ?? 5}
+            images={images}
+            onTap={tap}
+            glowIds={glowIds}
+            big={!!child.bigTiles}
+            needs={child.needsRow ? needCards(child.primaryLanguage as Language) : undefined}
+          />
+          {child.helpButton && <HelpButton onHelp={() => callForHelp(child.name, alexaHelp)} />}
+          {!cards.some((c) => !c.isCore) && (
+            <p className="mt-3 text-center text-slate-600">
+              Picture cards you add in caregiver home will appear here.
+            </p>
+          )}
+        </>
       )}
     </main>
   );

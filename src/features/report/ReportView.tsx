@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { percentChange } from '../../lib/stats';
+import { canShare, shareReport } from './share';
 
 export type ReportData = {
   childName: string;
@@ -16,6 +18,8 @@ export type ReportData = {
   /** Cards nobody tapped in 14 days: a suggestion to look at them, never moved automatically. */
   unused?: string[];
   coachNote: string;
+  /** A therapist's link to this board, if there is one. Added to the shared summary. */
+  shareLink?: string;
 };
 
 /** Plain CSS columns: no chart library to ship, and every value is printed, so it reads without colour. */
@@ -49,8 +53,24 @@ function Big({ value, label }: { value: number; label: string }) {
 }
 
 /** One week for one child: the numbers, two charts and the coach note. */
-export function ReportView({ data, noteIsExample }: { data: ReportData; noteIsExample?: boolean }) {
+export function ReportView({
+  data,
+  noteIsExample,
+  allowShare = true,
+}: {
+  data: ReportData;
+  noteIsExample?: boolean;
+  /** Off for therapists: passing a family's report on is the family's choice. */
+  allowShare?: boolean;
+}) {
   const change = percentChange(data.total, data.previousTotal ?? 0);
+  const [shareFailed, setShareFailed] = useState(false);
+
+  async function share() {
+    setShareFailed(false);
+    if (!(await shareReport(data))) setShareFailed(true);
+  }
+
   return (
     <div className="space-y-6">
       <header>
@@ -139,13 +159,29 @@ export function ReportView({ data, noteIsExample }: { data: ReportData; noteIsEx
         </section>
       )}
 
-      <button
-        type="button"
-        onClick={() => window.print()}
-        className="min-h-12 rounded-xl bg-slate-900 px-5 text-lg font-semibold text-white print:hidden"
-      >
-        Print or save as PDF
-      </button>
+      <div className="flex flex-wrap gap-3 print:hidden">
+        <button
+          type="button"
+          onClick={() => window.print()}
+          className="min-h-12 rounded-xl bg-slate-900 px-5 text-lg font-semibold text-white print:hidden"
+        >
+          Print or save as PDF
+        </button>
+        {allowShare && canShare() && (
+          <button
+            type="button"
+            onClick={() => void share()}
+            className="min-h-12 rounded-xl px-5 text-lg font-semibold ring-2 ring-slate-300 print:hidden"
+          >
+            Share report
+          </button>
+        )}
+      </div>
+      {shareFailed && (
+        <p role="alert" className="text-red-800 print:hidden">
+          Sharing didn&apos;t work. You can still print or save as PDF.
+        </p>
+      )}
     </div>
   );
 }

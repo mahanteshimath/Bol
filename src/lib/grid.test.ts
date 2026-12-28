@@ -5,11 +5,53 @@ import {
   CORE_WORDS,
   defaultTicks,
   freeCells,
+  GRID_SIZES,
   seedCoreCards,
   wordKey,
 } from './grid';
 
 const card = (gridRow: number, gridCol: number, isCore = false) => ({ gridRow, gridCol, isCore });
+
+describe('2 × 2 beginner grid', () => {
+  const four = [card(0, 0), card(0, 1), card(1, 0), card(1, 1)];
+
+  it('is the first size offered', () => {
+    expect(GRID_SIZES[0]).toEqual({ columns: 2, rows: 2 });
+  });
+
+  it('is allowed when every picture card sits in the four cells, whatever the core row holds', () => {
+    expect(canResize([...seedCoreCards('mr'), ...four], 2, 2)).toBe(true);
+    expect(canResize(seedCoreCards('mr'), 2, 2)).toBe(true);
+  });
+
+  it('is blocked when more than 4 picture cards would not fit', () => {
+    expect(canResize([...four, card(2, 0)], 2, 2)).toBe(false);
+  });
+
+  it('is blocked for even one card outside the four cells, because cards never move', () => {
+    expect(canResize([card(0, 2)], 2, 2)).toBe(false);
+    expect(canResize([card(2, 0)], 2, 2)).toBe(false);
+  });
+
+  it('counts hidden cards: they keep their cell', () => {
+    const outside = { ...card(0, 2), hidden: true };
+    expect(canResize([card(0, 0), outside], 2, 2)).toBe(false);
+    const inside = { ...card(0, 0), hidden: true };
+    expect(freeCells([inside], 2, 2)).not.toContainEqual({ gridRow: 0, gridCol: 0 });
+  });
+
+  it('fills its free cells in reading order', () => {
+    const cell = (gridRow: number, gridCol: number) => ({ gridRow, gridCol });
+    expect(freeCells(seedCoreCards('en'), 2, 2)).toEqual([
+      cell(0, 0),
+      cell(0, 1),
+      cell(1, 0),
+      cell(1, 1),
+    ]);
+    expect(freeCells([card(0, 1)], 2, 2)).toEqual([cell(0, 0), cell(1, 0), cell(1, 1)]);
+    expect(freeCells(four, 2, 2)).toEqual([]);
+  });
+});
 
 describe('seedCoreCards', () => {
   it('creates the 8 core words in a fixed row with local labels and built-in icons', () => {

@@ -21,6 +21,34 @@ const html = (glowIds?: ReadonlySet<string>) =>
   );
 const order = (markup: string) => [...markup.matchAll(/aria-label="([^"]+)"/g)].map((m) => m[1]);
 
+describe('BoardGrid at 2 × 2', () => {
+  const two = renderToStaticMarkup(
+    <BoardGrid
+      cards={[card('more', 0, 0, true), card('cup', 1, 0), card('tv', 0, 1)]}
+      columns={2}
+      rows={2}
+      images={{}}
+      onTap={() => {}}
+    />,
+  );
+  const button = (name: string) =>
+    new RegExp(`<button[^>]*aria-label="${name}"[\\s\\S]*?</button>`).exec(two)![0];
+
+  it('keeps each card in its cell, two to a row', () => {
+    const picture = two.slice(two.indexOf('aria-label="Picture cards"'));
+    expect(picture).toContain('repeat(2, minmax(0, 1fr))');
+    expect(order(picture)).toEqual(['Picture cards', 'tv', 'cup']);
+    expect(picture.match(/border-dashed/g)).toHaveLength(2);
+  });
+
+  it('gives picture cards extra-large words and leaves the core row as it was', () => {
+    expect(button('tv')).toContain('sm:text-5xl');
+    expect(button('cup')).toContain('sm:text-5xl');
+    expect(button('more')).not.toContain('sm:text-5xl');
+    expect(html()).not.toContain('sm:text-5xl');
+  });
+});
+
 describe('BoardGrid glow', () => {
   it('lights up only the chosen cards', () => {
     const glowing = [...html(new Set(['water', 'tv'])).matchAll(/<button[^>]*>/g)]

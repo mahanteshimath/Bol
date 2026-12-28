@@ -11,6 +11,7 @@ import {
   type Child,
 } from '../../lib/api';
 import { CATEGORY_COLORS, coreIcon, LANGUAGES, type Category, type Language } from '../../lib/grid';
+import { FROM_CAREGIVER } from '../board/hints';
 
 export default function ParentHome() {
   const [children, setChildren] = useState<Child[] | null>(null);
@@ -165,6 +166,7 @@ function ChildSummary({ child }: { child: Child }) {
         </Link>
         <Link
           to={`/app/board?child=${child.id}`}
+          state={FROM_CAREGIVER}
           className="inline-flex min-h-12 items-center rounded-xl bg-slate-900 px-4 font-semibold text-white"
         >
           Open board

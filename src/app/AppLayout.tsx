@@ -2,6 +2,7 @@ import { NavLink, Outlet } from 'react-router-dom';
 import { WakeBanner } from '../components/WakeBanner';
 import { OfflineBadge } from '../components/OfflineBadge';
 import { Walkthrough } from '../components/Walkthrough';
+import { FROM_CAREGIVER } from '../features/board/hints';
 import { clearDevice } from '../lib/db';
 import { flushUsage } from '../lib/sync';
 import { AuthGate } from './AuthGate';
@@ -26,6 +27,7 @@ export default function AppLayout() {
               <NavLink
                 key={l.to}
                 to={l.to}
+                state={FROM_CAREGIVER}
                 end={l.end}
                 className={({ isActive }) =>
                   `inline-flex min-h-12 items-center rounded-lg px-3 text-base font-medium ${isActive ? 'bg-slate-900 text-white' : 'text-slate-700'}`
