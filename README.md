@@ -201,7 +201,7 @@ The `scripts/verify-*.ts` checks create and delete temporary preview users and d
 
 ## Quality
 
-- `npm run lint`, `npm run typecheck`, `npm test` (97 unit tests) and `npm run build` run in [CI](.github/workflows/ci.yml) on every push. The Playwright tests pass against production (https://bol.amplify.app) on a phone viewport, 24 Dec 2026: the demo works signed out, switch scanning picks a quick need in two presses, the demo switches through all six languages, and any request that leaves the site fails the test.
+- `npm run lint`, `npm run typecheck`, `npm test` (181 unit tests) and `npm run build` run in [CI](.github/workflows/ci.yml) on every push. The Playwright tests pass against production (https://bol.amplify.app) on a phone viewport, 24 Dec 2026: the demo works signed out, switch scanning picks a quick need in two presses, the demo switches through all six languages, and any request that leaves the site fails the test.
 - `BoardGrid.test.tsx` and `grid.test.ts` fail if a card ever moves: on tap, on glow, on resize or when a card is added.
 - Lighthouse 13.9.1 (mobile), three runs per page on production, 24 Dec 2026:
 
@@ -214,7 +214,7 @@ The `scripts/verify-*.ts` checks create and delete temporary preview users and d
 
 - Live checks against production, 24 Dec 2026, all 77 passed: `verify-isolation` 19/19, `verify-makecards` 12/12, `verify-speak` 8/8, `verify-report` 19/19 (including the Sunday bridge run) and `verify-share` 19/19. Each script creates and deletes its own test users.
 
-- Card-word accuracy on production, 24 Dec 2026 (`scripts/bench-cards.ts`, 12 CC0 multi-object scenes, 1 of them an Indian home): 95.7% of the home-language words shown were correct (45/47), and 97.2% (35/36) on held-out words. A native Hindi and Kannada speaker marked all 42 words she reviewed correct (Hindi 23/23, Kannada 19/19). The word check catches 5 of 7 wrong meanings on the photos; the other two are objects the vision step named wrong. Median 7.1 s from upload to suggestions. The full run cost $0.04. See [docs/BENCHMARK.md](docs/BENCHMARK.md).
+- Card-word accuracy on production, 24 Dec 2026, measured before Nova 2 Lite joined the object detection (`scripts/bench-cards.ts`, 12 CC0 multi-object scenes, 1 of them an Indian home): 95.7% of the home-language words shown were correct (45/47), and 97.2% (35/36) on held-out words. A native Hindi and Kannada speaker marked all 42 words she reviewed correct (Hindi 23/23, Kannada 19/19). The word check catches 5 of 7 wrong meanings on the photos; the other two are objects the vision step named wrong. Median 7.1 s from upload to suggestions. The full run cost $0.04. See [docs/BENCHMARK.md](docs/BENCHMARK.md).
 
 - Cards and board buttons are at least 48 px, and every card has a screen-reader label in both languages. axe (WCAG 2.1 AA) finds no issues on the signed-in pages.
 
