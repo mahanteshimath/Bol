@@ -32,7 +32,9 @@ test-results
 # amplify
 .amplify
 
-# /brag working files (raw captures, render project, caches); brag.mp4 + copy are committed
+# /brag working files (raw captures, render project, caches, videos); the copy is committed.
+# The demo video lives on YouTube, so no rendered video goes into the repo.
+brag-output/*.mp4
 brag-output/capture/
 brag-output/composition/
 brag-output/__pycache__/
