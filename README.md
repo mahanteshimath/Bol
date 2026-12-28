@@ -81,7 +81,7 @@ Four families tested Bol and asked for changes. All four are answered in the liv
 | Family    | What they asked for                               | What Bol does now                                                                                                                                  |
 | --------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Pune      | "2×2 beginner grid with extra-large tiles"        | A 2 × 2 board size in Settings, with extra-large picture tiles and words. The 8 core words keep their own rows.                                    |
-| Bengaluru | "one-tap PDF or WhatsApp share for our therapist" | **Share report** sits beside **Print or save as PDF**. It opens the phone's share sheet, where WhatsApp appears, with a short summary of the week. |
+| Bengaluru | "one-tap PDF or WhatsApp share for our therapist" | **Share on WhatsApp** opens WhatsApp with a short summary of the week already typed. **Share report** and **Print or save as PDF** sit beside it. |
 | Chennai   | A child-lock                                      | It was already there: hold the lock for 3 seconds to leave child mode. A one-time hint now tells the caregiver.                                    |
 | Hyderabad | A two-card phrase bar                             | It was already there: the sentence strip takes up to 6 cards. A one-time hint now shows how to use it.                                             |
 
@@ -214,7 +214,7 @@ The `scripts/verify-*.ts` checks create and delete temporary preview users and d
 
 ## Quality
 
-- `npm run lint`, `npm run typecheck`, `npm test` (203 unit tests) and `npm run build` run in [CI](.github/workflows/ci.yml) on every push. The Playwright tests pass against production (https://bol.amplify.app) on a phone viewport, 24 Dec 2026: the demo works signed out, switch scanning picks a quick need in two presses, the demo switches through all six languages, and any request that leaves the site fails the test.
+- `npm run lint`, `npm run typecheck`, `npm test` (206 unit tests) and `npm run build` run in [CI](.github/workflows/ci.yml) on every push. The Playwright tests pass against production (https://bol.amplify.app) on a phone viewport, 24 Dec 2026: the demo works signed out, switch scanning picks a quick need in two presses, the demo switches through all six languages, and any request that leaves the site fails the test.
 - `BoardGrid.test.tsx` and `grid.test.ts` fail if a card ever moves: on tap, on glow, on resize or when a card is added.
 - Lighthouse 13.9.1 (mobile), three runs per page on production, 24 Dec 2026:
 

@@ -12,6 +12,13 @@ export function reportSummary(data: ReportData) {
   ].join('\n');
 }
 
+/**
+ * Opens WhatsApp with the summary already typed, also where there is no share sheet. The person
+ * still picks the chat and presses send.
+ */
+export const whatsAppLink = (data: ReportData) =>
+  `https://wa.me/?text=${encodeURIComponent(reportSummary(data))}`;
+
 export const canShare = () =>
   typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 

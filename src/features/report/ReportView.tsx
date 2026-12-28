@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { percentChange } from '../../lib/stats';
-import { canShare, shareReport } from './share';
+import { canShare, shareReport, whatsAppLink } from './share';
 
 export type ReportData = {
   childName: string;
@@ -167,6 +167,16 @@ export function ReportView({
         >
           Print or save as PDF
         </button>
+        {allowShare && (
+          <a
+            href={whatsAppLink(data)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-12 items-center rounded-xl bg-green-800 px-5 text-lg font-semibold text-white print:hidden"
+          >
+            Share on WhatsApp
+          </a>
+        )}
         {allowShare && canShare() && (
           <button
             type="button"

@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ReportView, type ReportData } from './ReportView';
-import { canShare, reportSummary, shareReport } from './share';
+import { canShare, reportSummary, shareReport, whatsAppLink } from './share';
 
 const data: ReportData = {
   childName: 'Arjun Rao',
@@ -70,6 +70,28 @@ describe('Share report button', () => {
   it('is hidden where sharing is not allowed, such as a therapist view', () => {
     vi.stubGlobal('navigator', { share: vi.fn() });
     expect(html(false)).not.toContain('Share report');
+  });
+});
+
+describe('Share on WhatsApp', () => {
+  const html = (allowShare?: boolean) =>
+    renderToStaticMarkup(<ReportView data={data} allowShare={allowShare} />);
+
+  it('opens WhatsApp with exactly the summary typed, and names no number', () => {
+    const url = new URL(whatsAppLink({ ...data, childName: 'मुन्नी' }));
+    expect(url.origin + url.pathname).toBe('https://wa.me/');
+    expect([...url.searchParams.keys()]).toEqual(['text']);
+    expect(url.searchParams.get('text')).toBe(reportSummary({ ...data, childName: 'मुन्नी' }));
+  });
+
+  it('is offered even where the browser has no share sheet', () => {
+    vi.stubGlobal('navigator', {});
+    expect(html()).toContain('Share on WhatsApp');
+    expect(html()).toContain('rel="noopener noreferrer"');
+  });
+
+  it('is hidden on a therapist view', () => {
+    expect(html(false)).not.toContain('wa.me');
   });
 });
 

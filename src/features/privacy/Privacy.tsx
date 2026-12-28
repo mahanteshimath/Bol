@@ -22,6 +22,7 @@ const sections: [string, string[]][] = [
     [
       'Only you. Nobody else who uses Bol can see the people you care for, and Bol has no advertising and sells nothing.',
       'If you share a board with a therapist, they can look at that board and its latest weekly report for 90 days. They cannot change anything, and you can stop sharing at any time in Settings.',
+      'Share on WhatsApp and Share report pass a short summary of the week (first name, new words, longest sentence, time of day) to WhatsApp or the app you choose, only when you tap them. It reaches a chat only when you press send.',
     ],
   ],
   [
