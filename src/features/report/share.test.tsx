@@ -88,6 +88,7 @@ describe('Share on WhatsApp', () => {
     vi.stubGlobal('navigator', {});
     expect(html()).toContain('Share on WhatsApp');
     expect(html()).toContain('rel="noopener noreferrer"');
+    expect(html()).toContain('<svg aria-hidden="true"'); // The icon adds nothing to the spoken name.
   });
 
   it('is hidden on a therapist view', () => {

@@ -2,7 +2,10 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './app/App';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { reloadForNewVersion } from './lib/update';
 import './styles/index.css';
+
+window.addEventListener('vite:preloadError', (e) => reloadForNewVersion(e));
 
 // An emailed verification link returns to the site's root with a one-time code: the backend client
 // exchanges it and opens the page the link named. Loaded only then, so the landing page stays light.

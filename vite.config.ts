@@ -38,6 +38,8 @@ export default defineConfig({
         ],
       },
       workbox: {
+        skipWaiting: true,
+        clientsClaim: true,
         navigateFallback: '/index.html',
         // Alexa account linking opens /api/oauth/authorize in a browser: that must reach the server.
         navigateFallbackDenylist: [/^\/api\//],

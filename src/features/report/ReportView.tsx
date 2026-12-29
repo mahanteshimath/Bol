@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { percentChange } from '../../lib/stats';
 import { canShare, shareReport, whatsAppLink } from './share';
+import { WhatsAppIcon } from './WhatsAppIcon';
 
 export type ReportData = {
   childName: string;
@@ -172,8 +173,9 @@ export function ReportView({
             href={whatsAppLink(data)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-12 items-center rounded-xl bg-green-800 px-5 text-lg font-semibold text-white print:hidden"
+            className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-green-800 px-5 text-lg font-semibold text-white print:hidden"
           >
+            <WhatsAppIcon />
             Share on WhatsApp
           </a>
         )}

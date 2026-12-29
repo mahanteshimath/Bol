@@ -214,7 +214,7 @@ The `scripts/verify-*.ts` checks create and delete temporary preview users and d
 
 ## Quality
 
-- `npm run lint`, `npm run typecheck`, `npm test` (206 unit tests) and `npm run build` run in [CI](.github/workflows/ci.yml) on every push. The Playwright tests pass against production (https://bol.amplify.app) on a phone viewport, 24 Dec 2026: the demo works signed out, switch scanning picks a quick need in two presses, the demo switches through all six languages, and any request that leaves the site fails the test.
+- `npm run lint`, `npm run typecheck`, `npm test` (208 unit tests) and `npm run build` run in [CI](.github/workflows/ci.yml) on every push. The Playwright tests pass against production (https://bol.amplify.app) on a phone viewport, 24 Dec 2026: the demo works signed out, switch scanning picks a quick need in two presses, the demo switches through all six languages, and any request that leaves the site fails the test.
 - `BoardGrid.test.tsx` and `grid.test.ts` fail if a card ever moves: on tap, on glow, on resize or when a card is added.
 - Lighthouse 13.9.1 (mobile), three runs per page on production, 24 Dec 2026:
 
